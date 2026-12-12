@@ -30,7 +30,8 @@ export function initCouple(panel: HTMLElement, sizer: HTMLElement): void {
   };
 
   const sizes: Record<Slot, number | null> = { a: null, b: null };
-  let current: number | null = null;
+  // Number('') is 0, which is not a plausible size, so no result stays null.
+  let current = valid(Number(sizer.dataset.circumference));
 
   // A shared link wins over what this device remembers: it is what the person was sent.
   const params = new URL(location.href).searchParams;
