@@ -2,7 +2,7 @@
 import DocLayout from '../layouts/DocLayout.astro';
 import CouplePanel from '../components/CouplePanel.astro';
 import FaqList from '../components/FaqList.astro';
-import PartnerShop from '../components/PartnerShop.astro';
+import PartnerShops from '../components/PartnerShops.astro';
 import RingSizer from '../components/RingSizer.astro';
 import { awinLink, PARTNERS } from '../lib/partners';
 import { absolute, faqPage, webApplication, type Faq } from '../lib/seo';
@@ -30,6 +30,43 @@ const faqs: Faq[] = [
   },
 ];
 
+// Sizes and terms as each shop states them; the dates are in src/lib/partners.ts.
+const shops = [
+  {
+    name: PARTNERS.monteCarlo.name,
+    href: awinLink(PARTNERS.monteCarlo, 'https://www.montecarlo.com.br/aliancas', 'alianca-page'),
+    size: 'Usa a mesma tabela deste medidor: 5,6\u00a0cm de volta é o aro 16. Peça o aro que apareceu no seu resultado.',
+    terms:
+      'Dá para trocar em até 30 dias depois da entrega, e a primeira troca não paga envio. Peças gravadas não entram.',
+  },
+  {
+    name: PARTNERS.aliancasImperiais.name,
+    href: awinLink(
+      PARTNERS.aliancasImperiais,
+      'https://www.aliancasimperiais.com.br/alianca-de-casamento',
+      'alianca-page',
+    ),
+    size: 'Vende o par com o aro de cada um, do 11 ao 35. Não encontramos a tabela deles em milímetros: confirme a sua medida pelo WhatsApp da loja.',
+    terms: 'A primeira troca é grátis quando pedida em até 7 dias depois de receber.',
+  },
+  {
+    name: PARTNERS.ivanJoias.name,
+    href: awinLink(
+      PARTNERS.ivanJoias,
+      'https://www.ivanjoias.com.br/casamento/aliancas',
+      'alianca-page',
+    ),
+    size: 'Usa a tabela por diâmetro, em que o aro 16 tem 16,9\u00a0mm. O número fica 2 ou 3 acima do aro deste medidor: compare os milímetros com a tabela da loja.',
+    sizeTable: awinLink(
+      PARTNERS.ivanJoias,
+      'https://www.ivanjoias.com.br/tabela-de-aros',
+      'alianca-page-tabela',
+    ),
+    terms:
+      'Alianças de ouro sem gravação têm ajuste grátis de até dois tamanhos por um ano, quando a peça permite.',
+  },
+];
+
 const schema = [
   webApplication({
     url: absolute('/medidor-de-alianca'),
@@ -50,25 +87,11 @@ const schema = [
   <div slot="tool">
     <RingSizer />
     <CouplePanel />
-    <PartnerShop
-      title="Alianças em par, com o aro de cada um"
-      href={awinLink(
-        PARTNERS.aliancasImperiais,
-        'https://www.aliancasimperiais.com.br/alianca-de-casamento',
-        'alianca-page',
-      )}
-      label="Ver alianças na Alianças Imperiais"
-    >
-      <p>
-        Na Alianças Imperiais você escolhe o número de cada aliança do par separadamente, do aro 11
-        ao 35. Se o tamanho não servir, a primeira troca é grátis quando pedida em até 7 dias depois
-        de receber.
-      </p>
-      <p>
-        Antes de fechar o pedido, confira se o aro da loja bate com a sua medida em milímetros: eles
-        atendem pelo WhatsApp.
-      </p>
-    </PartnerShop>
+    <PartnerShops
+      title="Que número pedir em cada loja"
+      intro="O mesmo dedo pode ter números diferentes, porque cada loja escolhe a sua tabela de aro. Veja o que pedir em cada uma."
+      shops={shops}
+    />
   </div>
 
   <h2>Como medir para a aliança</h2>

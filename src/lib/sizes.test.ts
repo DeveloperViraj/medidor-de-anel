@@ -192,6 +192,32 @@ describe('storeAro (which table does the shop use?)', () => {
     expect(storeAro(ring, { aro: 16, mm: 53, kind: 'circumference' }).scale).toBe('B');
   });
 
+  // The partner card on the aliança page tells people which number to order, so pin both tables.
+  it.each([
+    [10, 50],
+    [16, 56],
+    [23, 63],
+    [30, 70],
+  ])('Monte Carlo: aro %s = %s mm around is scale A', (aro, mm) => {
+    expect(storeAro(ring, { aro, mm, kind: 'circumference' })).toMatchObject({
+      scale: 'A',
+      aro: 16,
+    });
+  });
+
+  it.each([
+    [11, 15.2],
+    [16, 16.9],
+    [19, 18.0],
+    [28, 20.9],
+    [35, 23.3],
+  ])('Ivan Joias: aro %s = %s mm across is scale B', (aro, mm) => {
+    expect(storeAro(ring, { aro, mm, kind: 'diameter' })).toMatchObject({ scale: 'B', aro: 19 });
+    // "2 ou 3 acima" of this site's aro, for the same ring.
+    const ours = Math.round(aroFromCircumference(circumferenceFromDiameter(mm)));
+    expect([2, 3]).toContain(aro - ours);
+  });
+
   it('handles a house table with its own offset', () => {
     // A shop whose aro 16 is 54,5 mm around: 1,5 mm smaller than scale A.
     const answer = storeAro(ring, { aro: 16, mm: 54.5, kind: 'circumference' });

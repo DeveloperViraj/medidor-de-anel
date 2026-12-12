@@ -1,0 +1,143 @@
+---
+/**
+ * A clearly labelled list of partner shops. The links are marked sponsored for search engines and
+ * the note under the list tells people, in plain words, that a purchase can earn the site a
+ * commission. Each shop says which aro table it uses, because the number to order depends on it.
+ */
+import { Icon } from 'astro-icon/components';
+
+interface Shop {
+  name: string;
+  href: string;
+  /** Which aro to ask for in this shop. */
+  size: string;
+  /** The shop's own size table, for shops whose numbers differ from this site's. */
+  sizeTable?: string;
+  /** Exchange or resizing terms, as the shop states them. */
+  terms: string;
+}
+
+interface Props {
+  title: string;
+  intro: string;
+  shops: Shop[];
+}
+
+const { title, intro, shops } = Astro.props;
+---
+
+<aside class="shops" aria-label="Onde comprar">
+  <p class="eyebrow">Onde comprar</p>
+  <p class="shops-title">{title}</p>
+  <p class="shops-intro">{intro}</p>
+  <ul class="shops-list">
+    {shops.map((shop) => (
+      <li>
+        <div class="shop-body">
+          <p class="shop-name">{shop.name}</p>
+          <p>{shop.size}</p>
+          {shop.sizeTable && (
+            <p>
+              <a href={shop.sizeTable} rel="sponsored noopener" target="_blank">
+                Abrir a tabela de aros da {shop.name}
+              </a>
+            </p>
+          )}
+          <p>{shop.terms}</p>
+        </div>
+        <a
+          href={shop.href}
+          class="btn btn-ghost shop-link"
+          rel="sponsored noopener"
+          target="_blank"
+        >
+          Ver alianças
+          <span class="sr-only"> na {shop.name}</span>
+          <Icon name="lucide:external-link" class="size-4" aria-hidden="true" />
+        </a>
+      </li>
+    ))}
+  </ul>
+  <p class="shops-note">
+    Links de parceiro: se você comprar por um deles, podemos ganhar uma comissão, sem custo extra
+    para você. <a href="/sobre#como-o-site-se-mantem">Como o site se mantém</a>.
+  </p>
+</aside>
+
+<style>
+  .shops {
+    margin-top: 1.25rem;
+    padding: 1rem;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--color-line);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .shops-title {
+    margin-top: 0.25rem;
+    font-family: var(--font-display);
+    font-size: var(--text-2xl);
+    line-height: var(--text-2xl--line-height);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-ink);
+  }
+
+  .shops-intro {
+    margin-top: 0.5rem;
+    color: var(--color-ink-2);
+  }
+
+  .shops-list {
+    margin-top: 0.5rem;
+  }
+
+  .shops-list li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
+    padding: 1rem 0;
+    border-bottom: 1px solid var(--color-line);
+  }
+
+  .shop-body {
+    color: var(--color-ink-2);
+  }
+
+  .shop-body p + p {
+    margin-top: 0.25rem;
+  }
+
+  .shop-name {
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-ink);
+  }
+
+  .shop-link {
+    justify-self: start;
+  }
+
+  @media (min-width: 640px) {
+    .shops {
+      padding: 1.5rem;
+    }
+
+    .shops-list li {
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 1.5rem;
+      align-items: center;
+    }
+  }
+
+  .shops-note {
+    margin-top: 0.75rem;
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
+    color: var(--color-ink-3);
+  }
+
+  .shops-note a {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+</style>
