@@ -25,7 +25,7 @@ const faqs: Faq[] = [
   },
   {
     q: 'Por que a loja diz um aro diferente do que deu aqui?',
-    a: 'Porque no Brasil existem duas tabelas. A da maioria das joalherias usa a volta em mm menos 40. Algumas lojas, principalmente de semijoias e marketplaces, usam uma tabela por diâmetro em que o mesmo anel fica cerca de 3 números acima. Por isso mostramos o diâmetro em milímetros e uma ferramenta para descobrir qual tabela a loja usa.',
+    a: 'Porque no Brasil existem duas tabelas. A da maioria das joalherias usa a volta em mm menos 40. Algumas marcas, como a Rommanel, e vários anúncios de marketplace usam uma tabela por diâmetro, em que o mesmo anel costuma ficar 2 ou 3 números acima. No resultado, em "Onde você vai comprar?", escolha a loja e veja o número a pedir nela.',
   },
   {
     q: 'Como medir o tamanho do anel sem ter um anel?',
@@ -65,7 +65,7 @@ const schema = [
     </p>
 
     <div class="mt-6">
-      <RingSizer />
+      <RingSizer placement="home-resultado" />
     </div>
 
     <article class="prose-pt mt-14">
@@ -107,7 +107,7 @@ const schema = [
       </p>
       <p>
         Existe uma segunda tabela, comum em semijoias e em anúncios de marketplace, que numera pelo
-        diâmetro: nela o aro 16 tem 16,8 mm por dentro, em vez de 17,8 mm. O mesmo anel acaba
+        diâmetro: nela o aro 16 tem uns 16,8 mm por dentro, em vez de 17,8 mm. O mesmo anel acaba
         ficando 2 a 3 números acima. Nenhuma das duas está errada, mas misturar as duas é a causa
         mais comum de anel que chega apertado. Explicamos tudo, com as fontes, em{' '}
         <a href="/por-que-o-aro-muda-de-loja-para-loja">por que o aro muda de loja para loja</a>.
@@ -157,8 +157,9 @@ const schema = [
       <FaqList faqs={faqs} />
 
       <p class="mt-10 text-sm text-ink-3">
-        {SITE.name} é um projeto independente: não vendemos joias e não somos ligados a nenhuma
-        loja.
+        {SITE.name} é um projeto independente: não vendemos joias, e nenhuma loja interfere na
+        medida. Alguns links levam a lojas parceiras e vêm sempre marcados. Veja{' '}
+        <a href="/sobre#como-o-site-se-mantem">como o site se mantém</a>.
       </p>
     </article>
   </div>

@@ -10,21 +10,45 @@ export interface Partner {
   name: string;
   /** The advertiser's Awin ID (awinmid). */
   awinMerchantId: number;
+  /** Where links land: rings in general, when the shop has such a page, and alianças. */
+  pages: { aneis?: string; aliancas: string };
 }
 
 export const PARTNERS = {
-  /** Checked 1 Nov 2026: pairs with a separate aro per person (11 to 35), first exchange free within 7 days. */
-  aliancasImperiais: { name: 'Alianças Imperiais', awinMerchantId: 106747 },
+  /**
+   * Checked 1 Nov 2026: pairs with a separate aro per person (11 to 35), first exchange free within
+   * 7 days. Checked 12 Dec 2026: scale A, from the printable gauge on its site (see shops.ts).
+   */
+  aliancasImperiais: {
+    name: 'Alianças Imperiais',
+    awinMerchantId: 106747,
+    // Its only ring page is for rings made from old coins, so links go to alianças everywhere.
+    pages: { aliancas: 'https://www.aliancasimperiais.com.br/alianca-de-casamento' },
+  },
   /**
    * Checked 12 Dec 2026: scale A (5,60 cm = aro 16). Exchange within 30 days of delivery, first
    * one without postage, not for engraved pieces. Paid search on the brand is not allowed.
    */
-  monteCarlo: { name: 'Monte Carlo', awinMerchantId: 100451 },
+  monteCarlo: {
+    name: 'Monte Carlo',
+    awinMerchantId: 100451,
+    pages: {
+      aneis: 'https://www.montecarlo.com.br/joias/aneis',
+      aliancas: 'https://www.montecarlo.com.br/aliancas',
+    },
+  },
   /**
    * Checked 12 Dec 2026: diameter table (aro 16 = 1,69 cm across). Gold alianças without engraving
    * are resized free by up to two sizes for a year, when the piece allows it.
    */
-  ivanJoias: { name: 'Ivan Joias', awinMerchantId: 124930 },
+  ivanJoias: {
+    name: 'Ivan Joias',
+    awinMerchantId: 124930,
+    pages: {
+      aneis: 'https://www.ivanjoias.com.br/joias/categorias/aneis',
+      aliancas: 'https://www.ivanjoias.com.br/casamento/aliancas',
+    },
+  },
 } as const satisfies Record<string, Partner>;
 
 /**

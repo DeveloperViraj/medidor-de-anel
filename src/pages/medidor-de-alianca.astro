@@ -34,7 +34,7 @@ const faqs: Faq[] = [
 const shops = [
   {
     name: PARTNERS.monteCarlo.name,
-    href: awinLink(PARTNERS.monteCarlo, 'https://www.montecarlo.com.br/aliancas', 'alianca-page'),
+    href: awinLink(PARTNERS.monteCarlo, PARTNERS.monteCarlo.pages.aliancas, 'alianca-page'),
     size: 'Usa a mesma tabela deste medidor: 5,6\u00a0cm de volta é o aro 16. Peça o aro que apareceu no seu resultado.',
     terms:
       'Dá para trocar em até 30 dias depois da entrega, e a primeira troca não paga envio. Peças gravadas não entram.',
@@ -43,20 +43,17 @@ const shops = [
     name: PARTNERS.aliancasImperiais.name,
     href: awinLink(
       PARTNERS.aliancasImperiais,
-      'https://www.aliancasimperiais.com.br/alianca-de-casamento',
+      PARTNERS.aliancasImperiais.pages.aliancas,
       'alianca-page',
     ),
-    size: 'Vende o par com o aro de cada um, do 11 ao 35. Não encontramos a tabela deles em milímetros: confirme a sua medida pelo WhatsApp da loja.',
-    terms: 'A primeira troca é grátis quando pedida em até 7 dias depois de receber.',
+    size: 'Usa a mesma numeração deste medidor: no medidor para imprimir da loja, o aro 16 fica com 5,6\u00a0cm de volta. Peça o aro que apareceu no seu resultado.',
+    terms:
+      'São alianças de moeda antiga e de prata, com o aro de cada um do par, do 11 ao 35. A primeira troca é grátis quando pedida em até 7 dias depois de receber.',
   },
   {
     name: PARTNERS.ivanJoias.name,
-    href: awinLink(
-      PARTNERS.ivanJoias,
-      'https://www.ivanjoias.com.br/casamento/aliancas',
-      'alianca-page',
-    ),
-    size: 'Usa a tabela por diâmetro, em que o aro 16 tem 16,9\u00a0mm. O número fica 2 ou 3 acima do aro deste medidor: compare os milímetros com a tabela da loja.',
+    href: awinLink(PARTNERS.ivanJoias, PARTNERS.ivanJoias.pages.aliancas, 'alianca-page'),
+    size: 'Usa a tabela por diâmetro, em que o aro 16 tem 16,9\u00a0mm. O número costuma ficar 2 ou 3 acima do aro deste medidor: compare os milímetros com a tabela da loja.',
     sizeTable: awinLink(
       PARTNERS.ivanJoias,
       'https://www.ivanjoias.com.br/tabela-de-aros',
@@ -85,7 +82,7 @@ const schema = [
   wide
 >
   <div slot="tool">
-    <RingSizer />
+    <RingSizer shopLinks="aliancas" placement="alianca-resultado" />
     <CouplePanel />
     <PartnerShops
       title="Que número pedir em cada loja"
@@ -142,8 +139,9 @@ const schema = [
     No Brasil existem duas tabelas de aro, e o mesmo dedo pode dar números diferentes em lojas
     diferentes. Por isso cada medida mostra também os milímetros e o aro na tabela por diâmetro.
     Entenda em{' '}
-    <a href="/por-que-o-aro-muda-de-loja-para-loja">por que o aro muda de loja para loja</a> e use o
-    teste &quot;Descobrir qual tabela a loja usa&quot; no resultado do medidor.
+    <a href="/por-que-o-aro-muda-de-loja-para-loja">por que o aro muda de loja para loja</a>. No
+    resultado do medidor, em &quot;Onde você vai comprar?&quot;, escolha a loja e veja o número a
+    pedir.
   </p>
 
   <h2>É surpresa?</h2>

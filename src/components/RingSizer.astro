@@ -7,14 +7,19 @@
  * calibration is remembered when localStorage is available and simply asked for again when not.
  */
 import { Icon } from 'astro-icon/components';
+import ShopPicker from './ShopPicker.astro';
 import SupportLink from './SupportLink.astro';
 
 interface Props {
   /** The method selected when the page opens. */
   initialMethod?: 'ring' | 'finger' | 'typed';
+  /** What the partner links under the result open. */
+  shopLinks?: 'aneis' | 'aliancas';
+  /** Names the page in the affiliate reports. */
+  placement: string;
 }
 
-const { initialMethod = 'ring' } = Astro.props;
+const { initialMethod = 'ring', shopLinks = 'aneis', placement } = Astro.props;
 ---
 
 <section
@@ -375,64 +380,7 @@ const { initialMethod = 'ring' } = Astro.props;
       </div>
     </dl>
 
-    <div class="warn-box">
-      <p class="flex gap-2 font-semibold text-ink">
-        <Icon
-          name="lucide:triangle-alert"
-          class="mt-0.5 size-4 shrink-0 text-warn-ink"
-          aria-hidden="true"
-        />
-        Confira a tabela da loja antes de comprar
-      </p>
-      <p class="mt-1.5 text-sm text-ink-2">
-        Este aro segue a tabela da maioria das joalherias (volta em mm menos 40). Algumas lojas,
-        principalmente de semijoias e marketplaces, usam uma tabela por diâmetro em que o aro 16 tem
-        16,8 mm. Nessas lojas, este mesmo anel é o{' '}
-        <strong class="text-ink" data-r-scale-b>
-          aro 19
-        </strong>
-        .
-      </p>
-      <details class="store-check" data-store>
-        <summary>Descobrir qual tabela a loja usa</summary>
-        <p class="mt-2 text-sm text-ink-2">
-          Abra a tabela de medidas da loja, escolha qualquer aro e copie a medida dele aqui.
-        </p>
-        <div class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-[6rem_minmax(0,9rem)_minmax(0,1fr)] sm:items-end">
-          <label class="block min-w-0">
-            <span class="mb-1.5 block text-sm font-semibold text-ink-2">Aro da loja</span>
-            <input
-              type="text"
-              inputmode="numeric"
-              autocomplete="off"
-              class="field"
-              placeholder="16"
-              data-store-aro
-            />
-          </label>
-          <label class="block min-w-0">
-            <span class="mb-1.5 block text-sm font-semibold text-ink-2">Medida</span>
-            <input
-              type="text"
-              inputmode="decimal"
-              autocomplete="off"
-              class="field"
-              placeholder="16,8"
-              data-store-mm
-            />
-          </label>
-          <label class="block min-w-0">
-            <span class="mb-1.5 block text-sm font-semibold text-ink-2">A medida é</span>
-            <select class="field" data-store-kind>
-              <option value="diameter">mm de diâmetro</option>
-              <option value="circumference">mm de volta</option>
-              <option value="circumference-cm">cm de volta</option>
-            </select>
-          </label>
-        </div>
-        <p class="store-answer" data-store-answer aria-live="polite"></p>
-      </details>
-    </div>
+    <ShopPicker links={shopLinks} placement={placement} />
 
     <ul class="tips">
       <li>Ficou entre dois aros? Escolha o maior. É mais fácil apertar um anel do que alargar.</li>
@@ -460,9 +408,14 @@ const { initialMethod = 'ring' } = Astro.props;
 
 <script>
   import { initRingSizer } from '../scripts/ring-sizer';
+  import { initShopPicker } from '../scripts/shop-picker';
 
   const root = document.querySelector<HTMLElement>('[data-sizer]');
-  if (root) initRingSizer(root);
+  if (root) {
+    const picker = root.querySelector<HTMLElement>('[data-shop-picker]');
+    if (picker) initShopPicker(picker, root);
+    initRingSizer(root);
+  }
 </script>
 
 <style>
@@ -826,8 +779,7 @@ const { initialMethod = 'ring' } = Astro.props;
     font-size: var(--text-sm);
   }
 
-  .check-box summary,
-  .store-check summary {
+  .check-box summary {
     cursor: pointer;
     font-weight: var(--font-weight-semibold);
     color: var(--color-accent-ink);
@@ -949,28 +901,6 @@ const { initialMethod = 'ring' } = Astro.props;
     margin-top: 1.5rem;
     font-size: var(--text-lg);
     line-height: var(--text-lg--line-height);
-  }
-
-  .warn-box {
-    margin-top: 1.5rem;
-    padding: 1rem;
-    border-radius: var(--radius-md);
-    background: var(--color-warn-soft);
-    border: 1px solid var(--color-warn-line);
-  }
-
-  .store-check {
-    margin-top: 0.75rem;
-  }
-
-  .store-answer {
-    margin-top: 0.75rem;
-    font-weight: var(--font-weight-semibold);
-    color: var(--color-ink);
-  }
-
-  .store-answer:empty {
-    display: none;
   }
 
   .tips {

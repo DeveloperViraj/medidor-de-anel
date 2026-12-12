@@ -1,0 +1,255 @@
+---
+/**
+ * "Onde você vai comprar?" inside the result: pick a shop and see the number to order there. Shops are in
+ * alphabetical order whether they are partners or not, and every number comes from the shop's own
+ * table (src/lib/shops.ts). "Outra loja" opens the test that works with any table.
+ *
+ * Markup only; behaviour lives in src/scripts/shop-picker.ts, and the "Outra loja" test in
+ * src/scripts/ring-sizer.ts.
+ */
+import { Icon } from 'astro-icon/components';
+import { awinLink, PARTNERS, type Partner } from '../lib/partners';
+import { SHOPS, type ShopId } from '../lib/shops';
+
+interface Props {
+  /** What the partner links open: rings in general (where the shop has them), or alianças. */
+  links: 'aneis' | 'aliancas';
+  /** Names the page in the affiliate reports, e.g. "home-resultado". */
+  placement: string;
+}
+
+const { links, placement } = Astro.props;
+
+const partners: Partial<Record<ShopId, Partner>> = {
+  'aliancas-imperiais': PARTNERS.aliancasImperiais,
+  'ivan-joias': PARTNERS.ivanJoias,
+  'monte-carlo': PARTNERS.monteCarlo,
+};
+---
+
+<section class="picker" data-shop-picker aria-labelledby="onde-comprar">
+  <h3 id="onde-comprar" class="picker-title">
+    Onde você vai comprar?
+  </h3>
+  <p class="picker-intro">
+    O número muda de loja para loja: nas que numeram pelo diâmetro, este mesmo anel costuma ser o{' '}
+    <strong class="text-ink" data-r-scale-b>
+      aro 19
+    </strong>
+    . Escolha a loja e veja que número pedir.
+  </p>
+
+  <fieldset class="chips">
+    <legend class="sr-only">Loja onde você vai comprar</legend>
+    {SHOPS.map((shop) => (
+      <label>
+        <input type="radio" name="shop" value={shop.id} />
+        {shop.name}
+      </label>
+    ))}
+    <label>
+      <input type="radio" name="shop" value="outra" />
+      Outra loja
+    </label>
+  </fieldset>
+
+  {SHOPS.map((shop) => {
+    const partner = partners[shop.id];
+    const rings = links === 'aneis' ? partner?.pages.aneis : undefined;
+    return (
+      <div class="answer" data-shop-panel={shop.id} hidden>
+        <p class="answer-lead" data-shop-lead />
+        <p class="answer-figure num" data-shop-figure />
+        <p class="answer-advice" data-shop-advice hidden />
+        <p class="answer-note">{shop.note}</p>
+        {partner && (
+          <>
+            <a
+              href={awinLink(partner, rings ?? partner.pages.aliancas, placement)}
+              class="btn btn-ghost btn-sm answer-link"
+              rel="sponsored noopener"
+              target="_blank"
+            >
+              {rings ? 'Ver anéis' : 'Ver alianças'} na {shop.name}
+              <Icon name="lucide:external-link" class="size-4 shrink-0" aria-hidden="true" />
+            </a>
+            <p class="answer-small">
+              Link de parceiro: se você comprar por ele, podemos ganhar uma comissão, sem custo
+              extra para você. <a href="/sobre#como-o-site-se-mantem">Como o site se mantém</a>.
+            </p>
+          </>
+        )}
+      </div>
+    );
+  })}
+
+  <div class="answer" data-shop-panel="outra" hidden>
+    <p class="answer-note">
+      Abra a tabela de medidas da loja, escolha qualquer aro e copie a medida dele aqui. O medidor
+      descobre qual tabela a loja usa e diz o número a pedir.
+    </p>
+    <div class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-[6rem_minmax(0,9rem)_minmax(0,1fr)] sm:items-end">
+      <label class="block min-w-0">
+        <span class="mb-1.5 block text-sm font-semibold text-ink-2">Aro da loja</span>
+        <input
+          type="text"
+          inputmode="numeric"
+          autocomplete="off"
+          class="field"
+          placeholder="16"
+          data-store-aro
+        />
+      </label>
+      <label class="block min-w-0">
+        <span class="mb-1.5 block text-sm font-semibold text-ink-2">Medida</span>
+        <input
+          type="text"
+          inputmode="decimal"
+          autocomplete="off"
+          class="field"
+          placeholder="16,8"
+          data-store-mm
+        />
+      </label>
+      <label class="block min-w-0">
+        <span class="mb-1.5 block text-sm font-semibold text-ink-2">A medida é</span>
+        <select class="field" data-store-kind>
+          <option value="diameter">mm de diâmetro</option>
+          <option value="circumference">mm de volta</option>
+          <option value="circumference-cm">cm de volta</option>
+        </select>
+      </label>
+    </div>
+    <p class="store-answer" data-store-answer aria-live="polite"></p>
+  </div>
+
+  {/* Spoken once when a shop is picked; the panels themselves change with every slider step. */}
+  <p class="sr-only" data-shop-status aria-live="polite"></p>
+</section>
+
+<style>
+  .picker {
+    margin-top: 1.5rem;
+    padding: 1rem;
+    border-radius: var(--radius-md);
+    background: var(--color-warn-soft);
+    border: 1px solid var(--color-warn-line);
+  }
+
+  .picker-title {
+    font-size: var(--text-lg);
+    line-height: var(--text-lg--line-height);
+  }
+
+  .picker-intro {
+    margin-top: 0.375rem;
+    font-size: var(--text-sm);
+    color: var(--color-ink-2);
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    min-width: 0;
+    margin-top: 0.875rem;
+  }
+
+  .chips label {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0.375rem 0.875rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--color-line-strong);
+    background: var(--color-surface);
+    font-size: var(--text-sm);
+    font-weight: var(--font-weight-semibold);
+    line-height: 1.2;
+    color: var(--color-ink);
+    cursor: pointer;
+  }
+
+  .chips input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .chips label:hover {
+    background: var(--color-sunken);
+  }
+
+  .chips label:has(input:checked) {
+    background: var(--color-ink);
+    border-color: var(--color-ink);
+    color: var(--color-surface);
+  }
+
+  .chips label:has(input:focus-visible) {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  .answer {
+    margin-top: 0.875rem;
+    padding: 1rem;
+    border-radius: var(--radius-sm);
+    background: var(--color-surface);
+    border: 1px solid var(--color-line);
+  }
+
+  .answer[hidden],
+  .answer-figure:empty,
+  .answer-advice[hidden] {
+    display: none;
+  }
+
+  .answer-lead {
+    color: var(--color-ink-2);
+  }
+
+  .answer-figure {
+    font-family: var(--font-display);
+    font-size: var(--text-3xl);
+    line-height: 1.2;
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-ink);
+  }
+
+  .answer-advice {
+    margin-top: 0.25rem;
+    color: var(--color-ink-2);
+  }
+
+  .answer-note {
+    font-size: var(--text-sm);
+    color: var(--color-ink-2);
+  }
+
+  .answer-figure ~ .answer-note {
+    margin-top: 0.5rem;
+  }
+
+  .answer-link {
+    margin-top: 0.875rem;
+    text-align: center;
+  }
+
+  .answer-small {
+    margin-top: 0.625rem;
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
+    color: var(--color-ink-3);
+  }
+
+  .store-answer {
+    margin-top: 0.75rem;
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-ink);
+  }
+
+  .store-answer:empty {
+    display: none;
+  }
+</style>

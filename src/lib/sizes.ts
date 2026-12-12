@@ -170,6 +170,10 @@ export interface Neighbours {
   between?: [number, number];
 }
 
+/** True when a position between two sizes (0 = the lower, 1 = the upper) is too close to call. */
+export const isBetweenSizes = (position: number, band = 0.2): boolean =>
+  Math.abs(position - 0.5) <= band;
+
 /**
  * Nearest whole aro, plus the pair either side when the reading is within `band` of the midpoint.
  * A ring measured at 16.5 is honestly "16 or 17", and saying only one of them hides that.
@@ -177,7 +181,7 @@ export interface Neighbours {
 export function nearestAro(continuousAro: number, band = 0.2): Neighbours {
   const aro = Math.round(continuousAro);
   const fraction = continuousAro - Math.floor(continuousAro);
-  if (Math.abs(fraction - 0.5) <= band) {
+  if (isBetweenSizes(fraction, band)) {
     const low = Math.floor(continuousAro);
     return { aro, between: [low, low + 1] };
   }

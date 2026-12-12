@@ -3,11 +3,14 @@ import DocLayout from '../layouts/DocLayout.astro';
 import FaqList from '../components/FaqList.astro';
 import ToolCta from '../components/ToolCta.astro';
 import { formatMm } from '../lib/format';
+import { shopNumber, SHOPS, sizeInShop, type Shop } from '../lib/shops';
 import { absolute, faqPage, type Faq } from '../lib/seo';
 import {
   aroFromCircumference,
   aroScaleBFromCircumference,
+  circumferenceFromAro,
   circumferenceFromDiameter,
+  diameterFromCircumference,
 } from '../lib/sizes';
 
 const title = 'Por Que o Aro do Anel Muda de Loja para Loja: as 2 Tabelas';
@@ -24,6 +27,17 @@ const rings = [15.5, 16, 16.5, 17, 17.5, 17.8, 18.5, 19, 19.5, 20, 21].map((diam
   };
 });
 
+// What to order in each shop, from the shops' own tables.
+const shopAros = [14, 16, 20, 24];
+function order(shop: Shop, aro: number): string {
+  const answer = sizeInShop(circumferenceFromAro(aro), shop.rows);
+  if (answer.kind === 'outside') return 'fora da tabela';
+  if (answer.kind === 'between') {
+    return `${shopNumber(shop, answer.low)} ou ${shopNumber(shop, answer.high)}`;
+  }
+  return shopNumber(shop, answer.row);
+}
+
 const faqs: Faq[] = [
   {
     q: 'Qual das duas tabelas está certa?',
@@ -31,7 +45,11 @@ const faqs: Faq[] = [
   },
   {
     q: 'Como saber qual tabela a loja usa?',
-    a: 'Procure a tabela de medidas da loja e veja quanto mede um aro qualquer. Se o aro 16 tiver uns 17,8 mm de diâmetro (ou 5,6 cm de volta), é a tabela padrão. Se tiver 16,8 mm, é a tabela por diâmetro. O medidor faz essa conta para você no resultado, em "Descobrir qual tabela a loja usa".',
+    a: 'Procure a tabela de medidas da loja e veja quanto mede um aro qualquer. Se o aro 16 tiver uns 17,8 mm de diâmetro (ou 5,6 cm de volta), é a tabela padrão. Se tiver perto de 17 mm (de 16,8 a 17,0), é a tabela por diâmetro. O medidor faz essa conta para você: no resultado, em "Onde você vai comprar?", escolha a loja ou "Outra loja".',
+  },
+  {
+    q: 'O aro da Rommanel é igual ao da Vivara?',
+    a: 'Não. Na tabela da Rommanel o aro 16 tem 16,96 mm de diâmetro interno. No guia da Vivara, o aro 16 é o dedo de 5,6 cm de volta, o que dá uns 17,8 mm. Um anel que é aro 16 na Vivara fica mais perto do aro 18 na Rommanel.',
   },
   {
     q: 'A loja não mostra a tabela. O que eu faço?',
@@ -77,6 +95,14 @@ const faqs: Faq[] = [
       um número a mais por milímetro;
     </li>
     <li>
+      no guia da <strong>Pandora</strong>, que traz o aro brasileiro ao lado do número europeu: aro
+      16 é o 56, com 17,8 mm de diâmetro;
+    </li>
+    <li>
+      no medidor para imprimir da <strong>Alianças Imperiais</strong>: nele, o aro 10 fica a 5,0 cm
+      do começo da tira, e cada número soma 1 mm;
+    </li>
+    <li>
       nos medidores virtuais da <strong>Gazin</strong> e da <strong>Só Prata</strong>;
     </li>
     <li>
@@ -94,9 +120,10 @@ const faqs: Faq[] = [
     medidores virtuais de algumas marcas de joias e semijoias, como Macchi e ArtCoco.
   </p>
   <p>
-    Joalherias também usam: a tabela da <strong>Ivan Joias</strong>, de Salvador, vai do aro 11
-    (15,2 mm) ao 35 (23,3 mm) e dá 16,9 mm para o aro 16. São um ou dois décimos a mais que nos
-    anúncios, por isso compare sempre com a tabela da própria loja.
+    Marcas e joalherias conhecidas também usam. A <strong>Rommanel</strong> publica só números
+    pares, do 2 ao 34, e nela o aro 16 tem 16,96 mm. A tabela da <strong>Ivan Joias</strong>, de
+    Salvador, vai do aro 11 (15,2 mm) ao 35 (23,3 mm) e dá 16,9 mm para o aro 16. São um ou dois
+    décimos a mais que nos anúncios, por isso compare sempre com a tabela da própria loja.
   </p>
 
   <h2>O mesmo anel nas duas tabelas</h2>
@@ -127,6 +154,40 @@ const faqs: Faq[] = [
     diâmetro cresce um pouco mais rápido de um número para o outro.
   </p>
 
+  <h2>Que número pedir em cada loja</h2>
+  <p>
+    Veja o número mais próximo do mesmo anel na tabela de cada loja. Os milímetros são do diâmetro
+    interno. Quando a medida fica perto do meio entre dois tamanhos da loja, aparecem os dois: na
+    dúvida, peça o maior.
+  </p>
+  <div class="cmp-wrap">
+    <table class="cmp">
+      <thead>
+        <tr>
+          <th scope="col">Loja</th>
+          {shopAros.map((aro) => (
+            <th scope="col">{formatMm(diameterFromCircumference(circumferenceFromAro(aro)))} mm</th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {SHOPS.map((shop) => (
+          <tr>
+            <th scope="row">{shop.name}</th>
+            {shopAros.map((aro) => (
+              <td class="num">{order(shop, aro)}</td>
+            ))}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  <p>
+    Para a sua medida exata, use o <a href="/#medidor">medidor</a> e escolha a loja em &quot;Onde
+    você vai comprar?&quot;. Na Pandora, o número entre parênteses é o europeu, que a marca também
+    usa.
+  </p>
+
   <h2>E a norma da ABNT?</h2>
   <p>
     Existe uma norma brasileira sobre o assunto: a ABNT NBR 16058, &quot;Joias – Tamanhos de anéis –
@@ -147,8 +208,9 @@ const faqs: Faq[] = [
       vai pedir.
     </li>
     <li>
-      <strong>Use o teste do medidor:</strong> no resultado, em &quot;Descobrir qual tabela a loja
-      usa&quot;, digite um aro da loja e a medida dele. O medidor diz qual aro pedir ali.
+      <strong>Use o resultado do medidor:</strong> em &quot;Onde você vai comprar?&quot;, escolha a
+      loja. Se ela não estiver na lista, toque em &quot;Outra loja&quot; e digite um aro da tabela
+      dela com a medida: o medidor diz qual aro pedir ali.
     </li>
     <li>
       <strong>Sem tabela na loja?</strong> Pergunte quantos milímetros tem o aro, de diâmetro ou de
@@ -178,6 +240,27 @@ const faqs: Faq[] = [
         rel="nofollow"
       >
         como descubro meu tamanho
+      </a>
+      .
+    </li>
+    <li>
+      Pandora,{' '}
+      <a href="https://br.pandora.net/pt/guia-tallas/guide-size-rings.html" rel="nofollow">
+        guia de tamanhos de anéis
+      </a>
+      .
+    </li>
+    <li>
+      Rommanel,{' '}
+      <a href="https://www.rommanel.com.br/institucional/guia-de-medidas" rel="nofollow">
+        guia de medidas
+      </a>
+      .
+    </li>
+    <li>
+      Alianças Imperiais,{' '}
+      <a href="https://www.aliancasimperiais.com.br/medidor-de-anel-e-aliancas" rel="nofollow">
+        medidor para imprimir
       </a>
       .
     </li>
