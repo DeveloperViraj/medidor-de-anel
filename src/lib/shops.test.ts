@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { rowDiameterMm, shopById, shopNumber, SHOPS, sizeInShop, type ShopId } from './shops';
+import {
+  rowDiameterMm,
+  shopById,
+  shopFromQuery,
+  shopNumber,
+  SHOPS,
+  sizeInShop,
+  type ShopId,
+} from './shops';
 import { circumferenceFromAro, circumferenceFromDiameter, sizeFromCircumference } from './sizes';
 
 const shop = (id: ShopId) => shopById(id)!;
@@ -144,5 +152,22 @@ describe('sizeInShop', () => {
     const row = { aro: 16, circumferenceMm: 56 };
     expect(shopNumber(shop('pandora'), row)).toBe('16 (56)');
     expect(shopNumber(shop('vivara'), row)).toBe('16');
+  });
+});
+
+describe('shopFromQuery', () => {
+  it.each<[string, ShopId | undefined]>([
+    ['?loja=rommanel', 'rommanel'],
+    ['?loja=Rommanel', 'rommanel'],
+    ['?loja=%20vivara%20', 'vivara'],
+    ['?c=56.0&loja=monte-carlo', 'monte-carlo'],
+    ['?loja=aliancas-imperiais', 'aliancas-imperiais'],
+    ['?loja=outra', undefined],
+    ['?loja=boticario', undefined],
+    ['?loja=', undefined],
+    ['?c=56.0', undefined],
+    ['', undefined],
+  ])('%s gives %s', (search, expected) => {
+    expect(shopFromQuery(search)).toBe(expected);
   });
 });

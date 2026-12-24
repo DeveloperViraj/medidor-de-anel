@@ -171,3 +171,12 @@ export const rowDiameterMm = (row: ShopRow): number =>
 export function shopById(id: string): Shop | undefined {
   return SHOPS.find((shop) => shop.id === id);
 }
+
+/**
+ * The shop named in a link like /?loja=rommanel, which a reseller can send so the picker starts on
+ * their shop. Anything that is not one of ours is ignored.
+ */
+export function shopFromQuery(search: string): ShopId | undefined {
+  const value = new URLSearchParams(search).get('loja')?.trim().toLowerCase();
+  return value ? shopById(value)?.id : undefined;
+}

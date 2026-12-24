@@ -7,6 +7,7 @@ import { formatMm } from '../lib/format';
 import {
   rowDiameterMm,
   shopById,
+  shopFromQuery,
   shopNumber,
   sizeInShop,
   type Shop,
@@ -68,6 +69,11 @@ export function initShopPicker(picker: HTMLElement, sizer: HTMLElement): void {
 
   /** The circumference on screen, or null when there is no result. */
   let current: number | null = null;
+
+  // A link like /?loja=rommanel starts on that shop, so its answer shows with the first result.
+  const linked = shopFromQuery(location.search);
+  const preset = choices.find((input) => input.value === linked);
+  if (preset) preset.checked = true;
 
   /** Fills the chosen shop's panel and returns the answer as one sentence. */
   function render(): string {
