@@ -21,11 +21,16 @@ const answer = (aro: number): Faq => {
   };
 };
 
+/** Shortcuts above the table, so nobody has to scroll through thirty rows on a phone. */
+const JUMP = [12, 14, 16, 18, 20, 22, 24, 26];
+
 const faqs: Faq[] = [
+  answer(14),
   answer(16),
   answer(18),
   answer(20),
   answer(22),
+  answer(24),
   {
     q: 'Como saber o aro pela medida em centímetros?',
     a: 'Multiplique os centímetros por 10 e tire 40. Uma volta de 5,6 cm é 56 mm, que dá aro 16; 6,2 cm dá aro 22. Se a medida for o diâmetro do anel em milímetros, multiplique por 3,1416 antes.',
@@ -59,21 +64,15 @@ const faqs: Faq[] = [
     </p>
   </div>
 
-  <p>
-    A regra da tabela padrão é simples:{' '}
-    <strong>o aro é a volta do dedo em milímetros menos 40</strong>. É a numeração do guia de
-    medidas da Vivara, de fabricantes de alianças e da maioria das joalherias brasileiras, a mesma
-    usada na Itália e na Espanha. O diâmetro é a volta dividida por π (3,1416).
-  </p>
-  <p>
-    A última coluna mostra quanto o mesmo número mede nas lojas que usam a{' '}
-    <a href="/por-que-o-aro-muda-de-loja-para-loja">tabela por diâmetro</a>, comum em semijoias e
-    marketplaces. Na dúvida, compare sempre o diâmetro em milímetros com a tabela da loja.
-  </p>
-
   <h2>
     Tabela completa: aro {ARO_MIN} ao {ARO_MAX}
   </h2>
+  <nav class="jump" aria-label="Ir direto para um aro">
+    <span class="text-sm font-semibold text-ink-2">Ir direto:</span>
+    {JUMP.map((aro) => (
+      <a href={`#aro-${aro}`}>aro {aro}</a>
+    ))}
+  </nav>
   <AroTable
     from={ARO_MIN}
     to={ARO_MAX}
@@ -86,6 +85,19 @@ const faqs: Faq[] = [
     Unido: letras pela norma britânica BS 6820, arredondadas para a meia letra mais próxima; as
     tabelas britânicas variam alguns décimos de milímetro, por isso o sinal ≈. Europa: o tamanho é a
     própria volta em milímetros (ISO 8653), então é só somar 40 ao aro.
+  </p>
+
+  <h2>Como a tabela funciona</h2>
+  <p>
+    A regra da tabela padrão é simples:{' '}
+    <strong>o aro é a volta do dedo em milímetros menos 40</strong>. É a numeração do guia de
+    medidas da Vivara, de fabricantes de alianças e da maioria das joalherias brasileiras, a mesma
+    usada na Itália e na Espanha. O diâmetro é a volta dividida por π (3,1416).
+  </p>
+  <p>
+    A última coluna mostra quanto o mesmo número mede nas lojas que usam a{' '}
+    <a href="/por-que-o-aro-muda-de-loja-para-loja">tabela por diâmetro</a>, comum em semijoias e
+    marketplaces. Na dúvida, compare sempre o diâmetro em milímetros com a tabela da loja.
   </p>
 
   <h2>Como usar a tabela</h2>
@@ -142,6 +154,27 @@ const faqs: Faq[] = [
 </script>
 
 <style>
+  .jump {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .jump a {
+    padding: 0.375rem 0.75rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--color-line-strong);
+    font-size: var(--text-sm);
+    font-weight: var(--font-weight-semibold);
+    text-decoration: none;
+    color: var(--color-ink);
+  }
+
+  .jump a:hover {
+    border-color: var(--color-ink-3);
+  }
+
   .lookup {
     padding: 1.25rem;
     border-radius: var(--radius-lg);
