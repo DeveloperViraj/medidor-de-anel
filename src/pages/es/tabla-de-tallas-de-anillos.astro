@@ -1,0 +1,239 @@
+---
+import DocLayout from '../../layouts/DocLayout.astro';
+import FaqList from '../../components/FaqList.astro';
+import TallaTable from '../../components/TallaTable.astro';
+import ToolCta from '../../components/ToolCta.astro';
+import { sizeIn, usRows } from '../../lib/countries';
+import { formatter } from '../../lib/format';
+import { absolute, faqPage, type Faq } from '../../lib/seo';
+
+const title = 'Tabla de tallas de anillos en cm y mm: México, España y más';
+const description =
+  'Tabla de tallas de anillos con el diámetro y el contorno en mm y cm: numeración de México, Colombia y Estados Unidos, y la de España, Chile y Argentina.';
+
+// Answers generated from the size engine, so they always match the table.
+const one = formatter('.');
+const two = formatter('.', 2);
+const bySize = new Map(usRows().map((row) => [row.us, row]));
+const answer = (size: string): Faq => {
+  const row = bySize.get(size)!;
+  return {
+    q: `¿Cuánto mide un anillo talla ${size} en cm y en mm?`,
+    a: `En México, Colombia y Estados Unidos, la talla ${size} mide ${two(row.diameterMm)} mm de diámetro interior y ${two(row.circumferenceMm / 10)} cm (${one(row.circumferenceMm)} mm) de contorno. En España, Chile y Argentina ese anillo es una talla ${row.spain}.`,
+  };
+};
+
+const faqs: Faq[] = [
+  answer('5'),
+  answer('6'),
+  answer('7'),
+  answer('8'),
+  answer('9'),
+  answer('10'),
+  {
+    q: '¿Cuánto mide una talla 12 de España?',
+    a: `Mide 52 mm de contorno y 16,55 mm de diámetro interior. En México, Colombia y Estados Unidos es una talla ${sizeIn('us', 52).size}, así que es un anillo pequeño.`,
+  },
+  {
+    q: '¿Cómo paso de centímetros a talla de anillo?',
+    a: 'Multiplica los centímetros del contorno por 10. Para la talla de España, Chile o Argentina, resta 40: 5,4 cm son 54 mm, talla 14. Para la de México, divide los milímetros entre 3.1416, resta 11.63 y divide entre 0.8128: 54 mm da 6.8, es decir, talla 7.',
+  },
+];
+
+const JUMP_MX = ['5', '6', '7', '8', '9', '10'];
+const JUMP_ES = ['10', '12', '14', '16', '18', '20'];
+---
+
+<DocLayout
+  title={title}
+  heading="Tabla de tallas de anillos"
+  description={description}
+  schema={[faqPage(absolute('/es/tabla-de-tallas-de-anillos'), faqs)]}
+  wide
+>
+  <div slot="tool" class="lookup" data-lookup>
+    <label class="block min-w-0">
+      <span class="mb-1.5 block text-sm font-semibold text-ink-2">
+        ¿Ya mediste el contorno del dedo? Escríbelo en cm
+      </span>
+      <input
+        type="text"
+        inputmode="decimal"
+        autocomplete="off"
+        class="field"
+        placeholder="ej.: 5.4"
+        data-lookup-input
+      />
+    </label>
+    <p class="lookup-out" data-lookup-out aria-live="polite">
+      Aquí verás tu talla. Para medir un anillo, usa el{' '}
+      <a href="/es#medidor">medidor en pantalla</a>.
+    </p>
+  </div>
+
+  <p>
+    Hay dos numeraciones principales, y el mismo número es un anillo distinto en cada una. Elige el
+    país donde vas a comprar:
+  </p>
+  <nav class="jump" aria-label="Ir a una tabla">
+    <a href="#mexico-colombia">México, Colombia y EE.&nbsp;UU.</a>
+    <a href="#espana-chile-argentina">España, Chile y Argentina</a>
+    <a href="#peru">Perú</a>
+  </nav>
+
+  <h2 id="mexico-colombia">Tallas de anillo en México, Colombia y Estados Unidos</h2>
+  <p>
+    Es la numeración americana, con medias tallas. Cada talla suma 0.8 mm de diámetro, o 2.6 mm de
+    contorno.
+  </p>
+  <nav class="jump" aria-label="Ir a una talla de México">
+    <span class="text-sm font-semibold text-ink-2">Ir a la talla:</span>
+    {JUMP_MX.map((size) => (
+      <a href={`#talla-mx-${size}`}>{size}</a>
+    ))}
+  </nav>
+  <TallaTable
+    numbering="us"
+    caption="Tallas 3 a 13 de México, Colombia y Estados Unidos: diámetro, contorno y talla en España"
+  />
+  <p class="text-sm">
+    En México la mayoría de las joyerías sigue estas medidas, pero alguna trabaja entre 0.2 y 0.4 mm
+    más grande, es decir, entre un cuarto y media talla. Si la tienda publica su tabla, compara el
+    diámetro.
+  </p>
+
+  <h2 id="espana-chile-argentina">Tallas en España y Chile, y talles en Argentina</h2>
+  <p>
+    La regla es sencilla: <strong>la talla es el contorno interior en milímetros menos 40</strong>.
+    Un anillo de 54 mm de contorno es una talla 14. Cada número es un milímetro más de contorno, así
+    que normalmente no hay medias tallas.
+  </p>
+  <nav class="jump" aria-label="Ir a una talla de España">
+    <span class="text-sm font-semibold text-ink-2">Ir a la talla:</span>
+    {JUMP_ES.map((size) => (
+      <a href={`#talla-es-${size}`}>{size}</a>
+    ))}
+  </nav>
+  <TallaTable
+    numbering="spain"
+    caption="Tallas 5 a 30 de España, Chile y Argentina: diámetro, contorno y talla en México"
+  />
+  <ul>
+    <li>
+      <strong>España:</strong> las guías de joyerías que revisamos coinciden. Algunas marcas
+      internacionales usan el número europeo, que es el contorno sin restar nada: una 54 europea es
+      una 14 española.
+    </li>
+    <li>
+      <strong>Chile:</strong> es la «talla nacional» de la mayoría de las joyerías. Algunas tienen
+      una tabla propia, y en ellas la misma talla puede variar hasta cerca de 1 mm de diámetro, más
+      o menos.
+    </li>
+    <li>
+      <strong>Argentina:</strong> no hay una tabla única. Este es el talle más común, pero hay
+      joyerías que usan el doble de la talla americana o el diámetro en milímetros. En ellas un
+      talle 16 puede medir desde 16 hasta 18,1 mm: pide siempre el diámetro.
+    </li>
+  </ul>
+
+  <h2 id="peru">Tallas de anillo en Perú</h2>
+  <p>
+    En Perú conviven las dos tablas. La <strong>talla nacional</strong> es la de España (contorno
+    menos 40), y muchas joyerías usan la <strong>talla americana</strong>. Una «talla 7» casi
+    siempre es americana y una «talla 14», nacional, pero entre la 8 y la 13 puede ser cualquiera de
+    las dos. Pregunta cuál usa la tienda.
+  </p>
+
+  <h2>Cómo usar la tabla</h2>
+  <ul>
+    <li>
+      <strong>¿Tienes un anillo que te queda bien?</strong> Mide el diámetro de dentro, de borde a
+      borde, y busca el valor más cercano. El <a href="/es#medidor">medidor en pantalla</a> lo hace
+      con precisión de décimas de milímetro.
+    </li>
+    <li>
+      <strong>¿Mediste el dedo con papel o cinta métrica?</strong> Busca el largo en la columna del
+      contorno, o escríbelo en la casilla de arriba.
+    </li>
+    <li>
+      <strong>¿Quedaste entre dos tallas?</strong> Elige la más grande, sobre todo si el anillo es
+      ancho.
+    </li>
+  </ul>
+
+  <ToolCta />
+
+  <h2>Preguntas frecuentes</h2>
+  <FaqList faqs={faqs} />
+
+  <p class="text-sm text-ink-3">
+    Las equivalencias salen de las guías de tallas que publican joyerías de cada país, comparadas
+    entre sí, y de la norma ISO 8653, que define la talla por el contorno interior.
+  </p>
+</DocLayout>
+
+<script>
+  import { parseDecimal, formatter } from '../../lib/format';
+  import { sizeIn } from '../../lib/countries';
+  import { diameterFromCircumference, isPlausibleCircumference } from '../../lib/sizes';
+
+  const box = document.querySelector<HTMLElement>('[data-lookup]');
+  const input = box?.querySelector<HTMLInputElement>('[data-lookup-input]');
+  const out = box?.querySelector<HTMLElement>('[data-lookup-out]');
+  if (box && input && out) {
+    const initial = out.innerHTML;
+    input.addEventListener('input', () => {
+      const value = parseDecimal(input.value);
+      if (!input.value.trim()) {
+        out.innerHTML = initial;
+        return;
+      }
+      // People type centimetres (5.4) or millimetres (54); both are accepted.
+      const mm = value < 10 ? value * 10 : value;
+      if (Number.isNaN(value) || !isPlausibleCircumference(mm)) {
+        out.textContent = 'Escribe el contorno del dedo, por ejemplo 5.4 (cm) o 54 (mm).';
+        return;
+      }
+      // Answer with the decimal mark they typed.
+      const format = formatter(input.value.includes(',') ? ',' : '.');
+      out.textContent = `${format(mm)} mm de contorno: talla ${sizeIn('us', mm).size} en México y Colombia, ${sizeIn('spain', mm).size} en España, Chile y Argentina (${format(diameterFromCircumference(mm))} mm de diámetro).`;
+    });
+  }
+</script>
+
+<style>
+  .jump {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .jump a {
+    padding: 0.375rem 0.75rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--color-line-strong);
+    font-size: var(--text-sm);
+    font-weight: var(--font-weight-semibold);
+    text-decoration: none;
+    color: var(--color-ink);
+  }
+
+  .jump a:hover {
+    border-color: var(--color-ink-3);
+  }
+
+  .lookup {
+    padding: 1.25rem;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--color-line);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .lookup-out {
+    margin-top: 0.75rem;
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-ink);
+  }
+</style>

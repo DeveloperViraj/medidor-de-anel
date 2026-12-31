@@ -1,8 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { buildPrintableSizer } from './printable';
 
-describe('printable sizer', () => {
-  const pdf = new TextDecoder('latin1').decode(buildPrintableSizer('medidordeanel.com'));
+const decode = (lang?: 'pt' | 'es') =>
+  new TextDecoder('latin1').decode(buildPrintableSizer('medidordeanel.com', lang));
+
+describe.each([
+  ['pt', 'TAMANHO REAL'],
+  ['es', 'Medidor de anillos para imprimir'],
+] as const)('printable sizer (%s)', (lang, words) => {
+  const pdf = decode(lang);
 
   it('is a one-page A4 PDF', () => {
     expect(pdf.startsWith('%PDF-')).toBe(true);
@@ -17,6 +23,10 @@ describe('printable sizer', () => {
 
   it('names the site and carries the check instructions', () => {
     expect(pdf).toContain('medidordeanel.com');
-    expect(pdf).toContain('TAMANHO REAL');
+    expect(pdf).toContain(words);
   });
+});
+
+it('is Portuguese unless asked otherwise', () => {
+  expect(decode()).toContain('TAMANHO REAL');
 });

@@ -1,6 +1,8 @@
 ---
 /** A short invitation back to the sizer, for guide pages. */
 import { Icon } from 'astro-icon/components';
+import { HOME_PATH, langOf } from '../i18n/lang';
+import { UI } from '../i18n/ui';
 
 interface Props {
   title?: string;
@@ -9,11 +11,13 @@ interface Props {
   label?: string;
 }
 
+const lang = langOf(Astro.url.pathname);
+const t = UI[lang].cta;
 const {
-  title = 'Meça agora na tela do celular',
-  text = 'Calibre com um cartão ou uma moeda de R$ 1 e descubra o aro em menos de um minuto. Grátis, sem cadastro.',
-  href = '/#medidor',
-  label = 'Abrir o medidor',
+  title = t.title,
+  text = t.text,
+  href = `${HOME_PATH[lang]}#medidor`,
+  label = t.label,
 } = Astro.props;
 ---
 

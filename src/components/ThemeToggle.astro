@@ -4,14 +4,20 @@
  * other theme and remembers it. The icon shows the theme a click switches to.
  */
 import { Icon } from 'astro-icon/components';
+import { langOf } from '../i18n/lang';
+import { UI } from '../i18n/ui';
+
+const t = UI[langOf(Astro.url.pathname)];
 ---
 
 <button
   type="button"
   class="theme-toggle inline-flex size-10 items-center justify-center rounded-pill text-ink-2 transition-colors hover:bg-sunken hover:text-ink"
   data-theme-toggle
-  aria-label="Mudar para o tema escuro"
-  title="Mudar o tema"
+  data-to-dark={t.toDark}
+  data-to-light={t.toLight}
+  aria-label={t.toDark}
+  title={t.changeTheme}
 >
   <Icon name="lucide:moon" class="icon-to-dark size-[18px]" aria-hidden="true" />
   <Icon name="lucide:sun" class="icon-to-light size-[18px]" aria-hidden="true" />
@@ -32,7 +38,7 @@ import { Icon } from 'astro-icon/components';
 
   for (const btn of document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]')) {
     const sync = () =>
-      btn.setAttribute('aria-label', `Mudar para o tema ${isDark() ? 'claro' : 'escuro'}`);
+      btn.setAttribute('aria-label', (isDark() ? btn.dataset.toLight : btn.dataset.toDark) ?? '');
     sync();
     btn.addEventListener('click', () => {
       window.__setThemePref?.(isDark() ? 'light' : 'dark');

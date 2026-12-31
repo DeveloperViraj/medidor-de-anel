@@ -1,0 +1,124 @@
+---
+import { Icon } from 'astro-icon/components';
+import DocLayout from '../../layouts/DocLayout.astro';
+import FaqList from '../../components/FaqList.astro';
+import ToolCta from '../../components/ToolCta.astro';
+import { absolute, faqPage, type Faq } from '../../lib/seo';
+
+const title = 'Medidor de anillos para imprimir: PDF gratis a tamaño real';
+const description =
+  'Descarga gratis el medidor de anillos en PDF: círculos de la talla 3 a la 13 con su número en España, tira para el dedo y regla para comprobar la impresión.';
+
+const faqs: Faq[] = [
+  {
+    q: '¿Es confiable el medidor de anillos para imprimir?',
+    a: 'Sí, siempre que la hoja salga en tamaño real. Por eso el PDF trae el contorno de una tarjeta y una regla de 10 cm: si la tarjeta encaja y la regla mide 10 cm, los círculos y la tira tienen el tamaño correcto.',
+  },
+  {
+    q: '¿Puedo imprimirlo en hoja carta en vez de A4?',
+    a: 'Sí. El contenido cabe en los dos tamaños de hoja. Lo importante es imprimir al 100%, sin ajustar a la página.',
+  },
+  {
+    q: '¿Qué numeración usa el PDF?',
+    a: 'Las dos. El número grande de cada círculo es la talla de México, Colombia y Estados Unidos, y debajo están el diámetro en milímetros y la talla de España, Chile y Argentina. La tira para el dedo tiene una escala para cada una.',
+  },
+  {
+    q: 'No tengo impresora, ¿qué hago?',
+    a: 'Usa el medidor en la pantalla del teléfono: calibras con una tarjeta de banco y mides el anillo o el dedo sin imprimir nada.',
+  },
+];
+---
+
+<DocLayout
+  title={title}
+  heading="Medidor de anillos para imprimir"
+  description={description}
+  schema={[faqPage(absolute('/es/medidor-de-anillos-para-imprimir'), faqs)]}
+>
+  <div slot="tool" class="download">
+    <div class="min-w-0">
+      <p class="font-display text-xl font-semibold text-ink">Medidor de anillos en PDF</p>
+      <p class="mt-1 text-sm text-ink-2">
+        1 página, A4 o carta · tallas 3 a 13 con medias tallas · tira para el dedo · regla y
+        contorno de tarjeta para comprobar
+      </p>
+    </div>
+    <a
+      href="/es/medidor-de-anillos-para-imprimir.pdf"
+      download="medidor-de-anillos.pdf"
+      class="btn btn-solid shrink-0"
+    >
+      <Icon name="lucide:download" class="size-5" aria-hidden="true" />
+      Descargar el PDF
+    </a>
+  </div>
+
+  <h2>Cómo imprimir en tamaño real</h2>
+  <ol>
+    <li>Abre el PDF y elige imprimir.</li>
+    <li>
+      En la ventana de impresión busca <strong>Escala</strong> y elige <strong>100%</strong> o{' '}
+      <strong>Tamaño real</strong>.
+    </li>
+    <li>
+      Desactiva <strong>Ajustar a la página</strong> o <strong>Ajustar al área de impresión</strong>
+      , si aparece. Esa opción encoge todo un poco y arruina la medida.
+    </li>
+  </ol>
+
+  <h2>Comprueba antes de usarlo</h2>
+  <p>
+    Para eso es la primera parte de la hoja. Pon una tarjeta de crédito o débito encima del
+    contorno: debe cubrir la línea por completo. Después mide la regla impresa con una regla de
+    verdad: debe tener exactamente 10 cm. Si no coincide, la impresora cambió el tamaño. Imprime
+    otra vez al 100% antes de confiar en los círculos.
+  </p>
+
+  <h2>Con un anillo que te quede bien</h2>
+  <p>
+    Apoya el anillo sobre los círculos, uno por uno. Tu talla es el círculo cuya línea queda justo
+    en el borde de dentro del anillo: ni se ve por dentro, ni se esconde bajo el metal. ¿Quedaste
+    entre dos? Elige el más grande.
+  </p>
+
+  <h2>Con el dedo, usando la tira</h2>
+  <p>
+    Recorta la tira por la línea punteada y enróllala en la base del dedo donde irá el anillo, con
+    los números hacia fuera. Tu talla es la marca donde el comienzo de la tira se cruza con la
+    escala. Arriba está la numeración de México, Colombia y Estados Unidos: las marcas largas son
+    tallas enteras y las cortas, medias tallas. Abajo está la de España, Chile y Argentina: cada
+    marca es una talla.
+  </p>
+  <p>
+    El papel no se estira, por eso da una medida mejor que el hilo. Mide al final del día, con la
+    mano a temperatura normal, y comprueba que la tira pase por el nudillo.
+  </p>
+
+  <ToolCta
+    title="¿No quieres imprimir?"
+    text="El medidor en pantalla hace lo mismo en el teléfono: calibra con una tarjeta y mide el anillo o el dedo, sin papel."
+  />
+
+  <h2>Preguntas frecuentes</h2>
+  <FaqList faqs={faqs} />
+</DocLayout>
+
+<style>
+  .download {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+    align-items: center;
+    padding: 1.25rem;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--color-line);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-md);
+  }
+
+  @media (min-width: 640px) {
+    .download {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+  }
+</style>

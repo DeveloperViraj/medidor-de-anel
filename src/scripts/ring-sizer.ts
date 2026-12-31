@@ -1,12 +1,12 @@
 /**
  * Behaviour for src/components/RingSizer.astro. The maths lives in src/lib (unit-tested); this file
- * only reads inputs, draws the shapes and writes the result.
+ * only reads inputs and draws the shapes. What a measurement is called differs by country, so the
+ * result comes from the `SizerParts` the page hands over: brazil-result.ts or country-result.ts.
  */
 
 import {
   CARD_LONG_MM,
   CARD_SHORT_MM,
-  COIN_R1_MM,
   cardLayout,
   isPlausiblePxPerMm,
   onScreenRange,
@@ -18,24 +18,14 @@ import {
   type CardLayout,
   type ScreenFingerprint,
 } from '../lib/calibration';
-import { formatCm, formatMm, parseDecimal } from '../lib/format';
-import {
-  circumferenceFromDiameter,
-  isPlausibleCircumference,
-  sizeFromCircumference,
-  storeAro,
-  type SizeResult,
-} from '../lib/sizes';
+import type { SizerMessages } from '../i18n/sizer-messages';
+import { parseDecimal } from '../lib/format';
+import { circumferenceFromDiameter, isPlausibleCircumference } from '../lib/sizes';
 import { loadJson, saveJson } from '../lib/storage';
 
 type Method = 'ring' | 'finger' | 'typed';
 
 const CAL_KEY = 'mda:calibration';
-const CAL_LABEL: Record<CalibrationMethod, string> = {
-  card: 'com um cartão',
-  coin: 'com uma moeda de R$ 1',
-  ruler: 'com uma régua',
-};
 /** Each −/+ press on the calibration changes the card's height by about one pixel. */
 const CAL_STEP = 0.02;
 const RING_STEP_MM = 0.1;
@@ -166,7 +156,25 @@ function holdToRepeat(button: HTMLButtonElement, step: () => void): void {
   });
 }
 
-export function initRingSizer(root: HTMLElement): void {
+/** Everything that depends on the language or the country. */
+export interface SizerParts {
+  messages: SizerMessages;
+  /** "17,8" or "17.8", as the country writes it. */
+  format: (mm: number) => string;
+  /** The size as people there say it, e.g. "aro 16" or "talla 7½". */
+  sizeName: (circumferenceMm: number) => string;
+  /** Diameter of the coin offered for calibrating. */
+  coinMm: () => number;
+  renderResult: (circumferenceMm: number) => void;
+  /** Extra parts of a shared result link, e.g. the country. */
+  linkQuery?: () => Record<string, string>;
+  /** "Medir de novo" clears whatever the result part collected. */
+  onRestart?: () => void;
+}
+
+/** Returns a function that redraws everything, for when the country changes. */
+export function initRingSizer(root: HTMLElement, parts: SizerParts): () => void {
+  const { messages, format } = parts;
   const one = <T extends Element>(selector: string): T => {
     const el = root.querySelector<T>(selector);
     if (!el) throw new Error(`Ring sizer markup is missing ${selector}`);
@@ -194,10 +202,6 @@ export function initRingSizer(root: HTMLElement): void {
   const typedInput = one<HTMLInputElement>('[data-typed-input]');
   const typedMsg = one<HTMLElement>('[data-typed-msg]');
   const result = one<HTMLElement>('[data-result]');
-  const storeAroInput = one<HTMLInputElement>('[data-store-aro]');
-  const storeMmInput = one<HTMLInputElement>('[data-store-mm]');
-  const storeKind = one<HTMLSelectElement>('[data-store-kind]');
-  const storeAnswer = one<HTMLElement>('[data-store-answer]');
   const copyLabel = one<HTMLElement>('[data-copy-label]');
 
   // The zoom the page rests at. Slider limits and steps are in CSS px, so they follow it: in
@@ -242,7 +246,7 @@ export function initRingSizer(root: HTMLElement): void {
     calRange.min = String(minPx);
     calRange.max = String(sliderMax);
     calRange.value = String(pxPerMm);
-    calRange.setAttribute('aria-valuetext', `${formatMm(pxPerMm * 10)} pixels por centímetro`);
+    calRange.setAttribute('aria-valuetext', messages.pixelsPerCm(format(pxPerMm * 10)));
     calCard.hidden = calMethod !== 'card';
     calCoin.hidden = calMethod !== 'coin';
     calRulerWrap.hidden = calMethod !== 'ruler';
@@ -276,7 +280,7 @@ export function initRingSizer(root: HTMLElement): void {
       // The full card height below the corner, plus the right line's stub underneath.
       stageHeight = Math.max(stageHeight, CARD_CORNER.top + height + 40);
     } else if (calMethod === 'coin') {
-      const size = COIN_R1_MM * pxPerMm;
+      const size = parts.coinMm() * pxPerMm;
       calCoin.style.width = `${size}px`;
       calCoin.style.height = `${size}px`;
       stageHeight = Math.max(stageHeight, size + 32);
@@ -338,7 +342,8 @@ export function initRingSizer(root: HTMLElement): void {
       const { widthMm } = cardSizePx(currentLayout().orientation);
       setPxPerMm((widthMm * dragStartPx + dx) / widthMm);
     } else if (calMethod === 'coin') {
-      setPxPerMm((COIN_R1_MM * dragStartPx + dx) / COIN_R1_MM);
+      const coinMm = parts.coinMm();
+      setPxPerMm((coinMm * dragStartPx + dx) / coinMm);
     }
   });
   for (const button of all<HTMLButtonElement>('[data-cal-step]')) {
@@ -355,8 +360,7 @@ export function initRingSizer(root: HTMLElement): void {
     const zoom = pageZoom();
     const calMsg = one<HTMLElement>('[data-cal-msg]');
     if (!isPlausiblePxPerMm(pxPerMm, zoom)) {
-      calMsg.textContent =
-        'Esse tamanho não parece o de um cartão de verdade. Encoste o cartão na tela e ajuste de novo.';
+      calMsg.textContent = messages.notACard;
       return;
     }
     calMsg.textContent = '';
@@ -387,20 +391,16 @@ export function initRingSizer(root: HTMLElement): void {
     one<HTMLElement>('[data-ring-stage]').style.minHeight =
       `${Math.max(216, RING_MAX_MM * calibration.pxPerMm + 24)}px`;
     ringRange.value = String(ringDiameter);
-    const size16 = sizeFromCircumference(circumferenceFromDiameter(ringDiameter));
-    const text = `${formatMm(ringDiameter)} mm · aro ${size16.aro.aro}`;
-    ringLive.textContent = text;
-    ringRange.setAttribute(
-      'aria-valuetext',
-      `${formatMm(ringDiameter)} milímetros, aro ${size16.aro.aro}`,
-    );
+    const name = parts.sizeName(circumferenceFromDiameter(ringDiameter));
+    const diameter = format(ringDiameter);
+    ringLive.textContent = `${diameter} mm · ${name}`;
+    ringRange.setAttribute('aria-valuetext', `${messages.millimetres(diameter)}, ${name}`);
 
     const bar = one<HTMLElement>('[data-check-bar]');
     const barMm = calStage.clientWidth / calibration.pxPerMm >= 60 ? 50 : 30;
     bar.style.width = `${barMm * calibration.pxPerMm}px`;
     one<HTMLElement>('[data-check-label]').textContent = `${barMm / 10} cm`;
-    one<HTMLElement>('[data-cal-summary]').textContent =
-      `Tela calibrada ${CAL_LABEL[calibration.method]}.`;
+    one<HTMLElement>('[data-cal-summary]').textContent = messages.calibrated[calibration.method];
   }
 
   function setRing(diameter: number): void {
@@ -438,34 +438,34 @@ export function initRingSizer(root: HTMLElement): void {
     const raw = fingerInput.value;
     if (!raw.trim()) return null;
     const value = parseDecimal(raw);
-    if (Number.isNaN(value)) return 'Digite só o número, por exemplo 5,6.';
+    if (Number.isNaN(value)) return messages.fingerNumberOnly;
     const unit = checked('finger-unit');
     const mm = unit === 'cm' ? value * 10 : value;
     if (isPlausibleCircumference(mm)) return mm;
     if (unit === 'mm' && isPlausibleCircumference(value * 10)) {
-      return 'Parece que a medida está em centímetros. Troque a unidade para cm.';
+      return messages.fingerIsCm;
     }
     if (unit === 'cm' && isPlausibleCircumference(value)) {
-      return 'Parece que a medida está em milímetros. Troque a unidade para mm.';
+      return messages.fingerIsMm;
     }
-    return 'Essa medida não parece a volta de um dedo (normalmente entre 4 e 8 cm).';
+    return messages.notAFinger;
   }
 
   function typedCircumference(): number | string | null {
     const raw = typedInput.value;
     if (!raw.trim()) return null;
     const value = parseDecimal(raw);
-    if (Number.isNaN(value)) return 'Digite só o número, por exemplo 17,8.';
+    if (Number.isNaN(value)) return messages.typedNumberOnly;
     const kind = checked('typed-kind');
     const mm = kind === 'diameter' ? circumferenceFromDiameter(value) : value;
     if (isPlausibleCircumference(mm)) return mm;
     if (kind === 'diameter' && isPlausibleCircumference(value)) {
-      return 'Esse número parece a circunferência, não o diâmetro. Escolha "Circunferência".';
+      return messages.typedIsCircumference;
     }
     if (kind === 'circumference' && isPlausibleCircumference(circumferenceFromDiameter(value))) {
-      return 'Esse número parece o diâmetro do anel. Escolha "Diâmetro".';
+      return messages.typedIsDiameter;
     }
-    return 'Essa medida não parece de um anel. Confira se está em milímetros.';
+    return messages.notARing;
   }
 
   fingerInput.addEventListener('input', update);
@@ -496,85 +496,20 @@ export function initRingSizer(root: HTMLElement): void {
     root.dataset.circumference = current === null ? '' : String(current);
     root.dispatchEvent(new CustomEvent<number | null>('sizer:result', { detail: current }));
     if (current === null) return;
-    renderResult(sizeFromCircumference(current));
-    renderStoreAnswer();
-  }
-
-  function setText(selector: string, text: string): void {
-    one<HTMLElement>(selector).textContent = text;
-  }
-
-  function renderResult(size: SizeResult): void {
-    setText('[data-r-aro]', String(size.aro.aro));
-    const between = one<HTMLElement>('[data-r-between]');
-    between.hidden = !size.aro.between;
-    if (size.aro.between) {
-      const [low, high] = size.aro.between;
-      between.textContent = `Ficou entre o ${low} e o ${high}. Na dúvida, escolha o ${high}, principalmente em alianças.`;
-    }
-    const out = one<HTMLElement>('[data-r-out]');
-    out.hidden = !size.outOfRange;
-    out.textContent = size.outOfRange
-      ? 'Esse tamanho fica fora da numeração comum (aro 5 a 35). Muitas lojas fazem sob encomenda.'
-      : '';
-    setText('[data-r-diameter]', `${formatMm(size.diameterMm)} mm`);
-    setText('[data-r-circumference]', `${formatMm(size.circumferenceMm)} mm`);
-    setText('[data-r-circumference-cm]', `${formatCm(size.circumferenceMm)} cm`);
-    setText('[data-r-us]', size.us);
-    setText('[data-r-iso]', String(size.iso));
-    setText('[data-r-uk]', `≈ ${size.uk}`);
-    setText('[data-r-it]', String(size.aro.aro));
-    setText('[data-r-scale-b]', `aro ${size.aroScaleB}`);
-  }
-
-  function renderStoreAnswer(): void {
-    storeAnswer.textContent = '';
-    if (current === null) return;
-    const aro = Number(storeAroInput.value.trim());
-    const value = parseDecimal(storeMmInput.value);
-    if (!storeAroInput.value.trim() || !storeMmInput.value.trim()) return;
-    if (!Number.isInteger(aro) || aro < 1 || aro > 40) {
-      storeAnswer.textContent = 'Digite o número do aro da loja, por exemplo 16.';
-      return;
-    }
-    const choice = storeKind.value;
-    const mm = choice === 'circumference-cm' ? value * 10 : value;
-    const kind = choice === 'diameter' ? 'diameter' : 'circumference';
-    const plausible = kind === 'diameter' ? mm >= 10 && mm <= 30 : mm >= 30 && mm <= 95;
-    if (Number.isNaN(value) || !plausible) {
-      storeAnswer.textContent = 'Essa medida não combina com o tipo escolhido. Confira a unidade.';
-      return;
-    }
-    const answer = storeAro(current, { aro, mm, kind });
-    const low = Math.floor(answer.aroExact);
-    const close = Math.abs(answer.aroExact - low - 0.5) <= 0.2;
-    const lead =
-      answer.scale === 'A'
-        ? 'Essa loja usa a tabela padrão (volta menos 40).'
-        : answer.scale === 'B'
-          ? 'Essa loja usa a tabela por diâmetro.'
-          : 'Essa loja usa uma tabela própria.';
-    const ask = close
-      ? `Nela, você fica entre o ${low} e o ${low + 1}: na dúvida, peça o aro ${low + 1}.`
-      : `Nela, peça o aro ${answer.aro}.`;
-    storeAnswer.textContent = `${lead} ${ask}`;
-  }
-
-  for (const el of [storeAroInput, storeMmInput, storeKind]) {
-    el.addEventListener('input', renderStoreAnswer);
+    parts.renderResult(current);
   }
 
   one<HTMLButtonElement>('[data-copy-link]').addEventListener('click', async () => {
     if (current === null) return;
     const url = new URL(location.href);
-    url.search = `?c=${current.toFixed(1)}`;
+    url.search = new URLSearchParams({ c: current.toFixed(1), ...parts.linkQuery?.() }).toString();
     url.hash = 'medidor';
     const original = copyLabel.textContent;
     try {
       await navigator.clipboard.writeText(url.toString());
-      copyLabel.textContent = 'Link copiado';
+      copyLabel.textContent = messages.linkCopied;
     } catch {
-      copyLabel.textContent = 'Não deu para copiar';
+      copyLabel.textContent = messages.linkFailed;
     }
     window.setTimeout(() => (copyLabel.textContent = original), 2500);
   });
@@ -583,8 +518,7 @@ export function initRingSizer(root: HTMLElement): void {
     ringTouched = false;
     fingerInput.value = '';
     typedInput.value = '';
-    storeAroInput.value = '';
-    storeMmInput.value = '';
+    parts.onRestart?.();
     update();
     root.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
@@ -644,7 +578,7 @@ export function initRingSizer(root: HTMLElement): void {
     root.querySelector<HTMLInputElement>(
       'input[name="typed-kind"][value="circumference"]',
     )!.checked = true;
-    typedInput.value = formatMm(shared);
+    typedInput.value = format(shared);
   }
   const calInput = root.querySelector<HTMLInputElement>(
     `input[name="cal-method"][value="${calMethod}"]`,
@@ -653,4 +587,5 @@ export function initRingSizer(root: HTMLElement): void {
 
   showPanels();
   checkZoom();
+  return showPanels;
 }

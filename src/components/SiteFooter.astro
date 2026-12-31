@@ -1,29 +1,44 @@
 ---
-import { SITE } from '../config/site';
-import { ABOUT_NAV, GUIDE_NAV, PRIMARY_NAV } from '../lib/nav';
+import { counterparts, HOME_PATH, langOf } from '../i18n/lang';
+import { UI } from '../i18n/ui';
+import { pagePath } from '../lib/seo';
 import Logo from './Logo.astro';
 import SupportLink from './SupportLink.astro';
 
+const path = pagePath(Astro.url.pathname);
+const lang = langOf(path);
+const t = UI[lang];
+const home = HOME_PATH[lang];
+const other = lang === 'pt' ? 'es' : 'pt';
+// The same page in the other language, or its home page when there is no counterpart.
+const otherHref = counterparts(path)?.[other] ?? HOME_PATH[other];
 const columns = [
-  { title: 'Medir', items: [{ href: '/', label: 'Medidor de anel online' }, ...PRIMARY_NAV] },
-  { title: 'Guias', items: GUIDE_NAV },
-  { title: 'O site', items: ABOUT_NAV },
-];
+  { title: t.footer.measure, items: [{ href: home, label: t.toolName }, ...t.primaryNav] },
+  { title: t.footer.guides, items: t.guideNav },
+  { title: t.footer.site, items: t.aboutNav },
+].filter((column) => column.items.length > 0);
 ---
 
 <footer class="mt-20 border-t border-line bg-canvas-2">
   <div class="mx-auto grid max-w-5xl grid-cols-1 gap-8 px-4 py-10 md:grid-cols-[minmax(0,1.2fr)_repeat(3,minmax(0,1fr))]">
     <div class="min-w-0">
-      <a href="/" class="flex items-center gap-2.5 text-ink no-underline">
+      <a href={home} class="flex items-center gap-2.5 text-ink no-underline">
         <Logo class="size-7 shrink-0" />
-        <span class="font-display text-lg font-semibold">{SITE.name}</span>
+        <span class="font-display text-lg font-semibold">{t.name}</span>
       </a>
-      <p class="mt-3 max-w-xs text-sm text-ink-2">
-        Sem cadastro, sem app, sem cobrança. A medida fica no seu aparelho: nada do que você mede é
-        enviado para nós.
-      </p>
-      <p class="mt-4 text-sm text-ink-2 print:hidden">Se te ajudou:</p>
+      <p class="mt-3 max-w-xs text-sm text-ink-2">{t.footer.pitch}</p>
+      <p class="mt-4 text-sm text-ink-2 print:hidden">{t.footer.helped}</p>
       <SupportLink class="mt-2" />
+      <p class="mt-5 text-sm">
+        <a
+          href={otherHref}
+          lang={t.otherLang.lang}
+          hreflang={t.otherLang.lang}
+          class="text-ink-2 no-underline hover:text-ink hover:underline"
+        >
+          {t.otherLang.label}
+        </a>
+      </p>
     </div>
     {columns.map((column) => (
       <nav aria-label={column.title} class="min-w-0">
@@ -41,9 +56,6 @@ const columns = [
     ))}
   </div>
   <div class="border-t border-line">
-    <p class="mx-auto max-w-5xl px-4 py-5 text-xs text-ink-3">
-      As medidas são uma orientação. Antes de comprar, confira o diâmetro em milímetros na tabela da
-      loja.
-    </p>
+    <p class="mx-auto max-w-5xl px-4 py-5 text-xs text-ink-3">{t.footer.note}</p>
   </div>
 </footer>

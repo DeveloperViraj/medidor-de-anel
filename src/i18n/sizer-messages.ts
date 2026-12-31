@@ -1,0 +1,69 @@
+/** What the ring sizer's script says, in both languages. The markup's own words are in sizer.ts. */
+import type { CalibrationMethod } from '../lib/calibration';
+import type { Lang } from './lang';
+
+export interface SizerMessages {
+  calibrated: Record<CalibrationMethod, string>;
+  /** Read out for the calibration slider. */
+  pixelsPerCm: (value: string) => string;
+  notACard: string;
+  /** Read out for the ring slider. */
+  millimetres: (value: string) => string;
+  fingerNumberOnly: string;
+  fingerIsCm: string;
+  fingerIsMm: string;
+  notAFinger: string;
+  typedNumberOnly: string;
+  typedIsCircumference: string;
+  typedIsDiameter: string;
+  notARing: string;
+  linkCopied: string;
+  linkFailed: string;
+}
+
+export const SIZER_MESSAGES: Record<Lang, SizerMessages> = {
+  pt: {
+    calibrated: {
+      card: 'Tela calibrada com um cartão.',
+      coin: 'Tela calibrada com uma moeda de R$ 1.',
+      ruler: 'Tela calibrada com uma régua.',
+    },
+    pixelsPerCm: (value) => `${value} pixels por centímetro`,
+    notACard:
+      'Esse tamanho não parece o de um cartão de verdade. Encoste o cartão na tela e ajuste de novo.',
+    millimetres: (value) => `${value} milímetros`,
+    fingerNumberOnly: 'Digite só o número, por exemplo 5,6.',
+    fingerIsCm: 'Parece que a medida está em centímetros. Troque a unidade para cm.',
+    fingerIsMm: 'Parece que a medida está em milímetros. Troque a unidade para mm.',
+    notAFinger: 'Essa medida não parece a volta de um dedo (normalmente entre 4 e 8 cm).',
+    typedNumberOnly: 'Digite só o número, por exemplo 17,8.',
+    typedIsCircumference:
+      'Esse número parece a circunferência, não o diâmetro. Escolha "Circunferência".',
+    typedIsDiameter: 'Esse número parece o diâmetro do anel. Escolha "Diâmetro".',
+    notARing: 'Essa medida não parece de um anel. Confira se está em milímetros.',
+    linkCopied: 'Link copiado',
+    linkFailed: 'Não deu para copiar',
+  },
+  es: {
+    calibrated: {
+      card: 'Pantalla calibrada con una tarjeta.',
+      coin: 'Pantalla calibrada con una moneda.',
+      ruler: 'Pantalla calibrada con una regla.',
+    },
+    pixelsPerCm: (value) => `${value} píxeles por centímetro`,
+    notACard:
+      'Ese tamaño no parece el de una tarjeta de verdad. Apoya la tarjeta en la pantalla y ajusta otra vez.',
+    millimetres: (value) => `${value} milímetros`,
+    fingerNumberOnly: 'Escribe solo el número, por ejemplo 5.6.',
+    fingerIsCm: 'Parece que la medida está en centímetros. Cambia la unidad a cm.',
+    fingerIsMm: 'Parece que la medida está en milímetros. Cambia la unidad a mm.',
+    notAFinger: 'Esa medida no parece el contorno de un dedo (lo normal es entre 4 y 8 cm).',
+    typedNumberOnly: 'Escribe solo el número, por ejemplo 17.3.',
+    typedIsCircumference:
+      'Ese número parece la circunferencia, no el diámetro. Elige «Circunferencia».',
+    typedIsDiameter: 'Ese número parece el diámetro del anillo. Elige «Diámetro».',
+    notARing: 'Esa medida no parece la de un anillo. Revisa que esté en milímetros.',
+    linkCopied: 'Enlace copiado',
+    linkFailed: 'No se pudo copiar',
+  },
+};

@@ -1,0 +1,59 @@
+---
+import ContactLine from '../../components/ContactLine.astro';
+import DocLayout from '../../layouts/DocLayout.astro';
+import SupportLink from '../../components/SupportLink.astro';
+import { UI } from '../../i18n/ui';
+---
+
+<DocLayout
+  title={`Acerca del ${UI.es.name}`}
+  description="Un medidor de anillos online gratuito e independiente, que da la talla del país donde vas a comprar: sin registro, sin app y sin pagar."
+  crumb="Acerca del sitio"
+>
+  <h2>Qué es</h2>
+  <p>
+    El {UI.es.name} es una herramienta gratuita para saber tu talla de anillo en casa: en la
+    pantalla del teléfono o de la computadora, con una tira de papel o con una hoja impresa.
+    Funciona en el navegador, sin instalar nada y sin crear una cuenta.
+  </p>
+
+  <h2>Por qué existe</h2>
+  <p>
+    Quien busca un medidor de anillos suele encontrar aplicaciones que piden registro o muestran
+    anuncios antes de medir. Y aun con la medida en la mano es fácil equivocarse, porque no todos
+    los países numeran los anillos igual: una talla 12 de España es un anillo parecido a una 6 de
+    México. Este sitio mide gratis, pregunta en qué país vas a comprar y muestra siempre los
+    milímetros, que valen en cualquier joyería.
+  </p>
+
+  <h2>Cómo cuidamos la precisión</h2>
+  <ul>
+    <li>
+      Las tallas de cada país salen de las guías que publican sus propias joyerías, y las
+      comprobamos entre sí. Las conversiones siguen la norma internacional ISO 8653 y la escala
+      estadounidense, y se prueban de forma automática contra valores publicados.
+    </li>
+    <li>
+      La tarjeta de banco mide 85.6 × 53.98 mm (norma ISO/IEC 7810). Los diámetros de las monedas
+      salen de los bancos centrales y de catálogos de monedas.
+    </li>
+    <li>Cuando las joyerías de un país no se ponen de acuerdo, lo decimos.</li>
+  </ul>
+
+  <h2 id="como-se-mantiene">Cómo se mantiene el sitio</h2>
+  <p>
+    El sitio es gratuito y no vende joyas. Las páginas en español no tienen anuncios ni enlaces
+    pagados, y ninguna joyería paga por aparecer ni influye en las tablas. Si el medidor te ahorró
+    una vuelta a la joyería, puedes ayudar con un café: paga el dominio y el tiempo de mantener las
+    medidas al día.
+  </p>
+  <p>
+    <SupportLink />
+  </p>
+
+  <h2>Contacto</h2>
+  <p>
+    ¿Encontraste un error, una tabla distinta en tu país o tienes una sugerencia? Escribe a{' '}
+    <ContactLine />. Puedes escribir en español.
+  </p>
+</DocLayout>

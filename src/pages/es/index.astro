@@ -1,0 +1,176 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import FaqList from '../../components/FaqList.astro';
+import RingSizer from '../../components/RingSizer.astro';
+import TallaTable from '../../components/TallaTable.astro';
+import { UI } from '../../i18n/ui';
+import { absolute, faqPage, webApplication, type Faq } from '../../lib/seo';
+
+const title = 'Medidor de anillos online: mide tu talla en la pantalla';
+const description =
+  'Descubre tu talla de anillo en la pantalla, con una tarjeta de banco y un anillo. Gratis, sin registro y sin app, con la talla de México, España, Colombia y más.';
+
+const faqs: Faq[] = [
+  {
+    q: '¿Es confiable un medidor de anillos en la pantalla?',
+    a: 'Sí, siempre que la pantalla esté calibrada. Ningún navegador conoce el tamaño físico de su propia pantalla, por eso primero ajustas el dibujo a una tarjeta de banco. Después, cada milímetro en la pantalla es un milímetro de verdad. Medir un anillo que te queda bien suele ser más preciso que medir el dedo.',
+  },
+  {
+    q: '¿Qué tarjeta sirve para calibrar?',
+    a: 'Cualquier tarjeta de banco, de crédito o de débito: siguen la norma internacional ISO/IEC 7810 ID-1 y miden 85.6 × 53.98 mm. Muchas tarjetas de transporte y credenciales tienen el mismo tamaño. También puedes usar una moneda o una regla.',
+  },
+  {
+    q: '¿La talla de anillo es la misma en México y en España?',
+    a: 'No. México, Colombia y Estados Unidos comparten una numeración, con medios números. España resta 40 al contorno en milímetros. Por eso una talla 7 de México es una 14 de España, y una talla 12 de España es una 6 de México.',
+  },
+  {
+    q: '¿Qué talla es un anillo de 17 mm de diámetro?',
+    a: 'Un anillo de 17 mm de diámetro interior tiene 53.4 mm de contorno. Es talla 6½ en México, Colombia y Estados Unidos, y talla 13 en España, Chile y Argentina.',
+  },
+  {
+    q: '¿Cómo mido mi talla si no tengo un anillo?',
+    a: 'Elige «Con el dedo»: enrolla una tira de papel en la base del dedo, marca el punto donde la punta toca el resto de la tira y mide hasta ahí con una regla. El papel es mejor que el hilo, porque no se estira. Escribe el largo y verás la talla al momento.',
+  },
+  {
+    q: '¿Hay un medidor de anillos para imprimir?',
+    a: 'Sí. El medidor para imprimir es un PDF gratuito con círculos de la talla 3 a la 13, una tira para enrollar en el dedo y un contorno de tarjeta para comprobar que la hoja salió en tamaño real.',
+  },
+  {
+    q: '¿Funciona en la computadora?',
+    a: 'Sí. Apoya la tarjeta en el monitor para calibrar, o mide el dedo con una tira de papel. En el teléfono suele ser más cómodo, porque puedes dejar el anillo encima de la pantalla.',
+  },
+  {
+    q: '¿Guardan mis medidas?',
+    a: 'No. La medida se calcula en tu dispositivo y no se envía a ningún lado. La calibración y el país se guardan solo en tu navegador, para que no tengas que repetirlos.',
+  },
+];
+
+const schema = [
+  webApplication({
+    lang: 'es',
+    url: absolute('/es'),
+    name: UI.es.toolName,
+    description,
+  }),
+  faqPage(absolute('/es'), faqs),
+];
+---
+
+<BaseLayout title={title} description={description} schema={schema}>
+  <div class="mx-auto max-w-3xl px-4 pt-8 sm:pt-12">
+    <p class="eyebrow">Gratis · sin registro · sin app</p>
+    <h1 class="mt-2 text-4xl sm:text-5xl">Medidor de anillos online</h1>
+    <p class="mt-3 text-lg text-ink-2">
+      Descubre tu talla en la pantalla: calibra con una tarjeta de banco, pon un anillo en el
+      círculo y verás el número que se usa en tu país.
+    </p>
+
+    <div class="mt-6">
+      <RingSizer />
+    </div>
+
+    <article class="prose-pt mt-14">
+      <h2>Cómo funciona el medidor de anillos</h2>
+      <p>
+        Un medidor en la pantalla solo acierta si sabe cuántos píxeles tiene tu pantalla por
+        milímetro, y eso cambia de un dispositivo a otro. Por eso el primer paso es calibrar:
+      </p>
+      <ol>
+        <li>
+          <strong>Elige el país.</strong> Es el país de la tienda donde vas a comprar, no
+          necesariamente el tuyo. De eso depende el número.
+        </li>
+        <li>
+          <strong>Calibra.</strong> Apoya en la pantalla una tarjeta de banco, una moneda o una
+          regla, y ajusta el dibujo hasta que quede igual. Queda guardado en el dispositivo.
+        </li>
+        <li>
+          <strong>Mide.</strong> Pon un anillo que te quede bien encima del círculo y ajusta hasta
+          que el borde toque la parte de dentro. ¿No tienes anillo? Mide el dedo con una tira de
+          papel.
+        </li>
+        <li>
+          <strong>Lee tu talla.</strong> El resultado muestra la talla del país, el diámetro y el
+          contorno en milímetros, y el mismo anillo en las demás numeraciones.
+        </li>
+      </ol>
+      <p>
+        Si cambias el zoom o usas otra pantalla, el medidor lo nota y te pide calibrar otra vez,
+        porque la medida anterior ya no valdría. ¿Prefieres el papel? Usa el{' '}
+        <a href="/es/medidor-de-anillos-para-imprimir">medidor de anillos para imprimir</a>.
+      </p>
+
+      <h2>La talla cambia según el país</h2>
+      <p>
+        Es una causa frecuente de que un anillo comprado por internet no quede bien. En los países
+        de habla hispana conviven dos numeraciones principales:
+      </p>
+      <ul>
+        <li>
+          <strong>México y Colombia</strong> usan la de Estados Unidos: números del 3 al 13, con
+          medias tallas. Un contorno de 54 mm es una talla 7.
+        </li>
+        <li>
+          <strong>España, la mayoría de las joyerías de Chile y muchas de Argentina</strong> restan
+          40 al contorno del dedo en milímetros. Un contorno de 54 mm es una talla 14.
+        </li>
+        <li>
+          <strong>Perú</strong> usa las dos: la «talla nacional», igual que la de España, y la
+          americana.
+        </li>
+      </ul>
+      <p>
+        El mismo número puede ser un anillo muy distinto. Una <strong>talla 12 de España</strong> es
+        un anillo pequeño, parecido a una <strong>6 de México</strong>, mientras que una talla 12 de
+        México es un anillo grande de hombre. Si una tienda no dice qué numeración usa, pregunta por
+        el diámetro interior en milímetros: ese dato vale en cualquier país.
+      </p>
+
+      <h2>Tabla de tallas de anillos en mm y cm</h2>
+      <p>
+        Las tallas más usadas en México, Colombia y Estados Unidos, con su equivalencia en España.
+        La <a href="/es/tabla-de-tallas-de-anillos">tabla completa</a> tiene también la numeración
+        de España, Chile y Argentina.
+      </p>
+      <TallaTable
+        numbering="us"
+        from={4}
+        to={12}
+        caption="Tallas 4 a 12 de México, Colombia y Estados Unidos: diámetro, contorno y talla en España"
+      />
+
+      <h2>Consejos para acertar</h2>
+      <ul>
+        <li>
+          <strong>Mide al final del día</strong>, con la mano a temperatura normal. Por la mañana,
+          con frío o justo después de hacer ejercicio la medida engaña.
+        </li>
+        <li>
+          <strong>Piensa en el nudillo.</strong> El anillo tiene que pasar por ahí. Si es bastante
+          más grueso que la base del dedo, usa la medida del nudillo.
+        </li>
+        <li>
+          <strong>Los anillos anchos quedan más justos.</strong> A partir de unos 6 mm de ancho,
+          considera media talla más en México y Colombia, o un número más en España, Chile y
+          Argentina.
+        </li>
+        <li>
+          <strong>¿Quedaste entre dos tallas?</strong> Elige la más grande: es más fácil achicar un
+          anillo que agrandarlo.
+        </li>
+      </ul>
+      <p>
+        Más detalles, forma por forma, en{' '}
+        <a href="/es/como-saber-mi-talla-de-anillo">cómo saber mi talla de anillo</a>.
+      </p>
+
+      <h2>Preguntas frecuentes</h2>
+      <FaqList faqs={faqs} />
+
+      <p class="mt-10 text-sm text-ink-3">
+        El {UI.es.name} es un proyecto independiente: no vende joyas y ninguna joyería influye en la
+        medida. Mira <a href="/es/acerca#como-se-mantiene">cómo se mantiene el sitio</a>.
+      </p>
+    </article>
+  </div>
+</BaseLayout>

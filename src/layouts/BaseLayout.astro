@@ -3,6 +3,8 @@ import { Font } from 'astro:assets';
 import { SITE } from '../config/site';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
+import { counterparts, HOME_PATH, langOf } from '../i18n/lang';
+import { UI } from '../i18n/ui';
 import {
   absolute,
   breadcrumbList,
@@ -27,19 +29,24 @@ interface Props {
 }
 
 const { title, description, noindex = false, breadcrumbs, schema = [] } = Astro.props;
-const canonical = absolute(pagePath(Astro.url.pathname));
+const path = pagePath(Astro.url.pathname);
+const canonical = absolute(path);
+const lang = langOf(path);
+const t = UI[lang];
+const pair = noindex ? null : counterparts(path);
 // The brand suffix only when the result still fits in a search result (about 60 characters);
 // a descriptive title is worth more than the brand there.
-const suffix = ` | ${SITE.name}`;
+const suffix = ` | ${t.name}`;
 const fullTitle =
-  title.includes(SITE.name) || title.length + suffix.length > 62 ? title : `${title}${suffix}`;
+  title.includes(t.name) || title.length + suffix.length > 62 ? title : `${title}${suffix}`;
 
 const graph = {
   '@context': 'https://schema.org',
   '@graph': [
     organization(),
-    website(),
+    website(lang),
     webPage({
+      lang,
       url: canonical,
       title: fullTitle,
       description,
@@ -52,30 +59,36 @@ const graph = {
 ---
 
 <!doctype html>
-<html lang="pt-BR" data-theme="light" data-theme-pref="system">
+<html lang={t.htmlLang} data-theme="light" data-theme-pref="system">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    {pair && (
+      <>
+        <link rel="alternate" hreflang={UI.pt.htmlLang} href={absolute(pair.pt)} />
+        <link rel="alternate" hreflang={UI.es.htmlLang} href={absolute(pair.es)} />
+      </>
+    )}
     {SITE.googleVerification && (
       <meta name="google-site-verification" content={SITE.googleVerification} />
     )}
     <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png?v=1" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=1" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="manifest" href={`${lang === 'pt' ? '' : HOME_PATH[lang]}/site.webmanifest`} />
     <link rel="sitemap" href="/sitemap-index.xml" />
     <meta name="theme-color" content="#fbfbfd" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#0f0e11" media="(prefers-color-scheme: dark)" />
 
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:site_name" content={t.name} />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
-    <meta property="og:locale" content={SITE.ogLocale} />
+    <meta property="og:locale" content={t.ogLocale} />
     <meta name="twitter:card" content="summary" />
     {!noindex && (
       <script type="application/ld+json" set:html={JSON.stringify(graph)} is:inline></script>
@@ -125,7 +138,7 @@ const graph = {
       href="#main"
       class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:rounded-pill focus:bg-surface focus:px-4 focus:py-2 focus:text-ink focus:shadow-md"
     >
-      Pular para o conteúdo
+      {t.skip}
     </a>
     <SiteHeader />
     <main id="main" class="flex-1">

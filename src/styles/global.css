@@ -409,6 +409,68 @@
     box-shadow: var(--shadow-sm);
   }
 
+  /* The size tables: numbers in columns, scrolling sideways on their own when they must. */
+  .table-wrap {
+    overflow-x: auto;
+    margin: 1rem 0 1.5rem;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+  }
+
+  .size-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--text-sm);
+  }
+
+  .size-table th,
+  .size-table td {
+    padding: 0.5rem;
+    text-align: left;
+    border-bottom: 1px solid var(--color-line);
+    white-space: nowrap;
+  }
+
+  @media (min-width: 640px) {
+    .size-table th,
+    .size-table td {
+      padding: 0.5rem 0.875rem;
+    }
+  }
+
+  .size-table thead th {
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-ink-3);
+    background: var(--color-surface-2);
+    white-space: normal;
+    vertical-align: bottom;
+  }
+
+  .size-table tbody th {
+    font-family: var(--font-display);
+    font-size: var(--text-base);
+    color: var(--color-ink);
+  }
+
+  .size-table tbody tr:last-child > * {
+    border-bottom: 0;
+  }
+
+  .size-table tbody tr:target {
+    background: var(--color-gold-soft);
+  }
+
+  .size-table td {
+    color: var(--color-ink-2);
+  }
+
+  .cell-sub {
+    display: block;
+    font-size: var(--text-xs);
+    color: var(--color-ink-3);
+  }
+
   .prose-pt {
     color: var(--color-ink-2);
   }

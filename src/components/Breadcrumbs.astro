@@ -1,4 +1,6 @@
 ---
+import { langOf } from '../i18n/lang';
+import { UI } from '../i18n/ui';
 import type { Crumb } from '../lib/seo';
 
 interface Props {
@@ -6,9 +8,10 @@ interface Props {
 }
 
 const { crumbs } = Astro.props;
+const t = UI[langOf(Astro.url.pathname)];
 ---
 
-<nav aria-label="Você está em" class="text-sm font-medium text-ink-3">
+<nav aria-label={t.breadcrumbs} class="text-sm font-medium text-ink-3">
   <ol class="flex flex-wrap items-center gap-x-2 gap-y-1">
     {crumbs.map((crumb, i) => (
       <li class:list={['items-center gap-2', i === crumbs.length - 1 ? 'hidden sm:flex' : 'flex']}>

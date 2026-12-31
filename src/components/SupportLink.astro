@@ -9,6 +9,8 @@
  */
 import { Icon } from 'astro-icon/components';
 import { SITE } from '../config/site';
+import { langOf } from '../i18n/lang';
+import { UI } from '../i18n/ui';
 
 interface Props {
   variant?: 'pill' | 'inline';
@@ -16,6 +18,7 @@ interface Props {
 }
 
 const { variant = 'pill', class: className } = Astro.props;
+const t = UI[langOf(Astro.url.pathname)];
 ---
 
 <a
@@ -36,7 +39,7 @@ const { variant = 'pill', class: className } = Astro.props;
     aria-hidden="true"
   />
   <span>
-    {SITE.support.label}
-    <span class="sr-only"> (abre em nova aba)</span>
+    {t.support}
+    <span class="sr-only"> {t.newTab}</span>
   </span>
 </a>

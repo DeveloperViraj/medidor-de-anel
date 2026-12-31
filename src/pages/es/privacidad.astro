@@ -1,0 +1,105 @@
+---
+import DocLayout from '../../layouts/DocLayout.astro';
+import ContactLine from '../../components/ContactLine.astro';
+import { SITE } from '../../config/site';
+import { UI } from '../../i18n/ui';
+---
+
+<DocLayout
+  title="Política de privacidad"
+  description={`Cómo trata tus datos el ${UI.es.name}: las medidas se quedan en tu dispositivo, el sitio no usa cookies y no pide registro.`}
+  crumb="Privacidad"
+>
+  <h2>Resumen</h2>
+  <ul>
+    <li>No pedimos registro, nombre, correo ni teléfono para usar el medidor.</li>
+    <li>Las medidas se calculan en tu dispositivo y no se nos envían.</li>
+    <li>
+      El sitio no usa cookies ni muestra anuncios. Contamos las visitas con Cloudflare Web
+      Analytics, que no usa cookies y solo muestra totales.
+    </li>
+  </ul>
+
+  <h2>Quién es el responsable</h2>
+  <p>
+    El responsable del tratamiento es quien administra el sitio {UI.es.name} ({SITE.domain}). Para
+    cualquier asunto de privacidad, escribe a <ContactLine />.
+  </p>
+
+  <h2>Qué se guarda en tu dispositivo</h2>
+  <p>
+    Para que no tengas que repetir la calibración, el navegador guarda en tu propio dispositivo
+    (localStorage) la escala de la pantalla calibrada, el país que elijas y el tema claro u oscuro.
+    Esos datos no salen de tu dispositivo ni se nos envían. Puedes borrarlos cuando quieras desde la
+    configuración del navegador, eliminando los datos del sitio.
+  </p>
+  <p>
+    La primera vez, el medidor propone un país según la zona horaria y el idioma de tu dispositivo.
+    Ese cálculo también se hace en tu dispositivo, no usa tu ubicación y puedes cambiarlo.
+  </p>
+
+  <h2>Enlaces compartidos</h2>
+  <p>
+    Cuando copias el enlace de un resultado, la dirección lleva solo la medida en milímetros y el
+    país (por ejemplo, <code>?c=54.4&amp;pais=mx</code>). No lleva ningún nombre ni dato personal.
+  </p>
+
+  <h2>Datos técnicos de la conexión</h2>
+  <p>
+    Como en cualquier sitio, el servidor recibe datos técnicos de cada visita, como la dirección IP
+    y el tipo de navegador, para entregar las páginas y proteger el sitio contra abusos. El sitio
+    está alojado en Cloudflare, que trata esos datos por cuenta nuestra en servidores que pueden
+    estar fuera de tu país. No los usamos para identificarte ni para mostrarte publicidad.
+  </p>
+
+  <h2>Estadísticas de visitas</h2>
+  <p>
+    Para saber cuántas personas usan el sitio y qué páginas ayudan más, usamos{' '}
+    <a href="https://www.cloudflare.com/web-analytics/" rel="noopener">
+      Cloudflare Web Analytics
+    </a>
+    . Un pequeño script de Cloudflare registra cada visita: la dirección de la página, el sitio
+    desde donde llegaste, el país, el navegador, el sistema, el tipo de dispositivo y cuánto tardó
+    en cargar. Nosotros solo vemos totales, como las visitas por día.
+  </p>
+  <p>
+    Según Cloudflare, este servicio no usa cookies ni guarda nada en tu dispositivo, no sigue a los
+    visitantes de un sitio a otro y{' '}
+    <a href="https://developers.cloudflare.com/web-analytics/faq/" rel="noopener">
+      no registra la parte de la dirección que va después del signo «?»
+    </a>
+    . Por eso las medidas de los enlaces compartidos no entran en las estadísticas.
+  </p>
+
+  <h2>El enlace «Invítame a un café»</h2>
+  <p>
+    Ese enlace lleva a Buy Me a Coffee, un servicio aparte con su propia política de privacidad. No
+    se carga nada suyo en este sitio, salvo que hagas clic.
+  </p>
+
+  <h2>Anuncios</h2>
+  <p>
+    Hoy las páginas en español no muestran anuncios ni enlaces de tiendas asociadas. Si eso cambia,
+    esta página se actualizará antes, y cualquier función que dependa de tu consentimiento solo se
+    activará cuando lo des.
+  </p>
+
+  <h2>Cuando nos escribes</h2>
+  <p>
+    Si envías un correo a <ContactLine />, recibimos tu dirección y lo que escribas. Lo usamos solo
+    para responderte y no se lo pasamos a nadie. El mensaje pasa por el reenvío de correo de
+    Cloudflare y queda en nuestro buzón de Gmail, de Google.
+  </p>
+
+  <h2>Tus derechos</h2>
+  <p>
+    Las leyes de protección de datos de tu país, como el RGPD en España, te dan entre otros el
+    derecho a saber si tratamos datos tuyos, a verlos, corregirlos y pedir que se borren. Aparte de
+    los correos que nos mandes, el sitio no guarda datos personales, así que normalmente no hay nada
+    que consultar o borrar de nuestro lado. Aun así, puedes pedirlo en el contacto de arriba. En
+    España también puedes reclamar ante la Agencia Española de Protección de Datos.
+  </p>
+
+  <h2>Menores</h2>
+  <p>El sitio no está dirigido a niños y no pide datos personales a nadie.</p>
+</DocLayout>

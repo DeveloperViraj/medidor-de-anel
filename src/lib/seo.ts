@@ -12,6 +12,8 @@
  */
 
 import { SITE } from '../config/site';
+import { HOME_PATH, type Lang } from '../i18n/lang';
+import { UI } from '../i18n/ui';
 
 export interface Crumb {
   name: string;
@@ -22,7 +24,8 @@ export interface Crumb {
 export type JsonLdNode = Record<string, unknown>;
 
 export const ORGANIZATION_ID = `${SITE.url}/#organization`;
-export const WEBSITE_ID = `${SITE.url}/#website`;
+/** One WebSite entity per language: the Spanish section has its own name and home page. */
+const websiteId = (lang: Lang): string => `${SITE.url}${HOME_PATH[lang]}#website`;
 
 /**
  * The public path of a page from Astro's URL. Builds use `format: 'file'`, so pages arrive as
@@ -53,14 +56,14 @@ export function organization(): JsonLdNode {
   };
 }
 
-export function website(): JsonLdNode {
+export function website(lang: Lang = 'pt'): JsonLdNode {
   return {
     '@type': 'WebSite',
-    '@id': WEBSITE_ID,
-    name: SITE.name,
-    alternateName: 'Medidor de anel online',
-    url: SITE.url,
-    inLanguage: SITE.locale,
+    '@id': websiteId(lang),
+    name: UI[lang].name,
+    alternateName: UI[lang].toolName,
+    url: lang === 'pt' ? SITE.url : absolute(HOME_PATH[lang]),
+    inLanguage: UI[lang].htmlLang,
     publisher: { '@id': ORGANIZATION_ID },
   };
 }
@@ -79,30 +82,47 @@ export function breadcrumbList(crumbs: readonly Crumb[], pageUrl: string): JsonL
 }
 
 export function webPage(opts: {
+  lang?: Lang;
   url: string;
   title: string;
   description: string;
   hasBreadcrumb: boolean;
 }): JsonLdNode {
+  const lang = opts.lang ?? 'pt';
   return {
     '@type': 'WebPage',
     '@id': `${opts.url}#webpage`,
     url: opts.url,
     name: opts.title,
     description: opts.description,
-    inLanguage: SITE.locale,
-    isPartOf: { '@id': WEBSITE_ID },
+    inLanguage: UI[lang].htmlLang,
+    isPartOf: { '@id': websiteId(lang) },
     publisher: { '@id': ORGANIZATION_ID },
     ...(opts.hasBreadcrumb ? { breadcrumb: { '@id': `${opts.url}#breadcrumb` } } : {}),
   };
 }
 
+const APP_TEXT = {
+  pt: {
+    operatingSystem: 'Qualquer navegador (Android, iPhone, computador)',
+    browserRequirements: 'Requer JavaScript',
+    currency: 'BRL',
+  },
+  es: {
+    operatingSystem: 'Cualquier navegador (Android, iPhone, computadora)',
+    browserRequirements: 'Requiere JavaScript',
+    currency: 'USD',
+  },
+} as const;
+
 /** The ring sizer itself: free, in the browser, no sign-up. */
 export function webApplication(opts: {
+  lang?: Lang;
   url: string;
   name: string;
   description: string;
 }): JsonLdNode {
+  const lang = opts.lang ?? 'pt';
   return {
     '@type': 'WebApplication',
     '@id': `${opts.url}#app`,
@@ -110,11 +130,11 @@ export function webApplication(opts: {
     description: opts.description,
     url: opts.url,
     applicationCategory: 'UtilitiesApplication',
-    operatingSystem: 'Qualquer navegador (Android, iPhone, computador)',
-    browserRequirements: 'Requer JavaScript',
-    inLanguage: SITE.locale,
+    operatingSystem: APP_TEXT[lang].operatingSystem,
+    browserRequirements: APP_TEXT[lang].browserRequirements,
+    inLanguage: UI[lang].htmlLang,
     isAccessibleForFree: true,
-    offers: { '@type': 'Offer', price: '0', priceCurrency: 'BRL' },
+    offers: { '@type': 'Offer', price: '0', priceCurrency: APP_TEXT[lang].currency },
     publisher: { '@id': ORGANIZATION_ID },
   };
 }

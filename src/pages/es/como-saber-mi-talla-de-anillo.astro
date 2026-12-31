@@ -1,0 +1,204 @@
+---
+import DocLayout from '../../layouts/DocLayout.astro';
+import FaqList from '../../components/FaqList.astro';
+import ToolCta from '../../components/ToolCta.astro';
+import { absolute, faqPage, type Faq } from '../../lib/seo';
+
+const title = 'Cómo saber mi talla de anillo: 5 formas de medirla';
+const description =
+  'Cinco formas de saber tu talla de anillo: en la joyería, con un anillo en la pantalla, con círculos impresos, con papel o cinta métrica, o con una regla.';
+
+const faqs: Faq[] = [
+  {
+    q: '¿Cómo saber mi talla de anillo con cinta métrica?',
+    a: 'Usa una cinta de costura, que es flexible. Rodea la base del dedo sin apretar y lee los milímetros donde la cinta se cruza con el comienzo. Con 54 mm de contorno, tu talla es la 7 en México, Colombia y Estados Unidos, y la 14 en España.',
+  },
+  {
+    q: '¿Cómo saber mi talla sin cinta métrica?',
+    a: 'Con una tira de papel de 1 cm de ancho y una regla. Enrolla la tira en la base del dedo, marca el punto donde la punta toca el resto de la tira, extiéndela y mide hasta la marca. También puedes usar un anillo que te quede bien y medirlo en la pantalla.',
+  },
+  {
+    q: '¿Puedo medir con hilo o cordón?',
+    a: 'Mejor no. El hilo se estira y se hunde en la piel, así que da una medida más pequeña que el dedo y el anillo llega apretado. El papel no se estira.',
+  },
+  {
+    q: 'Mi dedo mide 6 cm de contorno, ¿qué talla soy?',
+    a: 'Con 6 cm (60 mm) de contorno eres talla 9 en México, Colombia y Estados Unidos, talla 20 en España y 60 en la numeración europea. El diámetro interior de ese anillo es de 19.1 mm.',
+  },
+  {
+    q: '¿Cómo saber la talla de otra persona sin que se dé cuenta?',
+    a: 'Toma prestado un anillo que use en el mismo dedo y mídelo por dentro en la pantalla o sobre los círculos impresos. Fíjate en qué mano y en qué dedo lo lleva, porque cada dedo tiene su propia medida.',
+  },
+];
+---
+
+<DocLayout
+  title={title}
+  heading="Cómo saber mi talla de anillo"
+  description={description}
+  schema={[faqPage(absolute('/es/como-saber-mi-talla-de-anillo'), faqs)]}
+>
+  <h2>Las 5 formas, una al lado de la otra</h2>
+  <div class="cmp-wrap">
+    <table class="cmp">
+      <thead>
+        <tr>
+          <th scope="col">Forma</th>
+          <th scope="col">Necesitas</th>
+          <th scope="col">Precisión</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">Anillero en la joyería</th>
+          <td>Ir a una tienda</td>
+          <td>La más confiable</td>
+        </tr>
+        <tr>
+          <th scope="row">Anillo en la pantalla</th>
+          <td>Un anillo que te quede y una tarjeta</td>
+          <td>Muy buena, en décimas de mm</td>
+        </tr>
+        <tr>
+          <th scope="row">Círculos impresos</th>
+          <td>Impresora y un anillo</td>
+          <td>Muy buena, si imprimes al 100%</td>
+        </tr>
+        <tr>
+          <th scope="row">Papel o cinta métrica</th>
+          <td>Papel y regla, o cinta de costura</td>
+          <td>Buena, con cuidado</td>
+        </tr>
+        <tr>
+          <th scope="row">Regla sobre el anillo</th>
+          <td>Solo una regla</td>
+          <td>Aproximada</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>1. Con un anillo que te quede bien, en la pantalla</h2>
+  <p>
+    Es la forma más rápida y una de las más precisas, porque el anillo es rígido y no depende de
+    cuánto aprietes. Calibra la pantalla con una tarjeta de banco, apoya el anillo encima del
+    círculo y ajusta hasta que el borde toque la parte de dentro. El{' '}
+    <a href="/es#medidor">medidor de anillos online</a> te da la talla de tu país, el diámetro y el
+    contorno en milímetros.
+  </p>
+  <p>
+    Usa un anillo del mismo dedo donde irá el nuevo. Cada dedo tiene su medida, y los de la mano que
+    más usas suelen ser un poco más gruesos.
+  </p>
+
+  <h2>2. Con un anillo, sobre los círculos impresos</h2>
+  <p>
+    El <a href="/es/medidor-de-anillos-para-imprimir">medidor de anillos para imprimir</a> es una
+    hoja con círculos a tamaño real. Imprímela al 100%, comprueba con el contorno de la tarjeta que
+    salió bien y apoya el anillo sobre los círculos hasta encontrar el que coincide con el borde de
+    dentro.
+  </p>
+
+  <h2>3. Con una tira de papel o una cinta métrica</h2>
+  <ol>
+    <li>Recorta una tira de papel de más o menos 1 cm de ancho.</li>
+    <li>Enróllala en la base del dedo, firme pero sin apretar.</li>
+    <li>
+      Marca con un bolígrafo el punto donde la punta toca el resto de la tira, y comprueba que la
+      tira pase por el nudillo.
+    </li>
+    <li>Extiende la tira sobre una regla y mide desde el comienzo hasta la marca.</li>
+    <li>
+      Busca ese largo en la <a href="/es/tabla-de-tallas-de-anillos">tabla de tallas de anillos</a>,
+      o escríbelo en el medidor eligiendo «Con el dedo».
+    </li>
+  </ol>
+  <p>
+    Con una cinta de costura es igual, sin marcar nada: lees los milímetros donde la cinta se cruza
+    con el cero. Una cinta metálica de construcción no sirve, porque no se adapta al dedo.
+  </p>
+  <p>
+    Mide tres veces, mejor en días distintos y siempre al final del día, y quédate con la medida más
+    grande. Si el nudillo es bastante más grueso que la base del dedo, mide los dos y usa la del
+    nudillo: el anillo tiene que pasar por ahí.
+  </p>
+
+  <h2>4. En la joyería, con el anillero</h2>
+  <p>
+    El anillero es un juego de aros de prueba, uno por talla. Te los pruebas hasta dar con el que
+    pasa por el nudillo y no gira suelto. Es la forma más confiable y vale la pena para un anillo de
+    compromiso caro o para alianzas (argollas) anchas: pide un aro de prueba del mismo ancho que tu
+    anillo.
+  </p>
+
+  <h2>5. Con una regla sobre el anillo</h2>
+  <p>
+    Apoya un anillo en la regla y mide de un borde de dentro al otro, pasando por el centro. Sirve
+    para tener una idea, pero medio milímetro de diámetro ya cambia más de media talla americana y
+    un número y medio en España. Para decidir la talla usa una de las formas anteriores.
+  </p>
+
+  <ToolCta />
+
+  <h2>Consejos que sirven para todas las formas</h2>
+  <ul>
+    <li>
+      <strong>Mide al final del día</strong>, con la mano a temperatura normal. Por la mañana y con
+      frío el dedo es más delgado; después del ejercicio o de una comida muy salada, está hinchado.
+    </li>
+    <li>
+      <strong>Los anillos anchos quedan más justos.</strong> A partir de unos 6 mm de ancho,
+      considera media talla más en México y Colombia, o un número más en España, Chile y Argentina.
+    </li>
+    <li>
+      <strong>¿Quedaste entre dos tallas?</strong> Elige la más grande. Los anillos de acero,
+      titanio o tungsteno normalmente no se pueden ajustar después.
+    </li>
+    <li>
+      <strong>Fíjate en el país de la tienda.</strong> Una talla 12 de España es un anillo pequeño,
+      parecido a una 6 de México. Compara siempre el diámetro en milímetros.
+    </li>
+  </ul>
+
+  <h2>Preguntas frecuentes</h2>
+  <FaqList faqs={faqs} />
+</DocLayout>
+
+<style>
+  .cmp-wrap {
+    overflow-x: auto;
+    margin: 1rem 0 1.5rem;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+  }
+
+  .cmp {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--text-sm);
+  }
+
+  .cmp th,
+  .cmp td {
+    padding: 0.5rem 0.75rem;
+    text-align: left;
+    vertical-align: top;
+    border-bottom: 1px solid var(--color-line);
+  }
+
+  .cmp thead th {
+    color: var(--color-ink-3);
+    font-weight: var(--font-weight-semibold);
+    background: var(--color-surface-2);
+  }
+
+  .cmp tbody th {
+    color: var(--color-ink);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .cmp tbody tr:last-child > * {
+    border-bottom: 0;
+  }
+</style>

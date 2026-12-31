@@ -1,0 +1,51 @@
+---
+/** The Spanish size tables: American numbers (Mexico, Colombia) or "contour minus 40" (Spain, Chile). */
+import { spainRows, usRows, type Numbering } from '../lib/countries';
+import { formatter } from '../lib/format';
+
+interface Props {
+  numbering: Numbering;
+  from?: number;
+  to?: number;
+  caption: string;
+}
+
+const { numbering, from, to, caption } = Astro.props;
+const american = numbering === 'us';
+const rows = american ? usRows(from, to) : spainRows(from, to);
+// Mexico writes 17.3 and Spain 17,2: each table follows its own readers.
+const one = formatter(american ? '.' : ',');
+const two = formatter(american ? '.' : ',', 2);
+---
+
+<div class="table-wrap">
+  <table class="size-table">
+    <caption class="sr-only">{caption}</caption>
+    <thead>
+      <tr>
+        <th scope="col">{american ? 'Talla' : 'Talla o talle'}</th>
+        <th scope="col">Diámetro interior</th>
+        <th scope="col">Contorno</th>
+        <th scope="col">{american ? 'España y Chile' : 'México y EE. UU.'}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {rows.map((row) => {
+        const size = american ? row.us : row.spain;
+        return (
+          <tr id={`${american ? 'talla-mx' : 'talla-es'}-${size.replace('½', '-5')}`}>
+            <th scope="row">{size}</th>
+            <td class="num">{two(row.diameterMm)} mm</td>
+            <td class="num">
+              {american ? one(row.circumferenceMm) : row.circumferenceMm} mm{' '}
+              <span class="cell-sub">
+                {american ? two(row.circumferenceMm / 10) : one(row.circumferenceMm / 10)} cm
+              </span>
+            </td>
+            <td class="num">{american ? row.spain : row.us}</td>
+          </tr>
+        );
+      })}
+    </tbody>
+  </table>
+</div>

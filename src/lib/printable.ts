@@ -1,5 +1,6 @@
 /**
- * The printable ring sizer: one A4 page, built at deploy time into a static PDF.
+ * The printable ring sizer: one A4 page, built at deploy time into a static PDF. The drawing is the
+ * same in both languages; a `Sheet` holds the words, the circles and the marks on the finger strip.
  *
  * Everything sits inside 12-198 mm across and 12-268 mm down, so the same file also prints
  * correctly on US Letter (215.9 × 279.4 mm). The page asks PDF viewers not to scale it
@@ -9,7 +10,9 @@
 
 import { jsPDF } from 'jspdf';
 import { CARD_LONG_MM, CARD_SHORT_MM } from './calibration';
-import { formatMm2 } from './format';
+import type { Lang } from '../i18n/lang';
+import { spainRows, usRows } from './countries';
+import { formatMm2, formatter } from './format';
 import { aroTable, circumferenceFromAro } from './sizes';
 
 const LEFT = 12;
@@ -22,11 +25,164 @@ const ACCENT: [number, number, number] = [127, 31, 51];
 export const PRINT_ARO_FROM = 8;
 export const PRINT_ARO_TO = 30;
 
-export function buildPrintableSizer(siteDomain: string): ArrayBuffer {
+interface Mark {
+  /** Distance from the start of the strip, in mm of finger. */
+  mm: number;
+  /** Written by the mark. A labelled mark is always a long one. */
+  label?: string;
+  /** Long, but without a number: whole sizes that sit too close together to label them all. */
+  long?: boolean;
+}
+
+interface Sheet {
+  title: string;
+  subject: string;
+  tagline: string;
+  /** The yellow bar: print at 100%. */
+  scaleNote: string;
+  check: {
+    title: string;
+    card: string;
+    cardNote: string;
+    steps: readonly [string, string, string];
+  };
+  circles: {
+    title: string;
+    intro: string;
+    /** Small word above the number, e.g. "aro". */
+    word: string;
+    perRow: number;
+    rowHeight: number;
+    items: readonly { size: string; diameterMm: number; note: string }[];
+  };
+  strip: {
+    title: string;
+    intro: string;
+    start: string;
+    lengthMm: number;
+    /** Marks along the top edge, and optionally a second numbering along the bottom. */
+    top: { word: string; marks: readonly Mark[] };
+    bottom?: { word: string; marks: readonly Mark[] };
+    tip: string;
+  };
+  footer: string;
+}
+
+const brazilSheet = (siteDomain: string): Sheet => ({
+  title: 'Medidor de anel para imprimir',
+  subject: 'Círculos de aro 8 a 30, tira para o dedo e régua de conferência',
+  tagline: 'grátis, sem cadastro',
+  scaleNote:
+    'Imprima em TAMANHO REAL (100%): desmarque "Ajustar à página". Depois confira com o cartão e a régua.',
+  check: {
+    title: '1. Confira a impressão',
+    card: 'Cartão de banco',
+    cardNote: 'deve cobrir exatamente este contorno',
+    steps: [
+      'Coloque um cartão de crédito ou débito em cima do contorno: ele deve cobrir a linha por inteiro, sem sobrar nem faltar.',
+      'Meça a régua de baixo com uma régua de verdade: ela deve ter 10 cm.',
+      'Se algo não bater, a impressora mudou o tamanho da folha. Imprima de novo em 100% antes de usar os círculos.',
+    ],
+  },
+  circles: {
+    title: '2. Com um anel que já serve',
+    intro:
+      'Apoie o anel sobre os círculos. O tamanho certo é o círculo cuja linha fica exatamente na borda de dentro do anel. Ficou entre dois? Escolha o maior.',
+    word: 'aro',
+    perRow: 7,
+    // 26 mm fits the largest circle (aro 30, 22.3 mm) with its label above the next row.
+    rowHeight: 26,
+    items: aroTable(PRINT_ARO_FROM, PRINT_ARO_TO).map((row) => ({
+      size: String(row.aro),
+      diameterMm: row.diameterMm,
+      note: `${formatMm2(row.diameterMm)} mm`,
+    })),
+  },
+  strip: {
+    title: '3. Pelo dedo',
+    intro:
+      'Recorte a tira pela linha tracejada. Enrole na base do dedo, com a escala para fora, e leia o aro no ponto onde o começo da tira encontra a escala.',
+    start: 'começo',
+    lengthMm: 112,
+    top: {
+      word: 'aro',
+      marks: Array.from({ length: 31 }, (_, i) => i + 5).map((aro) => ({
+        mm: circumferenceFromAro(aro),
+        label: aro % 5 === 0 ? String(aro) : undefined,
+      })),
+    },
+    tip: 'Papel não estica, por isso é melhor que barbante. Meça no fim do dia, com a mão em temperatura normal.',
+  },
+  footer: `Aro = volta do dedo em mm menos 40, a tabela da maioria das joalherias. Algumas lojas usam outra tabela: veja ${siteDomain}/por-que-o-aro-muda-de-loja-para-loja`,
+});
+
+const mm1 = formatter('.');
+
+const spanishSheet = (siteDomain: string): Sheet => ({
+  title: 'Medidor de anillos para imprimir',
+  subject: 'Círculos de la talla 3 a la 13, tira para el dedo y regla de comprobación',
+  tagline: 'gratis, sin registro',
+  scaleNote:
+    'Imprime en TAMAÑO REAL (100%): desactiva "Ajustar a la página". Después comprueba con la tarjeta y la regla.',
+  check: {
+    title: '1. Comprueba la impresión',
+    card: 'Tarjeta de banco',
+    cardNote: 'debe cubrir exactamente este contorno',
+    steps: [
+      'Pon una tarjeta de crédito o débito encima del contorno: debe cubrir la línea por completo, sin que sobre ni falte.',
+      'Mide la regla de abajo con una regla de verdad: debe tener 10\u00a0cm.',
+      'Si algo no coincide, la impresora cambió el tamaño de la hoja. Imprime otra vez al 100% antes de usar los círculos.',
+    ],
+  },
+  circles: {
+    title: '2. Con un anillo que te quede bien',
+    intro:
+      'Apoya el anillo sobre los círculos. Tu talla es el círculo cuya línea queda justo en el borde de dentro del anillo. El número grande es la talla de México, Colombia y Estados Unidos; debajo está la de España, Chile y Argentina (ES).',
+    word: 'talla',
+    perRow: 7,
+    rowHeight: 27,
+    items: usRows().map((row) => ({
+      size: row.us,
+      diameterMm: row.diameterMm,
+      note: `${mm1(row.diameterMm)} mm · ES ${row.spain}`,
+    })),
+  },
+  strip: {
+    title: '3. Con el dedo',
+    intro:
+      'Recorta la tira por la línea punteada. Enróllala en la base del dedo, con los números hacia fuera, y lee la talla donde el comienzo de la tira se cruza con la escala. Arriba, las marcas largas son tallas enteras y las cortas, medias.',
+    start: 'comienzo',
+    lengthMm: 112,
+    top: {
+      word: 'México, Colombia, EE. UU.',
+      marks: usRows().map((row) => ({
+        mm: row.circumferenceMm,
+        long: !row.us.endsWith('½'),
+        // Whole sizes are 2.6 mm apart, too close for "10 11 12": the odd ones carry a number.
+        label: Number(row.us) % 2 === 1 ? row.us : undefined,
+      })),
+    },
+    bottom: {
+      word: 'España, Chile, Argentina',
+      marks: spainRows(5, 30).map((row) => ({
+        mm: row.circumferenceMm,
+        label: Number(row.spain) % 5 === 0 ? row.spain : undefined,
+      })),
+    },
+    tip: 'El papel no se estira, por eso es mejor que el hilo. Mide al final del día, con la mano a temperatura normal. ¿Quedaste entre dos? Elige la más grande.',
+  },
+  footer: `La talla de España, Chile y Argentina es el contorno del dedo en mm menos 40. Algunas joyerías usan otra tabla: compara el diámetro. Más en ${siteDomain}/es`,
+});
+
+/** The Brazilian sheet and the Spanish one, as PDF bytes. */
+export const buildPrintableSizer = (siteDomain: string, lang: Lang = 'pt'): ArrayBuffer =>
+  drawSheet(lang === 'es' ? spanishSheet(siteDomain) : brazilSheet(siteDomain), siteDomain);
+
+function drawSheet(sheet: Sheet, siteDomain: string): ArrayBuffer {
   const doc = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait' });
   doc.setProperties({
-    title: 'Medidor de anel para imprimir',
-    subject: 'Círculos de aro 8 a 30, tira para o dedo e régua de conferência',
+    title: sheet.title,
+    subject: sheet.subject,
     creator: siteDomain,
   });
   // Asks viewers that honour it (Acrobat, many printers) to print at 100%.
@@ -58,31 +214,25 @@ export function buildPrintableSizer(siteDomain: string): ArrayBuffer {
   };
 
   // ---- Header -------------------------------------------------------------------------------
-  text('Medidor de anel para imprimir', LEFT, 17, 17, { bold: true });
-  text(`${siteDomain} · grátis, sem cadastro`, RIGHT, 17, 9, { color: MUTED, align: 'right' });
+  text(sheet.title, LEFT, 17, 17, { bold: true });
+  text(`${siteDomain} · ${sheet.tagline}`, RIGHT, 17, 9, { color: MUTED, align: 'right' });
   doc.setFillColor(255, 244, 214);
   doc.setDrawColor(214, 170, 72);
   doc.setLineWidth(0.3);
   doc.roundedRect(LEFT, 21, RIGHT - LEFT, 9, 1.5, 1.5, 'FD');
-  text(
-    'Imprima em TAMANHO REAL (100%): desmarque "Ajustar à página". Depois confira com o cartão e a régua.',
-    LEFT + 3,
-    26.8,
-    8.6,
-    { bold: true },
-  );
+  text(sheet.scaleNote, LEFT + 3, 26.8, 8.6, { bold: true });
 
   // ---- 1. Check the print -------------------------------------------------------------------
-  text('1. Confira a impressão', LEFT, 37, 11, { bold: true, color: ACCENT });
+  text(sheet.check.title, LEFT, 37, 11, { bold: true, color: ACCENT });
   const cardTop = 40;
   doc.setDrawColor(...INK);
   doc.setLineWidth(0.3);
   doc.roundedRect(LEFT, cardTop, CARD_LONG_MM, CARD_SHORT_MM, 3, 3, 'S');
-  text('Cartão de banco', LEFT + CARD_LONG_MM / 2, cardTop + 24, 10, {
+  text(sheet.check.card, LEFT + CARD_LONG_MM / 2, cardTop + 24, 10, {
     bold: true,
     align: 'center',
   });
-  text('deve cobrir exatamente este contorno', LEFT + CARD_LONG_MM / 2, cardTop + 30, 8, {
+  text(sheet.check.cardNote, LEFT + CARD_LONG_MM / 2, cardTop + 30, 8, {
     color: MUTED,
     align: 'center',
   });
@@ -100,89 +250,73 @@ export function buildPrintableSizer(siteDomain: string): ArrayBuffer {
 
   const noteX = LEFT + CARD_LONG_MM + 8;
   const noteWidth = RIGHT - noteX;
-  let y = paragraph(
-    'Coloque um cartão de crédito ou débito em cima do contorno: ele deve cobrir a linha por inteiro, sem sobrar nem faltar.',
-    noteX,
-    cardTop + 3,
-    noteWidth,
-    9,
-  );
-  y = paragraph(
-    'Meça a régua de baixo com uma régua de verdade: ela deve ter 10 cm.',
-    noteX,
-    y + 2,
-    noteWidth,
-    9,
-  );
-  paragraph(
-    'Se algo não bater, a impressora mudou o tamanho da folha. Imprima de novo em 100% antes de usar os círculos.',
-    noteX,
-    y + 2,
-    noteWidth,
-    9,
-  );
+  let y = cardTop + 1;
+  for (const step of sheet.check.steps) y = paragraph(step, noteX, y + 2, noteWidth, 9);
 
   // ---- 2. Ring circles ----------------------------------------------------------------------
   const circlesTitleY = rulerY + 11;
-  text('2. Com um anel que já serve', LEFT, circlesTitleY, 11, { bold: true, color: ACCENT });
+  text(sheet.circles.title, LEFT, circlesTitleY, 11, { bold: true, color: ACCENT });
   const circlesIntroEnd = paragraph(
-    'Apoie o anel sobre os círculos. O tamanho certo é o círculo cuja linha fica exatamente na borda de dentro do anel. Ficou entre dois? Escolha o maior.',
+    sheet.circles.intro,
     LEFT,
     circlesTitleY + 5,
     RIGHT - LEFT,
     8.6,
   );
 
-  const rows = aroTable(PRINT_ARO_FROM, PRINT_ARO_TO);
-  const perRow = 7;
+  const { items, perRow, rowHeight } = sheet.circles;
   const cell = (RIGHT - LEFT) / perRow;
-  // 26 mm fits the largest circle (aro 30, 22.3 mm) with its label above the next row.
-  const rowHeight = 26;
   const firstRowCentre = circlesIntroEnd + 12;
   doc.setDrawColor(...INK);
-  rows.forEach((row, i) => {
+  items.forEach((item, i) => {
     const cx = LEFT + cell * (i % perRow) + cell / 2;
     const cy = firstRowCentre + rowHeight * Math.floor(i / perRow);
-    const r = row.diameterMm / 2;
+    const r = item.diameterMm / 2;
     doc.setLineWidth(0.2);
     doc.circle(cx, cy, r, 'S');
-    text(String(row.aro), cx, cy + 1.6, 11, { bold: true, align: 'center' });
-    text('aro', cx, cy - 3.2, 6, { color: MUTED, align: 'center' });
-    text(`${formatMm2(row.diameterMm)} mm`, cx, cy + r + 3.2, 6.2, {
+    text(item.size, cx, cy + 1.6, 11, { bold: true, align: 'center' });
+    text(sheet.circles.word, cx, cy - 3.2, 6, { color: MUTED, align: 'center' });
+    text(item.note, cx, cy + r + 3.2, 6.2, {
       color: MUTED,
       align: 'center',
     });
   });
-  const circlesBottom = firstRowCentre + rowHeight * (Math.ceil(rows.length / perRow) - 1) + 15;
+  const circlesBottom = firstRowCentre + rowHeight * (Math.ceil(items.length / perRow) - 1) + 15;
 
   // ---- 3. Finger strip ----------------------------------------------------------------------
   const stripTitleY = circlesBottom + 5;
-  text('3. Pelo dedo', LEFT, stripTitleY, 11, { bold: true, color: ACCENT });
-  const stripIntroEnd = paragraph(
-    'Recorte a tira pela linha tracejada. Enrole na base do dedo, com a escala para fora, e leia o aro no ponto onde o começo da tira encontra a escala.',
-    LEFT,
-    stripTitleY + 5,
-    RIGHT - LEFT,
-    8.6,
-  );
+  text(sheet.strip.title, LEFT, stripTitleY, 11, { bold: true, color: ACCENT });
+  const stripIntroEnd = paragraph(sheet.strip.intro, LEFT, stripTitleY + 5, RIGHT - LEFT, 8.6);
   const stripTop = stripIntroEnd + 1;
-  const stripLength = 112;
-  const stripHeight = 11;
+  const stripLength = sheet.strip.lengthMm;
+  // Two numberings need a taller strip, so their digits do not meet in the middle.
+  const stripHeight = sheet.strip.bottom ? 14 : 11;
   doc.setLineWidth(0.25);
   doc.setLineDashPattern([1.2, 1], 0);
   doc.rect(LEFT, stripTop, stripLength, stripHeight, 'S');
   doc.setLineDashPattern([], 0);
-  text('começo', LEFT + 1.5, stripTop + 7, 6.5, { color: MUTED });
-  for (let aro = 5; aro <= 35; aro++) {
-    const x = LEFT + circumferenceFromAro(aro);
-    const major = aro % 5 === 0;
-    doc.setLineWidth(major ? 0.3 : 0.18);
-    doc.line(x, stripTop, x, stripTop + (major ? 4 : 2.4));
-    if (major) text(String(aro), x, stripTop + 8, 7.5, { bold: true, align: 'center' });
+  text(sheet.strip.start, LEFT + 1.5, stripTop + stripHeight / 2 + 1.5, 6.5, { color: MUTED });
+  /** Marks from one edge towards the middle: `direction` is 1 from the top, -1 from the bottom. */
+  const scale = (marks: readonly Mark[], word: string, edge: number, direction: 1 | -1) => {
+    // Digits hang below the marks of the top edge and stand above those of the bottom edge.
+    const baseline = direction === 1 ? edge + (sheet.strip.bottom ? 6.4 : 8) : edge - 4.4;
+    let last = 0;
+    for (const mark of marks) {
+      const x = LEFT + mark.mm;
+      const major = mark.long || mark.label !== undefined;
+      doc.setLineWidth(major ? 0.3 : 0.18);
+      doc.line(x, edge, x, edge + direction * (major ? (sheet.strip.bottom ? 3.4 : 4) : 2.4));
+      if (mark.label) text(mark.label, x, baseline, 7.5, { bold: true, align: 'center' });
+      last = x;
+    }
+    text(word, last + 3, baseline, 6.5, { color: MUTED });
+  };
+  scale(sheet.strip.top.marks, sheet.strip.top.word, stripTop, 1);
+  if (sheet.strip.bottom) {
+    scale(sheet.strip.bottom.marks, sheet.strip.bottom.word, stripTop + stripHeight, -1);
   }
-  text('aro', LEFT + circumferenceFromAro(35) + 3, stripTop + 8, 6.5, { color: MUTED });
   paragraph(
-    'Papel não estica, por isso é melhor que barbante. Meça no fim do dia, com a mão em temperatura normal.',
+    sheet.strip.tip,
     LEFT + stripLength + 6,
     stripTop + 3,
     RIGHT - (LEFT + stripLength + 6),
@@ -190,13 +324,7 @@ export function buildPrintableSizer(siteDomain: string): ArrayBuffer {
   );
 
   // ---- Footer -------------------------------------------------------------------------------
-  text(
-    `Aro = volta do dedo em mm menos 40, a tabela da maioria das joalherias. Algumas lojas usam outra tabela: veja ${siteDomain}/por-que-o-aro-muda-de-loja-para-loja`,
-    LEFT,
-    267,
-    6.6,
-    { color: MUTED },
-  );
+  text(sheet.footer, LEFT, 267, 6.6, { color: MUTED });
 
   return doc.output('arraybuffer');
 }

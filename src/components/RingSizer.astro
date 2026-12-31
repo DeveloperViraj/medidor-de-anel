@@ -3,10 +3,15 @@
  * The ring sizer. Three ways in (a ring on a calibrated screen, a paper strip round the finger, or a
  * number already known) and one result. Only the on-screen ring needs calibration.
  *
- * Markup only; behaviour lives in src/scripts/ring-sizer.ts. Everything works without storage:
+ * Markup only; behaviour lives in src/scripts/ring-sizer.ts, and the result in brazil-result.ts or
+ * country-result.ts, depending on the page's language. Everything works without storage:
  * calibration is remembered when localStorage is available and simply asked for again when not.
  */
 import { Icon } from 'astro-icon/components';
+import { langOf } from '../i18n/lang';
+import { SIZER_TEXT } from '../i18n/sizer';
+import { ABROAD, COUNTRIES } from '../lib/countries';
+import { pagePath } from '../lib/seo';
 import ShopPicker from './ShopPicker.astro';
 import SupportLink from './SupportLink.astro';
 
@@ -15,37 +20,57 @@ interface Props {
   initialMethod?: 'ring' | 'finger' | 'typed';
   /** What the partner links under the result open. */
   shopLinks?: 'aneis' | 'aliancas';
-  /** Names the page in the affiliate reports. */
-  placement: string;
+  /** Names the page in the affiliate reports; Portuguese pages only. */
+  placement?: string;
 }
 
-const { initialMethod = 'ring', shopLinks = 'aneis', placement } = Astro.props;
+const { initialMethod = 'ring', shopLinks = 'aneis', placement = '' } = Astro.props;
+const lang = langOf(pagePath(Astro.url.pathname));
+const t = SIZER_TEXT[lang];
 ---
 
 <section
   id="medidor"
   class="sizer"
   data-sizer
+  data-lang={lang}
   data-initial-method={initialMethod}
-  aria-label="Medidor de anel"
+  aria-label={t.label}
 >
+  {/* The same number is a different ring in each country, so Spanish asks before it answers. */}
+  {lang === 'es' && (
+    <>
+      <label class="block min-w-0">
+        <span class="mb-1.5 block text-sm font-semibold text-ink-2">
+          ¿En qué país vas a comprar el anillo?
+        </span>
+        <select class="field" data-country autocomplete="off">
+          {COUNTRIES.map((country) => (
+            <option value={country.id}>{country.name}</option>
+          ))}
+        </select>
+      </label>
+      <p class="sr-only" role="status" data-country-status />
+    </>
+  )}
+
   <fieldset class="min-w-0">
-    <legend class="mb-2 text-sm font-semibold text-ink-2">Como você quer medir?</legend>
+    <legend class="mb-2 text-sm font-semibold text-ink-2">{t.how}</legend>
     <div class="seg">
       <label>
         <input type="radio" name="method" value="ring" checked={initialMethod === 'ring'} />
         <Icon name="lucide:gem" class="seg-icon" aria-hidden="true" />
-        Com anel
+        {t.withRing}
       </label>
       <label>
         <input type="radio" name="method" value="finger" checked={initialMethod === 'finger'} />
         <Icon name="lucide:hand" class="seg-icon" aria-hidden="true" />
-        Pelo dedo
+        {t.byFinger}
       </label>
       <label>
         <input type="radio" name="method" value="typed" checked={initialMethod === 'typed'} />
         <Icon name="lucide:keyboard" class="seg-icon" aria-hidden="true" />
-        Digitar
+        {t.typed}
       </label>
     </div>
   </fieldset>
@@ -56,44 +81,35 @@ const { initialMethod = 'ring', shopLinks = 'aneis', placement } = Astro.props;
       <span class="step-num" aria-hidden="true">
         1
       </span>
-      <h2 class="step-title">Calibre a tela</h2>
+      <h2 class="step-title">{t.calTitle}</h2>
     </div>
-    <p class="step-text">
-      Encoste na tela um objeto de tamanho padrão e ajuste o desenho até ficar igual. É só uma vez
-      neste aparelho.
-    </p>
+    <p class="step-text">{t.calText}</p>
     <p class="stale-note" data-stale-note hidden>
       <Icon name="lucide:info" class="size-4 shrink-0" aria-hidden="true" />
-      <span>
-        O zoom ou a tela mudou desde a última calibração. Calibre de novo, leva 20 segundos.
-      </span>
+      <span>{t.calStale}</span>
     </p>
     <p class="stale-note" data-desktop-note hidden>
       <Icon name="lucide:info" class="size-4 shrink-0" aria-hidden="true" />
-      <span>
-        O navegador está mostrando a versão para computador, que deixa tudo pequeno. O medidor
-        funciona assim, mas fica mais fácil se você desmarcar "Site para computador" (ou "Versão
-        para computador") no menu do navegador.
-      </span>
+      <span>{t.calDesktop}</span>
     </p>
 
     <fieldset class="mt-4 min-w-0">
-      <legend class="sr-only">Objeto para calibrar</legend>
+      <legend class="sr-only">{t.calObject}</legend>
       <div class="seg">
         <label>
           <input type="radio" name="cal-method" value="card" checked />
           <Icon name="lucide:credit-card" class="seg-icon" aria-hidden="true" />
-          Cartão
+          {t.card}
         </label>
         <label>
           <input type="radio" name="cal-method" value="coin" />
           <Icon name="lucide:coins" class="seg-icon" aria-hidden="true" />
-          Moeda R$ 1
+          {t.coin}
         </label>
         <label>
           <input type="radio" name="cal-method" value="ruler" />
           <Icon name="lucide:ruler" class="seg-icon" aria-hidden="true" />
-          Régua
+          {t.ruler}
         </label>
       </div>
     </fieldset>
@@ -120,7 +136,7 @@ const { initialMethod = 'ring', shopLinks = 'aneis', placement } = Astro.props;
               0000 0000 0000 0000
             </text>
             <text class="art-holder" x="8.5" y="46.5">
-              NOME DO TITULAR
+              {t.cardHolder}
             </text>
             <text class="art-holder" x="62" y="46.5">
               12/30
@@ -131,8 +147,8 @@ const { initialMethod = 'ring', shopLinks = 'aneis', placement } = Astro.props;
         <span class="cal-anchor cal-anchor-left"></span>
         <span class="cal-edge cal-edge-right"></span>
         <span class="cal-edge cal-edge-bottom"></span>
-        <span class="cal-label cal-label-corner">canto do cartão aqui</span>
-        <span class="cal-label cal-label-edges">linhas nas bordas do cartão</span>
+        <span class="cal-label cal-label-corner">{t.cardCorner}</span>
+        <span class="cal-label cal-label-edges">{t.cardEdges}</span>
       </div>
       <div class="cal-coin" data-cal-shape="coin" hidden aria-hidden="true"></div>
       <div class="cal-ruler-wrap" data-cal-shape="ruler" hidden aria-hidden="true">
@@ -141,7 +157,7 @@ const { initialMethod = 'ring', shopLinks = 'aneis', placement } = Astro.props;
     </div>
 
     <div class="slider-row">
-      <button type="button" class="step-btn" data-cal-step="-1" aria-label="Diminuir o desenho">
+      <button type="button" class="step-btn" data-cal-step="-1" aria-label={t.smaller}>
         <Icon name="lucide:minus" class="size-5" aria-hidden="true" />
       </button>
       <input
@@ -152,46 +168,30 @@ const { initialMethod = 'ring', shopLinks = 'aneis', placement } = Astro.props;
         max="12"
         step="0.001"
         value="6"
-        aria-label="Tamanho do desenho na tela"
+        aria-label={t.drawingSize}
       />
-      <button type="button" class="step-btn" data-cal-step="1" aria-label="Aumentar o desenho">
+      <button type="button" class="step-btn" data-cal-step="1" aria-label={t.bigger}>
         <Icon name="lucide:plus" class="size-5" aria-hidden="true" />
       </button>
     </div>
-    <p class="step-text" data-cal-hint="card-upright">
-      Deixe o celular <strong>deitado na mesa</strong> e coloque um cartão de banco{' '}
-      <strong>em pé</strong> em cima do desenho, com o canto de cima encaixado no canto preto.
-      Depois ajuste até as duas linhas coloridas encostarem na borda direita e na de baixo do
-      cartão. Olhe bem de cima, não de lado.
-    </p>
-    <p class="step-text" data-cal-hint="card-landscape" hidden>
-      Encoste um cartão de banco <strong>deitado</strong> na tela, com o canto de cima encaixado no
-      canto preto. Depois ajuste até as duas linhas coloridas encostarem na borda direita e na de
-      baixo do cartão.
-    </p>
-    <p class="step-text" data-cal-hint="coin" hidden>
-      Deixe o celular deitado na mesa e coloque uma moeda de <strong>R$ 1</strong> em cima do
-      círculo. Ajuste até o círculo ficar do tamanho exato da moeda, sem sobrar borda. A moeda é
-      prática, mas por ser pequena erra mais: se tiver um cartão, prefira o cartão.
-    </p>
+    <p class="step-text" data-cal-hint="card-upright" set:html={t.hintUpright} />
+    <p class="step-text" data-cal-hint="card-landscape" hidden set:html={t.hintLandscape} />
+    <p class="step-text" data-cal-hint="coin" hidden set:html={t.hintCoin} />
     <p class="step-text" data-cal-hint="ruler" hidden>
-      Encoste uma régua com o zero na primeira marca e ajuste até os centímetros coincidirem.
+      {t.hintRuler}
     </p>
-    <p class="drag-tip">Dica: arraste o dedo para os lados em cima do desenho, ou use − e +.</p>
+    <p class="drag-tip">{t.dragTip}</p>
     <p class="stale-note" data-cal-limit hidden>
       <Icon name="lucide:info" class="size-4 shrink-0" aria-hidden="true" />
-      <span>
-        O desenho chegou ao tamanho máximo que cabe nesta tela. Se o cartão ainda for maior, use a
-        moeda de R$ 1 ou a régua.
-      </span>
+      <span>{t.calLimit}</span>
     </p>
     <p class="zoom-note" data-zoom-note hidden>
       <Icon name="lucide:zoom-in" class="size-4 shrink-0" aria-hidden="true" />
-      <span>A página está com zoom. Faça o movimento de pinça para voltar ao tamanho normal.</span>
+      <span>{t.zoomed}</span>
     </p>
     <button type="button" class="btn btn-solid mt-4 w-full sm:w-auto" data-cal-done>
       <Icon name="lucide:check" class="size-5" aria-hidden="true" />
-      Pronto, ficou igual
+      {t.calDone}
     </button>
     <p class="field-msg" data-cal-msg aria-live="polite"></p>
   </div>
@@ -200,22 +200,18 @@ const { initialMethod = 'ring', shopLinks = 'aneis', placement } = Astro.props;
   <div class="panel" data-panel="ring" hidden>
     <div class="cal-status">
       <Icon name="lucide:circle-check" class="size-4 shrink-0 text-positive" aria-hidden="true" />
-      <span data-cal-summary>Tela calibrada.</span>
+      <span data-cal-summary>{t.calibrated}</span>
       <button type="button" class="link-btn" data-recalibrate>
-        Calibrar de novo
+        {t.recalibrate}
       </button>
     </div>
     <div class="step-head mt-4">
       <span class="step-num" aria-hidden="true">
         2
       </span>
-      <h2 class="step-title">Coloque o anel no círculo</h2>
+      <h2 class="step-title">{t.ringTitle}</h2>
     </div>
-    <p class="step-text">
-      Deite o anel na tela, em cima do círculo. Ajuste até a borda do círculo encostar na{' '}
-      <strong>parte de dentro</strong> do anel, sem aparecer dourado por dentro e sem o círculo
-      sumir embaixo do metal.
-    </p>
+    <p class="step-text" set:html={t.ringText} />
 
     <div class="stage stage-ring" data-ring-stage>
       <div class="ring-target" data-ring-circle aria-hidden="true">
@@ -224,7 +220,7 @@ const { initialMethod = 'ring', shopLinks = 'aneis', placement } = Astro.props;
     </div>
 
     <div class="slider-row">
-      <button type="button" class="step-btn" data-ring-step="-1" aria-label="Diminuir 0,1 mm">
+      <button type="button" class="step-btn" data-ring-step="-1" aria-label={t.ringSmaller}>
         <Icon name="lucide:minus" class="size-5" aria-hidden="true" />
       </button>
       <input
@@ -235,24 +231,21 @@ const { initialMethod = 'ring', shopLinks = 'aneis', placement } = Astro.props;
         max="25"
         step="0.1"
         value="17.5"
-        aria-label="Diâmetro interno do anel"
+        aria-label={t.ringSize}
       />
-      <button type="button" class="step-btn" data-ring-step="1" aria-label="Aumentar 0,1 mm">
+      <button type="button" class="step-btn" data-ring-step="1" aria-label={t.ringBigger}>
         <Icon name="lucide:plus" class="size-5" aria-hidden="true" />
       </button>
     </div>
     <p class="live-readout num" data-ring-live aria-hidden="true"></p>
     <p class="zoom-note" data-zoom-note hidden>
       <Icon name="lucide:zoom-in" class="size-4 shrink-0" aria-hidden="true" />
-      <span>A página está com zoom. Volte ao tamanho normal para a medida valer.</span>
+      <span>{t.ringZoomed}</span>
     </p>
 
     <details class="check-box" data-check-box>
-      <summary>Conferir a calibração com uma régua</summary>
-      <p class="mt-2 text-sm text-ink-2">
-        Esta barra deve medir exatamente <strong data-check-label>3 cm</strong> numa régua. Se não
-        medir, calibre de novo.
-      </p>
+      <summary>{t.checkTitle}</summary>
+      <p class="mt-2 text-sm text-ink-2" set:html={t.checkText} />
       <div class="check-bar" data-check-bar aria-hidden="true"></div>
     </details>
   </div>
@@ -263,31 +256,27 @@ const { initialMethod = 'ring', shopLinks = 'aneis', placement } = Astro.props;
       <span class="step-num" aria-hidden="true">
         1
       </span>
-      <h2 class="step-title">Meça a volta do dedo</h2>
+      <h2 class="step-title">{t.fingerTitle}</h2>
     </div>
     <ol class="finger-steps">
-      <li>
-        Recorte uma tira de papel de mais ou menos 1 cm de largura. Papel é melhor que barbante: não
-        estica.
-      </li>
-      <li>Enrole na base do dedo em que o anel vai ficar, firme mas sem apertar.</li>
-      <li>Marque com caneta onde a ponta encontra o papel e veja se a tira passa pela junta.</li>
-      <li>Estique a tira numa régua e meça do começo até a marca.</li>
+      {t.fingerSteps.map((step) => (
+        <li>{step}</li>
+      ))}
     </ol>
     <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,14rem)_auto] sm:items-end">
       <label class="block min-w-0">
-        <span class="mb-1.5 block text-sm font-semibold text-ink-2">Comprimento da tira</span>
+        <span class="mb-1.5 block text-sm font-semibold text-ink-2">{t.stripLength}</span>
         <input
           type="text"
           inputmode="decimal"
           autocomplete="off"
           class="field"
-          placeholder="ex.: 5,6"
+          placeholder={t.fingerExample}
           data-finger-input
         />
       </label>
       <fieldset class="min-w-0">
-        <legend class="sr-only">Unidade</legend>
+        <legend class="sr-only">{t.unit}</legend>
         <div class="seg">
           <label>
             <input type="radio" name="finger-unit" value="cm" checked /> cm
@@ -307,27 +296,27 @@ const { initialMethod = 'ring', shopLinks = 'aneis', placement } = Astro.props;
       <span class="step-num" aria-hidden="true">
         1
       </span>
-      <h2 class="step-title">Digite a medida que você tem</h2>
+      <h2 class="step-title">{t.typedTitle}</h2>
     </div>
     <fieldset class="mt-3 min-w-0">
-      <legend class="sr-only">Que medida é</legend>
+      <legend class="sr-only">{t.typedKind}</legend>
       <div class="seg">
         <label>
-          <input type="radio" name="typed-kind" value="diameter" checked /> Diâmetro
+          <input type="radio" name="typed-kind" value="diameter" checked /> {t.diameter}
         </label>
         <label>
-          <input type="radio" name="typed-kind" value="circumference" /> Circunferência
+          <input type="radio" name="typed-kind" value="circumference" /> {t.circumference}
         </label>
       </div>
     </fieldset>
     <label class="mt-3 block max-w-56">
-      <span class="mb-1.5 block text-sm font-semibold text-ink-2">Medida em mm</span>
+      <span class="mb-1.5 block text-sm font-semibold text-ink-2">{t.inMm}</span>
       <input
         type="text"
         inputmode="decimal"
         autocomplete="off"
         class="field"
-        placeholder="ex.: 17,8"
+        placeholder={t.typedExample}
         data-typed-input
       />
     </label>
@@ -336,85 +325,151 @@ const { initialMethod = 'ring', shopLinks = 'aneis', placement } = Astro.props;
 
   {/* The result, shared by every method. */}
   <div class="result" data-result hidden>
-    <p class="eyebrow">Seu tamanho no Brasil</p>
-    <p class="aro-line">
-      <span class="aro-word">Aro</span>
-      <span class="aro-figure num" data-r-aro>
-        16
-      </span>
-    </p>
-    <p class="between-note" data-r-between hidden></p>
-    <p class="out-note" data-r-out hidden></p>
+    {lang === 'pt' ? (
+      <>
+        <p class="eyebrow">Seu tamanho no Brasil</p>
+        <p class="aro-line">
+          <span class="aro-word">Aro</span>
+          <span class="aro-figure num" data-r-aro>
+            16
+          </span>
+        </p>
+        <p class="between-note" data-r-between hidden></p>
+        <p class="out-note" data-r-out hidden></p>
 
-    <dl class="metrics">
-      <div>
-        <dt>Diâmetro interno</dt>
-        <dd class="num" data-r-diameter></dd>
-      </div>
-      <div>
-        <dt>Circunferência</dt>
-        <dd class="num">
-          <span data-r-circumference></span>
-          <span class="metric-sub" data-r-circumference-cm></span>
-        </dd>
-      </div>
-    </dl>
+        <dl class="metrics">
+          <div>
+            <dt>Diâmetro interno</dt>
+            <dd class="num" data-r-diameter></dd>
+          </div>
+          <div>
+            <dt>Circunferência</dt>
+            <dd class="num">
+              <span data-r-circumference></span>
+              <span class="metric-sub" data-r-circumference-cm></span>
+            </dd>
+          </div>
+        </dl>
 
-    <h3 class="result-sub">O mesmo tamanho lá fora</h3>
-    <dl class="intl">
-      <div>
-        <dt>EUA e Canadá</dt>
-        <dd class="num" data-r-us></dd>
-      </div>
-      <div>
-        <dt>Europa (ISO)</dt>
-        <dd class="num" data-r-iso></dd>
-      </div>
-      <div>
-        <dt>Reino Unido</dt>
-        <dd class="num" data-r-uk></dd>
-      </div>
-      <div>
-        <dt>Itália e Espanha</dt>
-        <dd class="num" data-r-it></dd>
-      </div>
-    </dl>
+        <h3 class="result-sub">O mesmo tamanho lá fora</h3>
+        <dl class="intl">
+          <div>
+            <dt>EUA e Canadá</dt>
+            <dd class="num" data-r-us></dd>
+          </div>
+          <div>
+            <dt>Europa (ISO)</dt>
+            <dd class="num" data-r-iso></dd>
+          </div>
+          <div>
+            <dt>Reino Unido</dt>
+            <dd class="num" data-r-uk></dd>
+          </div>
+          <div>
+            <dt>Itália e Espanha</dt>
+            <dd class="num" data-r-it></dd>
+          </div>
+        </dl>
 
-    <ShopPicker links={shopLinks} placement={placement} />
+        <ShopPicker links={shopLinks} placement={placement} />
 
-    <ul class="tips">
-      <li>Ficou entre dois aros? Escolha o maior. É mais fácil apertar um anel do que alargar.</li>
-      <li>Alianças largas (6 mm ou mais) ficam mais justas: considere um aro acima.</li>
-      <li>
-        Meça no fim do dia, com a mão em temperatura normal. De manhã e no frio o dedo fica menor.
-      </li>
-    </ul>
+        <ul class="tips">
+          <li>
+            Ficou entre dois aros? Escolha o maior. É mais fácil apertar um anel do que alargar.
+          </li>
+          <li>Alianças largas (6 mm ou mais) ficam mais justas: considere um aro acima.</li>
+          <li>
+            Meça no fim do dia, com a mão em temperatura normal. De manhã e no frio o dedo fica
+            menor.
+          </li>
+        </ul>
+      </>
+    ) : (
+      <>
+        <p class="eyebrow">
+          Tu medida <span data-r-at>en México</span>
+        </p>
+        <p class="aro-line">
+          <span class="aro-word" data-r-word>
+            Talla
+          </span>
+          <span class="aro-figure num" data-r-size>
+            7
+          </span>
+        </p>
+        <p class="between-note" data-r-between hidden />
+        <p class="out-note" data-r-out hidden />
+
+        <dl class="metrics">
+          <div>
+            <dt>Diámetro interior</dt>
+            <dd class="num" data-r-diameter />
+          </div>
+          <div>
+            <dt>Contorno</dt>
+            <dd class="num">
+              <span data-r-circumference />
+              <span class="metric-sub" data-r-circumference-cm />
+            </dd>
+          </div>
+        </dl>
+
+        <h3 class="result-sub">El mismo anillo en cada país</h3>
+        <dl class="intl">
+          {ABROAD.map((entry) => (
+            <div>
+              <dt>{entry.label}</dt>
+              <dd class="num" data-r-abroad={entry.id} />
+            </div>
+          ))}
+        </dl>
+        <p class="mt-3 text-sm text-ink-2" data-r-note />
+
+        <ul class="tips">
+          <li>
+            ¿Quedaste entre dos? Elige la más grande: es más fácil achicar un anillo que agrandarlo.
+          </li>
+          <li>
+            Los anillos anchos (6 mm o más) quedan más justos: considera media talla más en la
+            numeración americana, o un número más en la de España, Chile y Argentina.
+          </li>
+          <li>
+            Mide al final del día y con la mano a temperatura normal. Por la mañana y con frío el
+            dedo es más delgado.
+          </li>
+        </ul>
+      </>
+    )}
 
     <div class="mt-5 flex flex-wrap gap-2">
       <button type="button" class="btn btn-ghost btn-sm" data-copy-link>
         <Icon name="lucide:link" class="size-4" aria-hidden="true" />
-        <span data-copy-label>Copiar link do resultado</span>
+        <span data-copy-label>{t.copyLink}</span>
       </button>
       <button type="button" class="btn btn-ghost btn-sm" data-restart>
         <Icon name="lucide:rotate-ccw" class="size-4" aria-hidden="true" />
-        Medir de novo
+        {t.restart}
       </button>
     </div>
     <p class="mt-4 text-sm text-ink-2 print:hidden">
-      Achou útil? <SupportLink variant="inline" />
+      {t.useful} <SupportLink variant="inline" />
     </p>
   </div>
 </section>
 
 <script>
+  import { brazilParts } from '../scripts/brazil-result';
+  import { initCountrySizer } from '../scripts/country-result';
   import { initRingSizer } from '../scripts/ring-sizer';
   import { initShopPicker } from '../scripts/shop-picker';
 
   const root = document.querySelector<HTMLElement>('[data-sizer]');
-  if (root) {
+  if (root?.dataset.lang === 'es') {
+    initCountrySizer(root);
+  } else if (root) {
     const picker = root.querySelector<HTMLElement>('[data-shop-picker]');
     if (picker) initShopPicker(picker, root);
-    initRingSizer(root);
+    initRingSizer(root, brazilParts(root));
   }
 </script>
 
@@ -471,7 +526,7 @@ const { initialMethod = 'ring', shopLinks = 'aneis', placement } = Astro.props;
     color: var(--color-ink-2);
   }
 
-  .step-text strong {
+  .step-text :global(strong) {
     color: var(--color-ink);
   }
 

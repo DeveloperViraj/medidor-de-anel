@@ -5,6 +5,8 @@
  */
 import BaseLayout from './BaseLayout.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
+import { HOME_PATH, langOf } from '../i18n/lang';
+import { UI } from '../i18n/ui';
 import { pagePath, type Crumb, type JsonLdNode } from '../lib/seo';
 
 interface Props {
@@ -32,8 +34,9 @@ const {
 } = Astro.props;
 
 const path = pagePath(Astro.url.pathname);
+const lang = langOf(path);
 const breadcrumbs: Crumb[] = [
-  { name: 'Início', path: '/' },
+  { name: UI[lang].home, path: HOME_PATH[lang] },
   { name: crumb, path },
 ];
 ---
