@@ -1,0 +1,103 @@
+---
+import { Icon } from 'astro-icon/components';
+import DocLayout from '../../layouts/DocLayout.astro';
+import FaqList from '../../components/FaqList.astro';
+import ToolCta from '../../components/ToolCta.astro';
+import { absolute, faqPage, type Faq } from '../../lib/seo';
+
+const title = 'Misuratore anelli da stampare: PDF gratis a grandezza reale';
+const description =
+  'Scarica gratis il misuratore anelli in PDF: cerchi dalla misura 8 alla 30, striscia per il dito e righello per controllare che la stampa sia a grandezza reale.';
+
+const faqs: Faq[] = [
+  {
+    q: 'Il misuratore anelli da stampare è affidabile?',
+    a: 'Sì, a patto che il foglio esca a grandezza reale. Per questo il PDF contiene il contorno di una carta di pagamento e una scala di 10 cm: se la carta coincide e la scala misura 10 cm, anche i cerchi e la striscia sono giusti.',
+  },
+  {
+    q: 'Quali impostazioni di stampa devo usare?',
+    a: 'Scala al 100% oppure «Dimensioni effettive», senza «Adatta» né «Riduci». Il formato del foglio è A4.',
+  },
+  {
+    q: 'Che numeri ci sono sul PDF?',
+    a: 'Il numero grande in ogni cerchio è la misura italiana. Sotto trovi il diametro in millimetri e il numero europeo (EU), lo stesso usato da Pandora.',
+  },
+  {
+    q: 'Non ho la stampante: come faccio?',
+    a: "Usa il misuratore sullo schermo del telefono: calibri con una carta di pagamento e misuri l'anello o il dito senza stampare nulla.",
+  },
+];
+---
+
+<DocLayout
+  title={title}
+  heading="Misuratore anelli da stampare"
+  description={description}
+  schema={[faqPage(absolute('/it/misuratore-anelli-da-stampare'), faqs)]}
+>
+  <div slot="tool" class="download">
+    <div class="min-w-0">
+      <p class="font-display text-xl font-semibold text-ink">Misuratore anelli in PDF</p>
+      <p class="mt-1 text-sm text-ink-2">
+        1 pagina A4 · misure dalla 8 alla 30 · striscia per il dito · scala e contorno di una carta
+        di pagamento per il controllo
+      </p>
+    </div>
+    <a
+      href="/it/misuratore-anelli-da-stampare.pdf"
+      download="misuratore-anelli.pdf"
+      class="btn btn-solid shrink-0"
+    >
+      <Icon name="lucide:download" class="size-5" aria-hidden="true" />
+      Scarica il PDF
+    </a>
+  </div>
+
+  <h2>Come stampare a grandezza reale</h2>
+  <ol>
+    <li>Apri il PDF e scegli Stampa.</li>
+    <li>
+      Nella finestra di stampa cerca <strong>Scala</strong> o <strong>Dimensioni</strong> e scegli{' '}
+      <strong>100%</strong> oppure <strong>Dimensioni effettive</strong>.
+    </li>
+    <li>
+      Se compare, disattiva <strong>Adatta</strong> o <strong>Adatta alla pagina</strong>. Questa
+      opzione rimpicciolisce tutto un po' e falsa la misura.
+    </li>
+  </ol>
+
+  <h2>Controlla prima di usarlo</h2>
+  <p>
+    La prima parte del foglio serve a questo. Metti una carta di credito o di debito sopra il
+    contorno: deve coprire tutta la linea. Poi misura la scala stampata con un righello vero: deve
+    essere lunga esattamente 10 cm. Se non coincide, la stampante ha cambiato le dimensioni. Stampa
+    di nuovo al 100% prima di fidarti dei cerchi.
+  </p>
+
+  <h2>Con un anello che ti sta bene</h2>
+  <p>
+    Appoggia l'anello sui cerchi, uno alla volta. La tua misura è il cerchio la cui linea coincide
+    con il bordo interno dell'anello: non si vede all'interno e non sparisce sotto il metallo. Sei
+    tra due? Scegli il più grande.
+  </p>
+
+  <h2>Dal dito, con la striscia</h2>
+  <p>
+    Ritaglia la striscia lungo la linea tratteggiata e avvolgila alla base del dito su cui porterai
+    l'anello, con i numeri verso l'esterno. La tua misura è la tacca in cui l'inizio della striscia
+    incontra la scala: ogni tacca è una misura.
+  </p>
+  <p>
+    La carta non si allunga, per questo è più precisa dello spago. Misura a fine giornata, con le
+    mani a temperatura normale, e controlla che la striscia, chiusa ad anello, riesca a superare la
+    nocca.
+  </p>
+
+  <ToolCta
+    title="Non vuoi stampare?"
+    text="Il misuratore sullo schermo fa la stessa cosa dal telefono: calibra con una carta di pagamento e misura l'anello o il dito, senza stampare nulla."
+  />
+
+  <h2>Domande frequenti</h2>
+  <FaqList faqs={faqs} />
+</DocLayout>

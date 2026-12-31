@@ -18,6 +18,7 @@
  *   JoyaPerú); Lion Luxury and Ssia publish US sizes only.
  */
 
+import { COIN_EUR2_MM } from './calibration';
 import {
   aroFromCircumference,
   circumferenceFromAro,
@@ -111,7 +112,7 @@ export const COUNTRIES: readonly Country[] = [
     ...TALLA,
     numbering: 'spain',
     decimal: ',',
-    coin: { name: 'una moneda de 2 euros', mm: 25.75 },
+    coin: { name: 'una moneda de 2 euros', mm: COIN_EUR2_MM },
     note: 'En España la talla es el contorno interior en milímetros menos 40. Algunas marcas internacionales usan el número europeo, que es el contorno completo.',
   },
   {

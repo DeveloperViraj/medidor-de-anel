@@ -101,23 +101,3 @@ const faqs: Faq[] = [
   <h2>Perguntas frequentes</h2>
   <FaqList faqs={faqs} />
 </DocLayout>
-
-<style>
-  .download {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 1rem;
-    align-items: center;
-    padding: 1.25rem;
-    border-radius: var(--radius-lg);
-    border: 1px solid var(--color-line);
-    background: var(--color-surface);
-    box-shadow: var(--shadow-md);
-  }
-
-  @media (min-width: 640px) {
-    .download {
-      grid-template-columns: minmax(0, 1fr) auto;
-    }
-  }
-</style>

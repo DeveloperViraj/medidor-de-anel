@@ -13,6 +13,11 @@ const TEXT: Record<Lang, { tagline: string; description: string }> = {
     tagline: 'mide tu talla en la pantalla',
     description: 'Descubre tu talla de anillo en la pantalla, sin registro, sin app y sin pagar.',
   },
+  it: {
+    tagline: 'scopri la tua misura sullo schermo',
+    description:
+      'Scopri la misura del tuo anello sullo schermo, senza registrazione, senza app e senza pagare.',
+  },
 };
 
 export const manifest = (lang: Lang): Response =>

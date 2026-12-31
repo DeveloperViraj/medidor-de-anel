@@ -1,0 +1,58 @@
+---
+import ContactLine from '../../components/ContactLine.astro';
+import DocLayout from '../../layouts/DocLayout.astro';
+import SupportLink from '../../components/SupportLink.astro';
+import { UI } from '../../i18n/ui';
+---
+
+<DocLayout
+  title={`Informazioni su ${UI.it.name}`}
+  description="Un misuratore di anelli online gratuito e indipendente, che dà la misura italiana e quella corrispondente nelle altre numerazioni: senza registrazione, senza app e senza pagare."
+  crumb="Informazioni sul sito"
+>
+  <h2>Che cos'è</h2>
+  <p>
+    {UI.it.name} è uno strumento gratuito per scoprire la misura del tuo anello da casa: sullo
+    schermo del telefono o del computer, con una striscia di carta o con un foglio stampato.
+    Funziona nel browser, senza installare nulla e senza creare un account.
+  </p>
+
+  <h2>Perché esiste</h2>
+  <p>
+    Chi cerca un misuratore di anelli trova spesso app da installare, oppure tabelle da confrontare
+    a occhio. E anche con la misura in mano è facile sbagliare, perché lo stesso anello è una 14 in
+    Italia, una 54 da Pandora e una 7 negli Stati Uniti. Questo sito misura gratis e mostra sempre
+    anche i millimetri, che valgono in qualsiasi gioielleria.
+  </p>
+
+  <h2>Come verifichiamo le misure</h2>
+  <ul>
+    <li>
+      Le misure italiane vengono dalle tabelle pubblicate da gioiellerie e marchi italiani, che
+      abbiamo confrontato tra loro. Le conversioni seguono la norma internazionale ISO 8653 e la
+      scala americana, e vengono confrontate automaticamente con i valori pubblicati.
+    </li>
+    <li>
+      La carta di pagamento misura 85,6 × 53,98 mm (norma ISO/IEC 7810). Il diametro della moneta da
+      2 euro, 25,75 mm, è quello indicato dalla Banca centrale europea.
+    </li>
+    <li>Quando una conversione è solo indicativa, come quella inglese, lo diciamo.</li>
+  </ul>
+
+  <h2 id="come-si-mantiene">Come si mantiene il sito</h2>
+  <p>
+    Il sito è gratuito e non vende gioielli. Le pagine in italiano non hanno pubblicità né link
+    sponsorizzati, e nessuna gioielleria paga per comparire o influisce sulle tabelle. Se il
+    misuratore ti ha risparmiato un giro in gioielleria, puoi dare una mano con un caffè: serve a
+    pagare il dominio e il tempo per tenere aggiornate le misure.
+  </p>
+  <p>
+    <SupportLink />
+  </p>
+
+  <h2>Contatti</h2>
+  <p>
+    Hai trovato un errore, una tabella diversa o hai un suggerimento? Scrivi a <ContactLine />. Puoi
+    scrivere in italiano.
+  </p>
+</DocLayout>

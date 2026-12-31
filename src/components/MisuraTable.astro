@@ -1,0 +1,48 @@
+---
+/** The Italian size table: one row per millimetre of circumference, from the tested size engine. */
+import { formatter } from '../lib/format';
+import { aroTable } from '../lib/sizes';
+
+interface Props {
+  from?: number;
+  to?: number;
+  uk?: boolean;
+  caption: string;
+}
+
+const { from = 4, to = 33, uk = false, caption } = Astro.props;
+const rows = aroTable(from, to);
+const one = formatter(',');
+const two = formatter(',', 2);
+---
+
+<div class="table-wrap">
+  <table class="size-table">
+    <caption class="sr-only">{caption}</caption>
+    <thead>
+      <tr>
+        <th scope="col">Misura italiana</th>
+        <th scope="col">Diametro interno</th>
+        <th scope="col">Circonferenza</th>
+        <th scope="col">Europa (EU)</th>
+        <th scope="col">USA</th>
+        {uk && <th scope="col">Regno Unito</th>}
+      </tr>
+    </thead>
+    <tbody>
+      {rows.map((row) => (
+        <tr id={`misura-${row.aro}`}>
+          <th scope="row">{row.aro}</th>
+          <td class="num">{two(row.diameterMm)} mm</td>
+          <td class="num">
+            {row.circumferenceMm} mm{' '}
+            <span class="cell-sub">{one(row.circumferenceMm / 10)} cm</span>
+          </td>
+          <td class="num">{row.iso}</td>
+          <td class="num">{row.us}</td>
+          {uk && <td class="num">≈ {row.uk}</td>}
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</div>

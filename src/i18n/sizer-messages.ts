@@ -1,4 +1,4 @@
-/** What the ring sizer's script says, in both languages. The markup's own words are in sizer.ts. */
+/** What the ring sizer's script says, in every language. The markup's own words are in sizer.ts. */
 import type { CalibrationMethod } from '../lib/calibration';
 import type { Lang } from './lang';
 
@@ -65,5 +65,27 @@ export const SIZER_MESSAGES: Record<Lang, SizerMessages> = {
     notARing: 'Esa medida no parece la de un anillo. Revisa que esté en milímetros.',
     linkCopied: 'Enlace copiado',
     linkFailed: 'No se pudo copiar',
+  },
+  it: {
+    calibrated: {
+      card: 'Schermo calibrato con una carta di pagamento.',
+      coin: 'Schermo calibrato con una moneta da 2 euro.',
+      ruler: 'Schermo calibrato con un righello.',
+    },
+    pixelsPerCm: (value) => `${value} pixel per centimetro`,
+    notACard:
+      'Queste dimensioni non sembrano quelle di una carta di pagamento. Appoggia la carta sullo schermo e regola di nuovo.',
+    millimetres: (value) => `${value} millimetri`,
+    fingerNumberOnly: 'Scrivi solo il numero, per esempio 5,4.',
+    fingerIsCm: "Sembra una misura in centimetri. Cambia l'unità in cm.",
+    fingerIsMm: "Sembra una misura in millimetri. Cambia l'unità in mm.",
+    notAFinger: 'Questa misura non sembra la circonferenza di un dito (di solito è tra 4 e 8 cm).',
+    typedNumberOnly: 'Scrivi solo il numero, per esempio 17,2.',
+    typedIsCircumference:
+      'Questo numero sembra la circonferenza, non il diametro. Scegli «Circonferenza».',
+    typedIsDiameter: "Questo numero sembra il diametro dell'anello. Scegli «Diametro».",
+    notARing: 'Questa misura non sembra quella di un anello. Controlla che sia in millimetri.',
+    linkCopied: 'Link copiato',
+    linkFailed: 'Copia non riuscita',
   },
 };

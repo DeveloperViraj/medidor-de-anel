@@ -1,26 +1,53 @@
 /**
- * The site speaks Portuguese (Brazil) at the root and Spanish under /es. Everything that depends on
- * the language starts from the page's own path, so a component never needs to be told twice.
+ * The site speaks Portuguese (Brazil) at the root, Spanish under /es and Italian under /it.
+ * Everything that depends on the language starts from the page's own path, so a component never
+ * needs to be told twice.
  */
-export type Lang = 'pt' | 'es';
+export const LANGS = ['pt', 'es', 'it'] as const;
 
-export const langOf = (path: string): Lang => (/^\/es(?=[/.]|$)/.test(path) ? 'es' : 'pt');
+export type Lang = (typeof LANGS)[number];
 
-export const HOME_PATH: Record<Lang, string> = { pt: '/', es: '/es' };
+export const langOf = (path: string): Lang =>
+  (/^\/(es|it)(?=[/.]|$)/.exec(path)?.[1] as Lang | undefined) ?? 'pt';
+
+export const HOME_PATH: Record<Lang, string> = { pt: '/', es: '/es', it: '/it' };
+
+/** The link to each language, written in that language. */
+export const LANG_LINK: Record<Lang, string> = {
+  pt: 'Em português',
+  es: 'En español',
+  it: 'In italiano',
+};
+
+/** Addresses of one page in the languages that have it. */
+export type Counterparts = Partial<Record<Lang, string>>;
 
 /**
- * Pages that answer the same question in both languages, for the hreflang links. A page without a
- * counterpart stays out of the list and gets no alternates.
+ * Pages that answer the same question in more than one language, for the hreflang links. A page
+ * without a counterpart stays out of the list and gets no alternates.
  */
-const COUNTERPARTS: readonly { pt: string; es: string }[] = [
-  { pt: '/', es: '/es' },
-  { pt: '/tabela-de-medidas-de-anel', es: '/es/tabla-de-tallas-de-anillos' },
-  { pt: '/como-medir-tamanho-de-anel', es: '/es/como-saber-mi-talla-de-anillo' },
-  { pt: '/medidor-de-anel-para-imprimir', es: '/es/medidor-de-anillos-para-imprimir' },
-  { pt: '/sobre', es: '/es/acerca' },
-  { pt: '/privacidade', es: '/es/privacidad' },
+const COUNTERPARTS: readonly Counterparts[] = [
+  { pt: '/', es: '/es', it: '/it' },
+  {
+    pt: '/tabela-de-medidas-de-anel',
+    es: '/es/tabla-de-tallas-de-anillos',
+    it: '/it/tabella-misure-anelli',
+  },
+  {
+    pt: '/como-medir-tamanho-de-anel',
+    es: '/es/como-saber-mi-talla-de-anillo',
+    it: '/it/come-misurare-un-anello',
+  },
+  {
+    pt: '/medidor-de-anel-para-imprimir',
+    es: '/es/medidor-de-anillos-para-imprimir',
+    it: '/it/misuratore-anelli-da-stampare',
+  },
+  { pt: '/converter-tamanho-de-anel', it: '/it/conversione-misure-anelli' },
+  { pt: '/sobre', es: '/es/acerca', it: '/it/informazioni' },
+  { pt: '/privacidade', es: '/es/privacidad', it: '/it/privacy' },
 ];
 
-/** Both addresses of a page, or null when it exists in one language only. */
-export const counterparts = (path: string): { pt: string; es: string } | null =>
-  COUNTERPARTS.find((pair) => pair.pt === path || pair.es === path) ?? null;
+/** Every address of a page, its own included, or null when it exists in one language only. */
+export const counterparts = (path: string): Counterparts | null =>
+  COUNTERPARTS.find((page) => LANGS.some((lang) => page[lang] === path)) ?? null;

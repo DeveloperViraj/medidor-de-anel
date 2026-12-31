@@ -1,12 +1,14 @@
 import { describe, expect, it } from 'vitest';
+import type { Lang } from '../i18n/lang';
 import { buildPrintableSizer } from './printable';
 
-const decode = (lang?: 'pt' | 'es') =>
+const decode = (lang?: Lang) =>
   new TextDecoder('latin1').decode(buildPrintableSizer('medidordeanel.com', lang));
 
 describe.each([
   ['pt', 'TAMANHO REAL'],
   ['es', 'Medidor de anillos para imprimir'],
+  ['it', 'Misuratore anelli da stampare'],
 ] as const)('printable sizer (%s)', (lang, words) => {
   const pdf = decode(lang);
 

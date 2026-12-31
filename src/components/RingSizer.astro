@@ -3,8 +3,8 @@
  * The ring sizer. Three ways in (a ring on a calibrated screen, a paper strip round the finger, or a
  * number already known) and one result. Only the on-screen ring needs calibration.
  *
- * Markup only; behaviour lives in src/scripts/ring-sizer.ts, and the result in brazil-result.ts or
- * country-result.ts, depending on the page's language. Everything works without storage:
+ * Markup only; behaviour lives in src/scripts/ring-sizer.ts, and the result in brazil-result.ts,
+ * country-result.ts or italian-result.ts, depending on the page's language. Everything works without storage:
  * calibration is remembered when localStorage is available and simply asked for again when not.
  */
 import { Icon } from 'astro-icon/components';
@@ -384,6 +384,66 @@ const t = SIZER_TEXT[lang];
           </li>
         </ul>
       </>
+    ) : lang === 'it' ? (
+      <>
+        <p class="eyebrow">La tua misura in Italia</p>
+        <p class="aro-line">
+          <span class="aro-word">Misura</span>
+          <span class="aro-figure num" data-r-size>
+            14
+          </span>
+        </p>
+        <p class="between-note" data-r-between hidden />
+        <p class="out-note" data-r-out hidden />
+
+        <dl class="metrics">
+          <div>
+            <dt>Diametro interno</dt>
+            <dd class="num" data-r-diameter />
+          </div>
+          <div>
+            <dt>Circonferenza</dt>
+            <dd class="num">
+              <span data-r-circumference />
+              <span class="metric-sub" data-r-circumference-cm />
+            </dd>
+          </div>
+        </dl>
+
+        <h3 class="result-sub">La tua misura nelle altre numerazioni</h3>
+        <dl class="intl">
+          <div>
+            <dt>Pandora (solo misure pari)</dt>
+            <dd class="num" data-r-pandora />
+          </div>
+          <div>
+            <dt>Europea e francese (ISO)</dt>
+            <dd class="num" data-r-iso />
+          </div>
+          <div>
+            <dt>Stati Uniti</dt>
+            <dd class="num" data-r-us />
+          </div>
+          <div>
+            <dt>Regno Unito</dt>
+            <dd class="num" data-r-uk />
+          </div>
+        </dl>
+
+        <ul class="tips">
+          <li>
+            Sei tra due misure? Scegli la più grande: di solito stringere un anello è più facile che
+            allargarlo.
+          </li>
+          <li>
+            Gli anelli a fascia larga (da 6 mm in su) calzano più stretti: valuta una misura in più.
+          </li>
+          <li>
+            Misura a fine giornata, con le mani a temperatura normale. Al mattino e con il freddo il
+            dito è più sottile.
+          </li>
+        </ul>
+      </>
     ) : (
       <>
         <p class="eyebrow">
@@ -460,12 +520,15 @@ const t = SIZER_TEXT[lang];
 <script>
   import { brazilParts } from '../scripts/brazil-result';
   import { initCountrySizer } from '../scripts/country-result';
+  import { italianParts } from '../scripts/italian-result';
   import { initRingSizer } from '../scripts/ring-sizer';
   import { initShopPicker } from '../scripts/shop-picker';
 
   const root = document.querySelector<HTMLElement>('[data-sizer]');
   if (root?.dataset.lang === 'es') {
     initCountrySizer(root);
+  } else if (root?.dataset.lang === 'it') {
+    initRingSizer(root, italianParts(root));
   } else if (root) {
     const picker = root.querySelector<HTMLElement>('[data-shop-picker]');
     if (picker) initShopPicker(picker, root);

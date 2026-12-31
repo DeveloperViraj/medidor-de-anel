@@ -1,0 +1,102 @@
+---
+import DocLayout from '../../layouts/DocLayout.astro';
+import ContactLine from '../../components/ContactLine.astro';
+import { SITE } from '../../config/site';
+import { UI } from '../../i18n/ui';
+---
+
+<DocLayout
+  title="Informativa sulla privacy"
+  description={`Come ${UI.it.name} tratta i tuoi dati: le misure restano sul tuo dispositivo, il sito non usa cookie e non chiede registrazione.`}
+  crumb="Privacy"
+>
+  <h2>In breve</h2>
+  <ul>
+    <li>Per usare il misuratore non chiediamo registrazione, nome, email o telefono.</li>
+    <li>Le misure vengono calcolate sul tuo dispositivo e non ci vengono inviate.</li>
+    <li>
+      Il sito non usa cookie e non mostra pubblicità. Contiamo le visite con Cloudflare Web
+      Analytics, che non usa cookie e mostra solo dati complessivi.
+    </li>
+  </ul>
+
+  <h2>Chi è il titolare del trattamento</h2>
+  <p>
+    Il titolare del trattamento è chi gestisce il sito {UI.it.name} ({SITE.domain}). Per qualsiasi
+    questione sulla privacy scrivi a <ContactLine />.
+  </p>
+
+  <h2>Che cosa viene salvato sul tuo dispositivo</h2>
+  <p>
+    Per non farti ripetere la calibrazione, il browser salva sul tuo dispositivo (localStorage) la
+    scala dello schermo calibrato e il tema chiaro o scuro. Questi dati non lasciano il dispositivo
+    e non ci vengono inviati. Puoi cancellarli quando vuoi dalle impostazioni del browser,
+    eliminando i dati del sito.
+  </p>
+
+  <h2>Link condivisi</h2>
+  <p>
+    Quando copi il link a un risultato, l'indirizzo contiene solo la misura in millimetri (per
+    esempio <code>?c=54.4</code>). Non contiene nomi né altri dati personali. Quando qualcuno apre
+    il link, la misura arriva al server come parte dell'indirizzo.
+  </p>
+
+  <h2>Dati tecnici della connessione</h2>
+  <p>
+    Come per qualsiasi sito, a ogni visita il server riceve dati tecnici, come l'indirizzo IP e il
+    tipo di browser, per consegnare le pagine e proteggere il sito dagli abusi. Il sito è ospitato
+    da Cloudflare, che tratta questi dati per nostro conto su server che possono trovarsi fuori dal
+    tuo paese. Non li usiamo per identificarti né per mostrarti pubblicità.
+  </p>
+
+  <h2>Statistiche delle visite</h2>
+  <p>
+    Per sapere quante persone usano il sito e quali pagine sono più utili, usiamo{' '}
+    <a href="https://www.cloudflare.com/web-analytics/" rel="noopener">
+      Cloudflare Web Analytics
+    </a>
+    . Un piccolo script di Cloudflare registra ogni visita: l'indirizzo della pagina, il sito da cui
+    arrivi, il paese, il browser, il sistema operativo, il tipo di dispositivo e il tempo di
+    caricamento. Noi vediamo solo dati complessivi, come le visite al giorno.
+  </p>
+  <p>
+    Secondo Cloudflare, questo servizio non usa cookie e non salva nulla sul tuo dispositivo, non
+    segue i visitatori da un sito all'altro e{' '}
+    <a href="https://developers.cloudflare.com/web-analytics/faq/" rel="noopener">
+      non registra la parte dell'indirizzo dopo il segno «?»
+    </a>
+    . Per questo le misure dei link condivisi non entrano nelle statistiche.
+  </p>
+
+  <h2>Il link «Offrimi un caffè»</h2>
+  <p>
+    Questo link porta a Buy Me a Coffee, un servizio separato con una propria informativa sulla
+    privacy. Su questo sito non viene caricato nulla di suo, a meno che tu non faccia clic.
+  </p>
+
+  <h2>Pubblicità</h2>
+  <p>
+    Oggi le pagine in italiano non mostrano pubblicità né link a negozi affiliati. Se questo
+    cambierà, aggiorneremo prima questa pagina, e qualsiasi funzione che richieda il tuo consenso si
+    attiverà solo dopo che lo avrai dato.
+  </p>
+
+  <h2>Quando ci scrivi</h2>
+  <p>
+    Se invii un'email a <ContactLine />, riceviamo il tuo indirizzo e quello che scrivi. Li usiamo
+    solo per risponderti e non li passiamo a nessuno. Il messaggio passa dal servizio di inoltro
+    email di Cloudflare e resta nella nostra casella Gmail, di Google.
+  </p>
+
+  <h2>I tuoi diritti</h2>
+  <p>
+    Il Regolamento europeo sulla protezione dei dati (GDPR) ti dà, tra gli altri, il diritto di
+    sapere se trattiamo dati che ti riguardano, di vederli, correggerli e farli cancellare. A parte
+    le email che ci mandi, il sito non conserva dati personali, quindi di solito non abbiamo nulla
+    da mostrarti o da cancellare. Puoi comunque farne richiesta al contatto indicato sopra. Puoi
+    anche presentare un reclamo al Garante per la protezione dei dati personali.
+  </p>
+
+  <h2>Minori</h2>
+  <p>Il sito non si rivolge ai bambini e non chiede dati personali a nessuno.</p>
+</DocLayout>

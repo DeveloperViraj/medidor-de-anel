@@ -1,0 +1,171 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import FaqList from '../../components/FaqList.astro';
+import MisuraTable from '../../components/MisuraTable.astro';
+import RingSizer from '../../components/RingSizer.astro';
+import { UI } from '../../i18n/ui';
+import { absolute, faqPage, webApplication, type Faq } from '../../lib/seo';
+
+const title = 'Misuratore anelli online: scopri la tua misura sullo schermo';
+const description =
+  'Scopri la misura del tuo anello sullo schermo, con una carta di pagamento e un anello. Gratis, senza registrazione e senza app: misura italiana, Pandora e USA.';
+
+const faqs: Faq[] = [
+  {
+    q: 'Un misuratore anelli sullo schermo è affidabile?',
+    a: 'Sì, a patto che lo schermo sia calibrato. Nessun browser conosce le dimensioni reali dello schermo, per questo prima si regola il disegno su una carta di pagamento. Da quel momento un millimetro sullo schermo è un millimetro vero. Misurare un anello che ti sta bene è di solito più preciso che misurare il dito.',
+  },
+  {
+    q: 'Quale carta va bene per calibrare?',
+    a: "Qualsiasi carta di pagamento, di credito o di debito: hanno tutte il formato ID-1 della norma internazionale ISO/IEC 7810, cioè 85,6 × 53,98 mm. Hanno lo stesso formato anche la tessera sanitaria, la patente e la carta d'identità elettronica. In alternativa puoi usare una moneta da 2 euro o un righello.",
+  },
+  {
+    q: 'Come funzionano le misure degli anelli in Italia?',
+    a: 'La misura italiana è la circonferenza interna in millimetri meno 40. Un anello con 54 mm di circonferenza interna è quindi una misura 14. Il numero europeo, usato anche da Pandora, è la circonferenza intera: lo stesso anello è una 54.',
+  },
+  {
+    q: 'Che misura è un anello con 17 mm di diametro?',
+    a: 'Un anello con 17 mm di diametro interno ha 53,4 mm di circonferenza: sta tra la 13 e la 14 italiana, più vicino alla 13. In Europa è una 53 e negli Stati Uniti una 6½. Nel dubbio scegli la 14.',
+  },
+  {
+    q: 'Come trovo la mia misura se non ho un anello?',
+    a: "Scegli «Dal dito»: avvolgi una striscia di carta alla base del dito, segna il punto in cui l'estremità tocca il resto della striscia e misura fin lì con un righello. La carta è meglio dello spago, perché non si allunga. Scrivi la lunghezza e vedi subito la misura.",
+  },
+  {
+    q: "C'è un misuratore anelli da stampare?",
+    a: 'Sì. Il misuratore da stampare è un PDF gratuito con i cerchi dalla misura 8 alla 30, una striscia da avvolgere al dito e il contorno di una carta di pagamento per controllare che il foglio sia uscito a grandezza reale.',
+  },
+  {
+    q: 'Funziona anche dal computer?',
+    a: "Sì. Appoggia la carta al monitor per calibrare, oppure misura il dito con una striscia di carta. Con il telefono di solito è più comodo, perché puoi lasciare l'anello appoggiato sullo schermo.",
+  },
+  {
+    q: 'Salvate le mie misure?',
+    a: 'No. La misura viene calcolata sul tuo dispositivo e non viene inviata da nessuna parte. La calibrazione resta solo nel tuo browser, così non devi ripeterla.',
+  },
+];
+
+const schema = [
+  webApplication({
+    lang: 'it',
+    url: absolute('/it'),
+    name: UI.it.toolName,
+    description,
+  }),
+  faqPage(absolute('/it'), faqs),
+];
+---
+
+<BaseLayout title={title} description={description} schema={schema}>
+  <div class="mx-auto max-w-3xl px-4 pt-8 sm:pt-12">
+    <p class="eyebrow">Gratis · senza registrazione · senza app</p>
+    <h1 class="mt-2 text-4xl sm:text-5xl">Misuratore anelli online</h1>
+    <p class="mt-3 text-lg text-ink-2">
+      Scopri la tua misura sullo schermo: calibra con una carta di pagamento, metti un anello sul
+      cerchio e leggi la misura italiana, insieme a quella di Pandora e a quella americana.
+    </p>
+
+    <div class="mt-6">
+      <RingSizer />
+    </div>
+
+    <article class="prose-pt mt-14">
+      <h2>Come funziona il misuratore anelli</h2>
+      <p>
+        Un misuratore sullo schermo è preciso solo se sa quanti pixel ci sono in un millimetro, e
+        questo cambia da un dispositivo all'altro. Per questo il primo passo è la calibrazione:
+      </p>
+      <ol>
+        <li>
+          <strong>Calibra.</strong> Appoggia sullo schermo una carta di pagamento, una moneta da 2
+          euro o un righello e regola il disegno finché non coincide. La calibrazione resta salvata
+          sul dispositivo.
+        </li>
+        <li>
+          <strong>Misura.</strong> Metti un anello che ti sta bene sopra il cerchio e regola finché
+          il bordo del cerchio non tocca la parte interna dell'anello. Non hai un anello? Misura il
+          dito con una striscia di carta.
+        </li>
+        <li>
+          <strong>Leggi la tua misura.</strong> Il risultato mostra la misura italiana, il diametro
+          e la circonferenza in millimetri e lo stesso anello nelle altre numerazioni.
+        </li>
+      </ol>
+      <p>
+        Se cambi lo zoom o usi un altro schermo, calibra di nuovo, perché la misura precedente non
+        varrebbe più. Di solito il misuratore se ne accorge e te lo chiede da solo. Preferisci
+        misurare su un foglio stampato? Usa il{' '}
+        <a href="/it/misuratore-anelli-da-stampare">misuratore anelli da stampare</a>.
+      </p>
+
+      <h2>Misura italiana, europea e Pandora: qual è la differenza</h2>
+      <p>
+        Lo stesso anello può avere due numeri molto diversi, ed è il motivo per cui tanti si
+        chiedono a cosa corrisponda una 54:
+      </p>
+      <ul>
+        <li>
+          <strong>Misura italiana:</strong> la circonferenza interna in millimetri meno 40. Di
+          solito è un numero tra 5 e 30.
+        </li>
+        <li>
+          <strong>Misura europea (ISO), francese e Pandora:</strong> la circonferenza interna in
+          millimetri, senza togliere nulla. Di solito è un numero tra 45 e 70.
+        </li>
+        <li>
+          <strong>Misura americana:</strong> una scala a parte, con i mezzi numeri, di solito da 3 a
+          13.
+        </li>
+      </ul>
+      <p>
+        Per passare dalla misura europea a quella italiana basta quindi una sottrazione:{' '}
+        <strong>54 − 40 = 14</strong>. Per tutte le altre combinazioni c'è la{' '}
+        <a href="/it/conversione-misure-anelli">conversione delle misure degli anelli</a>.
+      </p>
+
+      <h2>Tabella delle misure degli anelli in mm e cm</h2>
+      <p>
+        Le misure più usate in Italia. La <a href="/it/tabella-misure-anelli">tabella completa</a>{' '}
+        va dalla 4 alla 33 e comprende anche il Regno Unito.
+      </p>
+      <MisuraTable
+        from={8}
+        to={24}
+        caption="Misure italiane dalla 8 alla 24: diametro, circonferenza, misura europea e americana"
+      />
+
+      <h2>Consigli per non sbagliare</h2>
+      <ul>
+        <li>
+          <strong>Misura a fine giornata</strong>, con le mani a temperatura normale. Al mattino,
+          con il freddo o subito dopo l'attività fisica il risultato inganna.
+        </li>
+        <li>
+          <strong>Pensa alla nocca.</strong> L'anello deve passare da lì. Se è parecchio più larga
+          della base del dito, usa la misura della nocca.
+        </li>
+        <li>
+          <strong>Gli anelli a fascia larga calzano più stretti.</strong> Dai 6 mm di larghezza in
+          su, valuta una misura in più.
+        </li>
+        <li>
+          <strong>Sei tra due misure?</strong> Scegli la più grande: di solito stringere un anello è
+          più facile che allargarlo.
+        </li>
+      </ul>
+      <p>
+        Trovi tutti i metodi, uno per uno, in{' '}
+        <a href="/it/come-misurare-un-anello">come misurare un anello</a>.
+      </p>
+
+      <h2>Domande frequenti</h2>
+      <FaqList faqs={faqs} />
+
+      <p class="mt-10 text-sm text-ink-3">
+        {UI.it.name} è un progetto indipendente: non vende gioielli e nessuna gioielleria influisce
+        sulle misure. Leggi <a href="/it/informazioni#come-si-mantiene">come si mantiene il sito</a>
+        .
+      </p>
+    </article>
+  </div>
+</BaseLayout>

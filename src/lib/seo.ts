@@ -113,6 +113,11 @@ const APP_TEXT = {
     browserRequirements: 'Requiere JavaScript',
     currency: 'USD',
   },
+  it: {
+    operatingSystem: 'Qualsiasi browser (Android, iPhone, computer)',
+    browserRequirements: 'Richiede JavaScript',
+    currency: 'EUR',
+  },
 } as const;
 
 /** The ring sizer itself: free, in the browser, no sign-up. */

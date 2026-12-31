@@ -1,0 +1,163 @@
+---
+import DocLayout from '../../layouts/DocLayout.astro';
+import FaqList from '../../components/FaqList.astro';
+import MisuraTable from '../../components/MisuraTable.astro';
+import ToolCta from '../../components/ToolCta.astro';
+import { formatter } from '../../lib/format';
+import { absolute, faqPage, type Faq } from '../../lib/seo';
+import { circumferenceFromAro, sizeFromCircumference } from '../../lib/sizes';
+
+const title = 'Tabella misure anelli in mm e cm: italiane, EU e USA';
+const description =
+  'Tabella delle misure degli anelli dalla 4 alla 33: diametro interno e circonferenza in mm e cm, con la misura europea, Pandora, americana e inglese.';
+
+// Answers generated from the size engine, so they always match the table.
+const one = formatter(',');
+const two = formatter(',', 2);
+const answer = (misura: number): Faq => {
+  const size = sizeFromCircumference(circumferenceFromAro(misura));
+  return {
+    q: `A quanti mm corrisponde un anello misura ${misura}?`,
+    a: `Un anello misura ${misura} italiana ha ${two(size.diameterMm)} mm di diametro interno e ${one(size.circumferenceMm / 10)} cm (${size.iso} mm) di circonferenza. È una ${size.iso} europea e una ${size.us} americana.`,
+  };
+};
+
+const faqs: Faq[] = [
+  answer(12),
+  answer(14),
+  answer(16),
+  answer(18),
+  answer(20),
+  {
+    q: 'Il mio dito misura 6 cm di circonferenza: che misura porto?',
+    a: 'Con 6 cm, cioè 60 mm, la misura italiana è la 20 (60 meno 40). In Europa è una 60 e negli Stati Uniti una 9.',
+  },
+  {
+    q: 'Come passo dai centimetri alla misura italiana?',
+    a: 'Moltiplica per 10 la circonferenza in centimetri e togli 40: 5,4 cm sono 54 mm, quindi misura 14. Se hai il diametro in millimetri, moltiplicalo prima per 3,1416: 17,2 mm danno 54 mm, ancora misura 14.',
+  },
+  {
+    q: 'Qual è la misura media di un anello da donna e da uomo?',
+    a: "Le guide delle gioiellerie italiane indicano spesso la 12, la 13 o la 14 per le donne; per gli uomini i valori più citati vanno dalla 20 alla 23. È solo un'indicazione: tra due persone, e anche tra due dita della stessa mano, la differenza può essere di diverse misure. Per un regalo è meglio misurare un anello che la persona porta già.",
+  },
+];
+
+const JUMP = [10, 12, 14, 16, 18, 20, 22, 24];
+---
+
+<DocLayout
+  title={title}
+  heading="Tabella misure anelli"
+  description={description}
+  schema={[faqPage(absolute('/it/tabella-misure-anelli'), faqs)]}
+  wide
+>
+  <div slot="tool" class="lookup" data-lookup>
+    <label class="block min-w-0">
+      <span class="mb-1.5 block text-sm font-semibold text-ink-2">
+        Hai già misurato la circonferenza del dito? Scrivila in cm
+      </span>
+      <input
+        type="text"
+        inputmode="decimal"
+        autocomplete="off"
+        class="field"
+        placeholder="es. 5,4"
+        data-lookup-input
+      />
+    </label>
+    <p class="lookup-out" data-lookup-out aria-live="polite">
+      Qui vedrai la tua misura. Per misurare un anello, usa il{' '}
+      <a href="/it#medidor">misuratore sullo schermo</a>.
+    </p>
+  </div>
+
+  <p>
+    La regola italiana è semplice:{' '}
+    <strong>la misura è la circonferenza interna in millimetri meno 40</strong>. Ogni numero in più
+    è un millimetro in più di circonferenza, cioè circa 0,3 mm di diametro.
+  </p>
+  <nav class="jump" aria-label="Vai a una misura">
+    <span class="text-sm font-semibold text-ink-2">Vai alla misura:</span>
+    {JUMP.map((misura) => (
+      <a href={`#misura-${misura}`}>{misura}</a>
+    ))}
+  </nav>
+  <MisuraTable
+    uk
+    caption="Misure italiane dalla 4 alla 33: diametro, circonferenza, misura europea, americana e inglese"
+  />
+  <p class="text-sm">
+    Pandora usa il numero europeo, ma nella sua tabella italiana ci sono solo le misure pari, dalla
+    44 alla 64. Le misure americane sono arrotondate al mezzo numero più vicino e quelle inglesi
+    alla mezza lettera più vicina, perché quelle scale non coincidono esattamente con quella
+    italiana. Hai un numero e non sai di quale scala sia? Prova la{' '}
+    <a href="/it/conversione-misure-anelli">conversione delle misure degli anelli</a>.
+  </p>
+
+  <h2>Come usare la tabella</h2>
+  <ul>
+    <li>
+      <strong>Hai un anello che ti sta bene?</strong> Misura il diametro interno, da bordo a bordo,
+      e cerca il valore più vicino. Il <a href="/it#medidor">misuratore sullo schermo</a> ti
+      permette di regolarlo a passi di 0,1 mm.
+    </li>
+    <li>
+      <strong>Hai misurato il dito con la carta o con il metro da sarta?</strong> Cerca la lunghezza
+      nella colonna della circonferenza, oppure scrivila nella casella qui sopra.
+    </li>
+    <li>
+      <strong>Sei tra due misure?</strong> Scegli la più grande, soprattutto se l'anello ha la
+      fascia larga.
+    </li>
+  </ul>
+
+  <h2>Misure degli anelli da donna e da uomo</h2>
+  <p>
+    La scala è la stessa: una 18 da donna e una 18 da uomo hanno lo stesso diametro. Cambiano solo
+    le misure in cui i modelli vengono proposti di solito. Per le <strong>fedi</strong> fai
+    attenzione alla larghezza: una fede larga 6 mm o più calza più stretta di un anello sottile
+    della stessa misura, perciò spesso conviene una misura in più.
+  </p>
+
+  <ToolCta />
+
+  <h2>Domande frequenti</h2>
+  <FaqList faqs={faqs} />
+
+  <p class="text-sm text-ink-3">
+    I valori seguono le tabelle pubblicate da gioiellerie e marchi italiani, confrontate tra loro, e
+    la norma ISO 8653, che definisce la misura in base alla circonferenza interna.
+  </p>
+</DocLayout>
+
+<script>
+  import { formatter, parseDecimal } from '../../lib/format';
+  import { isPlausibleCircumference, sizeFromCircumference } from '../../lib/sizes';
+
+  const box = document.querySelector<HTMLElement>('[data-lookup]');
+  const input = box?.querySelector<HTMLInputElement>('[data-lookup-input]');
+  const out = box?.querySelector<HTMLElement>('[data-lookup-out]');
+  if (box && input && out) {
+    const initial = out.innerHTML;
+    const format = formatter(',');
+    input.addEventListener('input', () => {
+      const value = parseDecimal(input.value);
+      if (!input.value.trim()) {
+        out.innerHTML = initial;
+        return;
+      }
+      // People type centimetres (5,4) or millimetres (54); both are accepted.
+      const mm = value < 10 ? value * 10 : value;
+      if (Number.isNaN(value) || !isPlausibleCircumference(mm)) {
+        out.textContent = 'Scrivi la circonferenza del dito, per esempio 5,4 (cm) o 54 (mm).';
+        return;
+      }
+      const size = sizeFromCircumference(mm);
+      const between = size.aro.between
+        ? ` Sei tra la ${size.aro.between[0]} e la ${size.aro.between[1]}: nel dubbio scegli la ${size.aro.between[1]}.`
+        : '';
+      out.textContent = `${format(mm)} mm di circonferenza: misura ${size.aro.aro} italiana, ${size.iso} europea, ${size.us} americana (${format(size.diameterMm)} mm di diametro).${between}`;
+    });
+  }
+</script>

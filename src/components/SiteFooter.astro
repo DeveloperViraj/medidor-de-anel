@@ -1,5 +1,5 @@
 ---
-import { counterparts, HOME_PATH, langOf } from '../i18n/lang';
+import { counterparts, HOME_PATH, LANG_LINK, langOf, LANGS } from '../i18n/lang';
 import { UI } from '../i18n/ui';
 import { pagePath } from '../lib/seo';
 import Logo from './Logo.astro';
@@ -9,9 +9,12 @@ const path = pagePath(Astro.url.pathname);
 const lang = langOf(path);
 const t = UI[lang];
 const home = HOME_PATH[lang];
-const other = lang === 'pt' ? 'es' : 'pt';
-// The same page in the other language, or its home page when there is no counterpart.
-const otherHref = counterparts(path)?.[other] ?? HOME_PATH[other];
+// The same page in each other language, or that language's home page when there is no counterpart.
+const others = LANGS.filter((other) => other !== lang).map((other) => ({
+  href: counterparts(path)?.[other] ?? HOME_PATH[other],
+  hreflang: UI[other].htmlLang,
+  label: LANG_LINK[other],
+}));
 const columns = [
   { title: t.footer.measure, items: [{ href: home, label: t.toolName }, ...t.primaryNav] },
   { title: t.footer.guides, items: t.guideNav },
@@ -29,16 +32,20 @@ const columns = [
       <p class="mt-3 max-w-xs text-sm text-ink-2">{t.footer.pitch}</p>
       <p class="mt-4 text-sm text-ink-2 print:hidden">{t.footer.helped}</p>
       <SupportLink class="mt-2" />
-      <p class="mt-5 text-sm">
-        <a
-          href={otherHref}
-          lang={t.otherLang.lang}
-          hreflang={t.otherLang.lang}
-          class="text-ink-2 no-underline hover:text-ink hover:underline"
-        >
-          {t.otherLang.label}
-        </a>
-      </p>
+      <ul class="mt-5 flex flex-wrap gap-x-4 gap-y-2 text-sm">
+        {others.map((other) => (
+          <li>
+            <a
+              href={other.href}
+              lang={other.hreflang}
+              hreflang={other.hreflang}
+              class="text-ink-2 no-underline hover:text-ink hover:underline"
+            >
+              {other.label}
+            </a>
+          </li>
+        ))}
+      </ul>
     </div>
     {columns.map((column) => (
       <nav aria-label={column.title} class="min-w-0">

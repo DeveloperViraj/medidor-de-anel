@@ -1,4 +1,4 @@
-/** Words the header, footer and other shared parts use, in both languages. */
+/** Words the header, footer and other shared parts use, in every language. */
 import { SITE } from '../config/site';
 import type { Lang } from './lang';
 
@@ -34,8 +34,6 @@ interface Ui {
     guides: string;
     site: string;
   };
-  /** The link to the other language, written in that language. */
-  otherLang: { label: string; lang: string };
   cta: { title: string; text: string; label: string };
   /** Shown in the header on wide screens, and first in the phone menu. */
   primaryNav: readonly NavItem[];
@@ -73,7 +71,6 @@ export const UI: Record<Lang, Ui> = {
       guides: 'Guias',
       site: 'O site',
     },
-    otherLang: { label: 'En español', lang: 'es' },
     cta: {
       title: 'Meça agora na tela do celular',
       text: 'Calibre com um cartão ou uma moeda de R$ 1 e descubra o aro em menos de um minuto. Grátis, sem cadastro.',
@@ -129,7 +126,6 @@ export const UI: Record<Lang, Ui> = {
       guides: 'Guías',
       site: 'El sitio',
     },
-    otherLang: { label: 'Em português', lang: 'pt-BR' },
     cta: {
       title: 'Mide ahora en tu pantalla',
       text: 'Calibra con una tarjeta y descubre tu talla en menos de un minuto. Gratis y sin registro.',
@@ -144,6 +140,48 @@ export const UI: Record<Lang, Ui> = {
     aboutNav: [
       { href: '/es/acerca', label: 'Acerca del sitio' },
       { href: '/es/privacidad', label: 'Privacidad' },
+    ],
+  },
+  it: {
+    name: 'Misuratore Anelli',
+    htmlLang: 'it',
+    ogLocale: 'it_IT',
+    toolName: 'Misuratore anelli online',
+    skip: 'Vai al contenuto',
+    mainNav: 'Principale',
+    menu: 'Menu',
+    measureNow: 'Misura ora',
+    breadcrumbs: 'Ti trovi in',
+    home: 'Home',
+    toDark: 'Passa al tema scuro',
+    toLight: 'Passa al tema chiaro',
+    changeTheme: 'Cambia tema',
+    support: 'Offrimi un caffè',
+    newTab: '(si apre in una nuova scheda)',
+    footer: {
+      pitch:
+        'Senza registrazione, senza app e senza pagare. La misura resta sul tuo dispositivo: niente di quello che misuri viene inviato a questo sito.',
+      helped: 'Ti è stato utile?',
+      note: 'Le misure sono indicative. Prima di comprare, confronta il diametro in millimetri con la tabella della gioielleria.',
+      measure: 'Misurare',
+      guides: 'Guide',
+      site: 'Il sito',
+    },
+    cta: {
+      title: 'Misura ora sullo schermo',
+      text: 'Calibra con una carta di pagamento e scopri la tua misura in meno di un minuto. Gratis e senza registrazione.',
+      label: 'Apri il misuratore',
+    },
+    primaryNav: [
+      { href: '/it/tabella-misure-anelli', label: 'Tabella misure' },
+      { href: '/it/conversione-misure-anelli', label: 'Conversione' },
+      { href: '/it/come-misurare-un-anello', label: 'Come misurare' },
+      { href: '/it/misuratore-anelli-da-stampare', label: 'Da stampare' },
+    ],
+    guideNav: [],
+    aboutNav: [
+      { href: '/it/informazioni', label: 'Informazioni sul sito' },
+      { href: '/it/privacy', label: 'Privacy' },
     ],
   },
 };

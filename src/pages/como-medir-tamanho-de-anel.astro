@@ -32,7 +32,7 @@ const faqs: Faq[] = [
 >
   <h2>Os 5 jeitos, lado a lado</h2>
   <div class="cmp-wrap">
-    <table class="cmp">
+    <table class="cmp cmp-text">
       <thead>
         <tr>
           <th scope="col">Jeito</th>
@@ -145,42 +145,3 @@ const faqs: Faq[] = [
   <h2>Perguntas frequentes</h2>
   <FaqList faqs={faqs} />
 </DocLayout>
-
-<style>
-  .cmp-wrap {
-    overflow-x: auto;
-    margin: 1rem 0 1.5rem;
-    border: 1px solid var(--color-line);
-    border-radius: var(--radius-md);
-    background: var(--color-surface);
-  }
-
-  .cmp {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: var(--text-sm);
-  }
-
-  .cmp th,
-  .cmp td {
-    padding: 0.5rem 0.75rem;
-    text-align: left;
-    vertical-align: top;
-    border-bottom: 1px solid var(--color-line);
-  }
-
-  .cmp thead th {
-    color: var(--color-ink-3);
-    font-weight: var(--font-weight-semibold);
-    background: var(--color-surface-2);
-  }
-
-  .cmp tbody th {
-    color: var(--color-ink);
-    font-weight: var(--font-weight-semibold);
-  }
-
-  .cmp tbody tr:last-child > * {
-    border-bottom: 0;
-  }
-</style>

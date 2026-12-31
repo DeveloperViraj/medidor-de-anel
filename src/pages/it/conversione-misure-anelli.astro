@@ -1,0 +1,190 @@
+---
+import DocLayout from '../../layouts/DocLayout.astro';
+import FaqList from '../../components/FaqList.astro';
+import MisuraConverter from '../../components/MisuraConverter.astro';
+import ToolCta from '../../components/ToolCta.astro';
+import { formatter } from '../../lib/format';
+import { PANDORA_TABLE } from '../../lib/italy';
+import { absolute, faqPage, webApplication, type Faq } from '../../lib/seo';
+import { circumferenceFromUs, sizeFromCircumference } from '../../lib/sizes';
+
+const title = 'Misura anello: a cosa corrisponde? Pandora, Italia e USA';
+const description =
+  'Converti la misura di un anello: scrivi 54, 14 o 7 e vedi a cosa corrisponde nelle misure italiane, Pandora, europee, americane e inglesi, con il diametro in mm.';
+
+const one = formatter(',');
+const two = formatter(',', 2);
+
+const pandoraRows = PANDORA_TABLE.map((row) => ({ ...row, all: sizeFromCircumference(row.size) }));
+const usRows = [4, 4.5, 5, 5.5, 6, 6.5, 7, 7.5, 8, 8.5, 9, 9.5, 10, 10.5, 11, 11.5, 12].map(
+  (us) => ({
+    us: Number.isInteger(us) ? String(us) : `${Math.floor(us)}½`,
+    all: sizeFromCircumference(circumferenceFromUs(us)),
+  }),
+);
+
+// Answers generated from the size engine, so they always match the converter.
+const european = (size: number): Faq => {
+  const all = sizeFromCircumference(size);
+  return {
+    q: `Misura anello ${size}: a cosa corrisponde?`,
+    a: `La ${size} europea, che è anche la ${size} di Pandora, corrisponde alla misura ${all.aro.aro} italiana (${size} meno 40) e alla ${all.us} americana. Il diametro interno è di ${two(all.diameterMm)} mm.`,
+  };
+};
+const italian = (size: number): Faq => {
+  const all = sizeFromCircumference(size + 40);
+  return {
+    q: `Misura anello ${size} italiana: a cosa corrisponde?`,
+    a: `La ${size} italiana corrisponde alla ${all.iso} europea e di Pandora e alla ${all.us} americana. L'anello ha ${two(all.diameterMm)} mm di diametro interno e ${one(all.circumferenceMm / 10)} cm di circonferenza.`,
+  };
+};
+const us7 = sizeFromCircumference(circumferenceFromUs(7));
+
+const faqs: Faq[] = [
+  european(52),
+  european(54),
+  european(56),
+  european(58),
+  italian(12),
+  italian(14),
+  italian(16),
+  {
+    q: 'La misura 7 americana a cosa corrisponde in Italia?',
+    a: `La 7 americana ha ${two(us7.diameterMm)} mm di diametro interno e corrisponde alla misura ${us7.aro.aro} italiana, cioè alla ${us7.iso} europea.`,
+  },
+  {
+    q: 'Come faccio a sapere se un numero è italiano o europeo?',
+    a: 'Dal numero stesso: le misure italiane vanno di solito da 5 a 30, quelle europee da 45 a 70. Un 14 è quindi italiano e un 54 è europeo. Attenzione solo ai numeri bassi, da 3 a 13, che possono essere anche americani: se il negozio è straniero, chiedi il diametro in millimetri.',
+  },
+];
+---
+
+<DocLayout
+  title={title}
+  heading="Conversione misure anelli"
+  description={description}
+  schema={[
+    webApplication({
+      lang: 'it',
+      url: absolute('/it/conversione-misure-anelli'),
+      name: 'Convertitore di misure degli anelli',
+      description,
+    }),
+    faqPage(absolute('/it/conversione-misure-anelli'), faqs),
+  ]}
+  wide
+>
+  <MisuraConverter slot="tool" />
+
+  <p>
+    Tra misura europea e misura italiana basta un conto: <strong>togli 40</strong> alla europea o
+    aggiungi 40 alla italiana. Una 54 europea è una 14 italiana, e una 16 italiana è una 56 europea.
+    Per gli Stati Uniti e il Regno Unito non c'è una scorciatoia: usa il convertitore o le tabelle
+    qui sotto.
+  </p>
+
+  <h2 id="pandora">Misure Pandora e misure italiane</h2>
+  <p>
+    Pandora usa il numero europeo, cioè la circonferenza interna in millimetri. La sua tabella
+    italiana va dalla 44 alla 64 e comprende solo numeri pari.
+  </p>
+  <div class="cmp-wrap">
+    <table class="cmp">
+      <caption class="sr-only">
+        Misure Pandora dalla 44 alla 64 con la misura italiana, americana e il diametro
+      </caption>
+      <thead>
+        <tr>
+          <th scope="col">Pandora</th>
+          <th scope="col">Italia</th>
+          <th scope="col">USA</th>
+          <th scope="col">Diametro</th>
+        </tr>
+      </thead>
+      <tbody>
+        {pandoraRows.map(({ size, us, all }) => (
+          <tr>
+            <th scope="row" class="num">
+              {size}
+            </th>
+            <td class="num">{all.aro.aro}</td>
+            <td class="num">{us}</td>
+            <td class="num">{one(all.diameterMm)} mm</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  <p>
+    <strong>Porti una misura dispari?</strong> Una 13 italiana sarebbe una 53, che nella tabella di
+    Pandora non c'è: tra la 52 e la 54 di solito conviene la 54, soprattutto se l'anello ha la
+    fascia larga o se ne porti più di uno insieme.
+  </p>
+
+  <h2 id="usa">Misure americane e misure italiane</h2>
+  <p>
+    La scala americana ha anche i mezzi numeri, e ogni numero intero aggiunge circa 0,8 mm di
+    diametro. Nella tabella trovi la misura italiana più vicina.
+  </p>
+  <div class="cmp-wrap">
+    <table class="cmp">
+      <caption class="sr-only">
+        Misure americane da 4 a 12 con la misura italiana, europea e il diametro
+      </caption>
+      <thead>
+        <tr>
+          <th scope="col">USA</th>
+          <th scope="col">Italia</th>
+          <th scope="col">Europa</th>
+          <th scope="col">Diametro</th>
+        </tr>
+      </thead>
+      <tbody>
+        {usRows.map(({ us, all }) => (
+          <tr>
+            <th scope="row" class="num">
+              {us}
+            </th>
+            <td class="num">{all.aro.aro}</td>
+            <td class="num">{all.iso}</td>
+            <td class="num">{one(all.diameterMm)} mm</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+
+  <h2>Come si numerano gli anelli nei vari paesi</h2>
+  <ul>
+    <li>
+      <strong>Italia e Spagna:</strong> circonferenza interna in millimetri meno 40.
+    </li>
+    <li>
+      <strong>Francia, Germania e norma ISO 8653:</strong> la circonferenza interna in millimetri.
+      In Germania alcuni negozi usano invece il diametro.
+    </li>
+    <li>
+      <strong>Stati Uniti e Canada:</strong> numeri con le mezze misure, di solito da 3 a 13.
+    </li>
+    <li>
+      <strong>Regno Unito, Irlanda e Australia:</strong> lettere, dalla A alla Z, con le mezze
+      misure (per esempio N½). Le tabelle inglesi non coincidono tutte tra loro, perciò qui il
+      valore è indicativo.
+    </li>
+  </ul>
+  <p>
+    Se compri da un negozio straniero che non dice quale scala usa, chiedi il{' '}
+    <strong>diametro interno in millimetri</strong>: vale in qualsiasi paese. Nel convertitore
+    scegli «Diametro in mm».
+  </p>
+
+  <ToolCta title="Non conosci ancora la tua misura?" />
+
+  <h2>Domande frequenti</h2>
+  <FaqList faqs={faqs} />
+
+  <p class="text-sm text-ink-3">
+    Pandora è un marchio del rispettivo titolare. Questo sito è indipendente e non ha alcun legame
+    con Pandora: le sue misure sono riportate solo per aiutarti nella conversione.
+  </p>
+</DocLayout>

@@ -1,0 +1,157 @@
+---
+/**
+ * The Italian converter. People arrive with a number from a ring, a shop or a gift list and do not
+ * know whose it is, so an Italian 14 and a European 54 are both understood without choosing first.
+ */
+---
+
+<div class="conv" data-converter>
+  <div class="grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,11rem)] sm:items-end">
+    <label class="block min-w-0">
+      <span class="mb-1.5 block text-sm font-semibold text-ink-2">Che tipo di misura hai?</span>
+      <select class="field" data-conv-system autocomplete="off">
+        <option value="aro">Italiana</option>
+        <option value="eu">Pandora, Francia, Europa (ISO)</option>
+        <option value="us">Americana (USA)</option>
+        <option value="uk">Inglese (UK)</option>
+        <option value="diameter">Diametro in mm</option>
+      </select>
+    </label>
+    <label class="block min-w-0">
+      <span class="mb-1.5 block text-sm font-semibold text-ink-2">Misura</span>
+      <input
+        type="text"
+        inputmode="decimal"
+        autocomplete="off"
+        class="field"
+        placeholder="es. 14"
+        data-conv-input
+      />
+    </label>
+  </div>
+  <p class="conv-msg" data-conv-msg aria-live="polite"></p>
+  <p class="sr-only" role="status" data-conv-status></p>
+  <div class="conv-out" data-conv-out hidden>
+    <p class="eyebrow">In Italia</p>
+    <p class="conv-aro">
+      <span class="text-2xl text-ink-2">Misura</span>
+      <span class="num" data-out-size></span>
+    </p>
+    <p class="text-sm text-ink-2" data-out-note></p>
+    <dl class="conv-grid">
+      <div>
+        <dt>Pandora (solo misure pari)</dt>
+        <dd class="num" data-out-pandora></dd>
+      </div>
+      <div>
+        <dt>Europa (ISO)</dt>
+        <dd class="num" data-out-iso></dd>
+      </div>
+      <div>
+        <dt>USA</dt>
+        <dd class="num" data-out-us></dd>
+      </div>
+      <div>
+        <dt>Regno Unito</dt>
+        <dd class="num" data-out-uk></dd>
+      </div>
+      <div>
+        <dt>Diametro</dt>
+        <dd class="num" data-out-diameter></dd>
+      </div>
+    </dl>
+  </div>
+</div>
+
+<script>
+  import { formatter } from '../lib/format';
+  import { pandoraSize, readSize, type ItalianSystem } from '../lib/italy';
+  import { sizeFromCircumference } from '../lib/sizes';
+
+  const box = document.querySelector<HTMLElement>('[data-converter]');
+  if (box) {
+    const one = <T extends HTMLElement>(selector: string): T => box.querySelector<T>(selector)!;
+    const select = one<HTMLSelectElement>('[data-conv-system]');
+    const input = one<HTMLInputElement>('[data-conv-input]');
+    const msg = one('[data-conv-msg]');
+    const out = one('[data-conv-out]');
+    const status = one('[data-conv-status]');
+    const format = formatter(',');
+    const EXAMPLES: Record<ItalianSystem, string> = {
+      aro: '14',
+      eu: '54',
+      // Phone keypads have no ½, so the example shows the way that can be typed.
+      us: '7,5',
+      uk: 'N',
+      diameter: '17,2',
+    };
+
+    const update = (): void => {
+      const chosen = select.value as ItalianSystem;
+      out.hidden = true;
+      msg.textContent = '';
+      status.textContent = '';
+      if (!input.value.trim()) return;
+      const { system, circumferenceMm } = readSize(chosen, input.value);
+      if (Number.isNaN(circumferenceMm)) {
+        msg.textContent = `Questo valore non è valido per il tipo di misura scelto. Esempio: ${EXAMPLES[chosen]}.`;
+        return;
+      }
+      const size = sizeFromCircumference(circumferenceMm);
+      const typed = input.value.trim();
+      const notes: string[] = [];
+      if (system === 'eu' && chosen !== 'eu') {
+        notes.push(
+          `Il ${typed} è un numero europeo (la numerazione usata anche da Pandora), non italiano.`,
+        );
+      } else if (system === 'aro' && chosen !== 'aro') {
+        notes.push(`Il ${typed} non è un numero europeo: qui è letto come misura italiana.`);
+        // US sizes run from 3 to 13, so a low number could be either.
+        if (size.aro.aro <= 13) {
+          notes.push(
+            'Se viene da un negozio straniero può essere americano: scegli «Americana (USA)».',
+          );
+        }
+      } else if (system === 'diameter' && chosen !== 'diameter') {
+        notes.push(`Il ${typed} sembra un diametro in millimetri: è letto così.`);
+      } else if (system === 'aro' && /[.,]/.test(typed)) {
+        notes.push('Se è il diametro in millimetri, scegli «Diametro in mm».');
+      }
+      if (size.aro.between) {
+        const [low, high] = size.aro.between;
+        const position = size.aroExact - low;
+        notes.push(
+          Math.abs(position - 0.5) < 0.05
+            ? `È a metà tra la ${low} e la ${high}: nel dubbio scegli la ${high}.`
+            : `Cade tra la ${low} e la ${high}: la più vicina è la ${size.aro.aro}.${position < 0.5 ? ` Se l'anello ha la fascia larga, meglio la ${high}.` : ''}`,
+        );
+      }
+      if (size.outOfRange) {
+        notes.push(
+          "Non è tra le misure che le gioiellerie hanno di solito disponibili, ma spesso l'anello si può ordinare su misura.",
+        );
+      }
+      out.hidden = false;
+      one('[data-out-size]').textContent = String(size.aro.aro);
+      one('[data-out-note]').textContent = notes.join(' ');
+      one('[data-out-pandora]').textContent = pandoraSize(circumferenceMm);
+      one('[data-out-iso]').textContent = String(size.iso);
+      one('[data-out-us]').textContent = size.us;
+      one('[data-out-uk]').textContent = `≈ ${size.uk}`;
+      one('[data-out-diameter]').textContent = `${format(size.diameterMm)} mm`;
+      // Read out on its own: the results block appears and disappears, which live regions miss.
+      status.textContent = `Misura italiana ${size.aro.aro}. ${notes.join(' ')}`;
+    };
+
+    // A number typed for one system means something else in the next, so start clean.
+    select.addEventListener('change', () => {
+      const system = select.value as ItalianSystem;
+      input.placeholder = `es. ${EXAMPLES[system]}`;
+      // UK sizes are letters: the numeric keypad would lock them out.
+      input.inputMode = system === 'uk' ? 'text' : 'decimal';
+      input.value = '';
+      update();
+    });
+    input.addEventListener('input', update);
+  }
+</script>

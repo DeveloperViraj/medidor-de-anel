@@ -1,0 +1,193 @@
+---
+import DocLayout from '../../layouts/DocLayout.astro';
+import FaqList from '../../components/FaqList.astro';
+import ToolCta from '../../components/ToolCta.astro';
+import { absolute, faqPage, type Faq } from '../../lib/seo';
+
+const title = 'Come misurare un anello o il dito: 5 modi, anche di nascosto';
+const description =
+  'Cinque modi per sapere la misura di un anello: in gioielleria, sullo schermo, con i cerchi stampati, con una striscia di carta o il metro da sarta, con il righello.';
+
+const faqs: Faq[] = [
+  {
+    q: 'Come misurare il dito per un anello con il metro?',
+    a: 'Usa un metro da sarta, che è flessibile. Avvolgilo alla base del dito senza stringere e leggi i millimetri nel punto in cui incontra lo zero. Togli 40 e hai la misura italiana: con 54 mm di circonferenza porti una 14.',
+  },
+  {
+    q: 'Come misurare il dito senza metro?',
+    a: "Con una striscia di carta larga circa 1 cm e un righello. Avvolgi la striscia alla base del dito, segna il punto in cui l'estremità tocca il resto della striscia, stendila e misura fino al segno. In alternativa misura sullo schermo un anello che ti sta bene.",
+  },
+  {
+    q: 'Posso usare uno spago o un filo?',
+    a: "Meglio di no. Lo spago si allunga e affonda nella pelle, quindi dà una misura più piccola di quella reale e l'anello arriva stretto. La carta non si allunga.",
+  },
+  {
+    q: 'Il mio dito misura 7 cm: che misura porto?',
+    a: "Con 7 cm (70 mm) di circonferenza porti una 30 italiana, una 70 europea e una 13 americana. Il diametro interno dell'anello è di 22,3 mm.",
+  },
+  {
+    q: 'Meglio misurare il dito o un anello?',
+    a: 'Un anello, se ne hai uno che ti sta bene sullo stesso dito. È rigido, quindi il risultato non dipende da quanto stringi. Misurando il dito ci si può sbagliare di una misura o due.',
+  },
+];
+---
+
+<DocLayout
+  title={title}
+  heading="Come misurare un anello o il dito"
+  crumb="Come misurare un anello"
+  description={description}
+  schema={[faqPage(absolute('/it/come-misurare-un-anello'), faqs)]}
+>
+  <h2>I 5 modi a confronto</h2>
+  <div class="cmp-wrap">
+    <table class="cmp cmp-text">
+      <caption class="sr-only">
+        Cinque modi per misurare un anello o il dito: che cosa serve e quanto sono precisi
+      </caption>
+      <thead>
+        <tr>
+          <th scope="col">Modo</th>
+          <th scope="col">Che cosa serve</th>
+          <th scope="col">Precisione</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">Anelliera in gioielleria</th>
+          <td>Andare in negozio</td>
+          <td>La più affidabile</td>
+        </tr>
+        <tr>
+          <th scope="row">Anello sullo schermo</th>
+          <td>Un anello che ti sta bene e una carta di pagamento</td>
+          <td>Molto buona, se calibri con cura</td>
+        </tr>
+        <tr>
+          <th scope="row">Cerchi stampati</th>
+          <td>Una stampante e un anello che ti sta bene</td>
+          <td>Molto buona, se stampi al 100%</td>
+        </tr>
+        <tr>
+          <th scope="row">Striscia di carta o metro da sarta</th>
+          <td>Una striscia di carta e un righello, oppure il metro</td>
+          <td>Buona, con attenzione</td>
+        </tr>
+        <tr>
+          <th scope="row">Righello sull'anello</th>
+          <td>Solo un righello</td>
+          <td>Approssimativa</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>1. Con un anello che ti sta bene, sullo schermo</h2>
+  <p>
+    È il modo più veloce e uno dei più precisi, perché l'anello è rigido e il risultato non dipende
+    da quanto stringi. Calibra lo schermo con una carta di pagamento, appoggia l'anello sul cerchio
+    e regola finché il bordo del cerchio non tocca la parte interna dell'anello. Il{' '}
+    <a href="/it#medidor">misuratore anelli online</a> ti dà la misura italiana, il diametro e la
+    circonferenza in millimetri.
+  </p>
+  <p>
+    Usa un anello che porti già sullo stesso dito su cui metterai quello nuovo. Ogni dito ha la sua
+    misura, e quelli della mano che usi di più sono spesso un po' più grossi.
+  </p>
+
+  <h2>2. Con un anello, sui cerchi stampati</h2>
+  <p>
+    Il <a href="/it/misuratore-anelli-da-stampare">misuratore anelli da stampare</a> è un foglio con
+    i cerchi a grandezza reale. Stampalo al 100%, controlla con il contorno della carta che sia
+    uscito bene e appoggia l'anello sui cerchi finché non trovi quello che coincide con il bordo
+    interno.
+  </p>
+
+  <h2>3. Con una striscia di carta o il metro da sarta</h2>
+  <ol>
+    <li>Ritaglia una striscia di carta larga circa 1 cm.</li>
+    <li>Avvolgila alla base del dito, aderente ma senza stringere.</li>
+    <li>
+      Segna con una penna il punto in cui l'estremità tocca il resto della striscia e controlla che,
+      chiusa ad anello, la striscia riesca a superare la nocca.
+    </li>
+    <li>Stendi la striscia su un righello e misura dall'inizio fino al segno.</li>
+    <li>
+      Togli 40 ai millimetri: ecco la misura italiana. Oppure cerca la lunghezza nella{' '}
+      <a href="/it/tabella-misure-anelli">tabella delle misure degli anelli</a>.
+    </li>
+  </ol>
+  <p>
+    Con il metro da sarta è lo stesso, senza segnare nulla: leggi i millimetri nel punto in cui il
+    nastro incontra lo zero. Il metro rigido o a nastro metallico non va bene, perché non segue la
+    forma del dito.
+  </p>
+  <p>
+    Misura tre volte, meglio se in giorni diversi e sempre a fine giornata, e tieni la misura più
+    grande. Se la nocca è parecchio più larga della base del dito, misurale entrambe e usa quella
+    della nocca: l'anello deve passare da lì.
+  </p>
+
+  <h2>4. In gioielleria, con l'anelliera</h2>
+  <p>
+    L'anelliera è una serie di anelli di prova, uno per ogni misura. Li provi finché non trovi
+    quello che supera la nocca e non gira a vuoto. È il modo più affidabile e vale la pena per un
+    anello di fidanzamento importante o per fedi larghe: in questo caso chiedi un anello di prova
+    della stessa larghezza.
+  </p>
+
+  <h2>5. Con il righello sull'anello</h2>
+  <p>
+    Appoggia un anello sul righello e misura da un bordo interno all'altro, passando per il centro.
+    Serve per farsi un'idea, ma mezzo millimetro di errore sul diametro vale già una misura e mezza.
+    Per decidere, usa uno dei modi precedenti.
+  </p>
+
+  <h2 id="di-nascosto">Come prendere la misura di nascosto</h2>
+  <p>Se l'anello è una sorpresa, la soluzione migliore è un anello che la persona porta già:</p>
+  <ul>
+    <li>
+      <strong>Prendilo in prestito per un minuto.</strong> Mettilo sullo schermo calibrato o sui
+      cerchi stampati e annota il diametro. Controlla prima su quale dito e su quale mano lo porta.
+    </li>
+    <li>
+      <strong>Non puoi portarlo via?</strong> Appoggialo su un foglio e segui il bordo interno con
+      una matita appuntita. Poi misura il cerchio nel punto più largo. È meno preciso, perché la
+      matita resta un po' all'interno del bordo: nel dubbio scegli la misura più grande.
+    </li>
+    <li>
+      <strong>Chiedi a qualcuno di fiducia.</strong> Un'amica, una sorella o un genitore può
+      informarsi senza destare sospetti.
+    </li>
+  </ul>
+  <p>
+    Se resta il dubbio, chiedi alla gioielleria se quel modello si può mettere a misura dopo. Con
+    oro e argento di solito è possibile; con acciaio, titanio, tungsteno e con gli anelli che hanno
+    pietre incastonate lungo tutto il giro, come le verette, spesso no.
+  </p>
+
+  <ToolCta />
+
+  <h2>Consigli validi per tutti i modi</h2>
+  <ul>
+    <li>
+      <strong>Misura a fine giornata</strong>, con le mani a temperatura normale. Al mattino e con
+      il freddo il dito è più sottile; dopo l'attività fisica o un pasto molto salato è più gonfio.
+    </li>
+    <li>
+      <strong>Gli anelli a fascia larga calzano più stretti.</strong> Dai 6 mm di larghezza in su,
+      valuta una misura in più.
+    </li>
+    <li>
+      <strong>Sei tra due misure?</strong> Scegli la più grande.
+    </li>
+    <li>
+      <strong>Controlla quale scala usa il negozio.</strong> Una 54 di Pandora è una 14 italiana:
+      trovi tutte le combinazioni nella{' '}
+      <a href="/it/conversione-misure-anelli">conversione delle misure degli anelli</a>.
+    </li>
+  </ul>
+
+  <h2>Domande frequenti</h2>
+  <FaqList faqs={faqs} />
+</DocLayout>

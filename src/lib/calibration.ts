@@ -17,6 +17,9 @@ export const CARD_SHORT_MM = 53.98;
  */
 export const COIN_R1_MM = 27;
 
+/** The 2 euro coin, the same in every euro country (European Central Bank). */
+export const COIN_EUR2_MM = 25.75;
+
 export type CalibrationMethod = 'card' | 'coin' | 'ruler';
 
 /**

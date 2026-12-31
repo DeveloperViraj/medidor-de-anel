@@ -141,4 +141,73 @@ const es: SizerText = {
   useful: '¿Te sirvió?',
 };
 
-export const SIZER_TEXT: Record<Lang, SizerText> = { pt, es };
+const it: SizerText = {
+  label: 'Misuratore anelli',
+  how: 'Come vuoi misurare?',
+  withRing: 'Con un anello',
+  byFinger: 'Dal dito',
+  typed: 'Ho già i mm',
+  calTitle: 'Calibra lo schermo',
+  calText:
+    'Appoggia sullo schermo un oggetto di dimensioni standard e regola il disegno finché non coincide. Si fa una volta sola su questo dispositivo.',
+  calStale:
+    "Lo zoom o lo schermo è cambiato dall'ultima calibrazione. Calibra di nuovo: bastano 20 secondi.",
+  calDesktop:
+    'Il browser sta mostrando la versione desktop, che rimpicciolisce tutto. Il misuratore funziona anche così, ma è più comodo se disattivi «Sito desktop» nel menu del browser.',
+  calObject: 'Oggetto per calibrare',
+  card: 'Carta',
+  coin: '2 euro',
+  ruler: 'Righello',
+  cardHolder: 'NOME E COGNOME',
+  cardCorner: 'angolo della carta',
+  cardEdges: 'linee sui bordi',
+  smaller: 'Riduci il disegno',
+  drawingSize: 'Dimensione del disegno sullo schermo',
+  bigger: 'Ingrandisci il disegno',
+  hintUpright:
+    "Appoggia il telefono <strong>in piano sul tavolo</strong> e metti una carta di pagamento <strong>in verticale</strong> sopra il disegno, con l'angolo in alto a sinistra allineato all'angolo nero. Poi regola finché le due linee colorate non toccano il bordo destro e quello inferiore della carta. Guarda dall'alto, non di lato.",
+  hintLandscape:
+    "Appoggia una carta di pagamento <strong>in orizzontale</strong> sullo schermo, con l'angolo in alto a sinistra allineato all'angolo nero. Poi regola finché le due linee colorate non toccano il bordo destro e quello inferiore della carta.",
+  hintCoin:
+    'Appoggia il telefono in piano sul tavolo e metti una <strong>moneta da 2 euro</strong> sopra il cerchio. Regola finché il cerchio non è grande esattamente come la moneta, senza che sporga da nessun lato. La moneta è comoda, ma essendo piccola è meno precisa: se hai una carta di pagamento, usa quella.',
+  hintRuler:
+    'Appoggia un righello con lo zero sulla prima tacca e regola finché i centimetri non coincidono.',
+  dragTip: 'Suggerimento: fai scorrere il dito di lato sul disegno, oppure usa − e +.',
+  calLimit:
+    'Il disegno ha raggiunto la dimensione massima per questo schermo. Se la carta è ancora più grande, usa la moneta o il righello.',
+  zoomed: 'La pagina è ingrandita. Avvicina due dita sullo schermo per tornare alla vista normale.',
+  calDone: 'Fatto, coincide',
+  calibrated: 'Schermo calibrato.',
+  recalibrate: 'Calibra di nuovo',
+  ringTitle: "Metti l'anello sul cerchio",
+  ringText:
+    "Appoggia l'anello sullo schermo, sopra il cerchio. Regola finché il bordo del cerchio non tocca la <strong>parte interna</strong> dell'anello, senza che resti spazio vuoto tra i due e senza che il cerchio sparisca sotto il metallo.",
+  ringSmaller: 'Riduci di 0,1 mm',
+  ringBigger: 'Aumenta di 0,1 mm',
+  ringSize: "Diametro interno dell'anello",
+  ringZoomed: 'La pagina è ingrandita. Torna alla vista normale perché la misura sia valida.',
+  checkTitle: 'Controlla la calibrazione con un righello',
+  checkText:
+    'Questa barra deve misurare esattamente <strong data-check-label>3 cm</strong> su un righello. Se non è così, calibra di nuovo.',
+  fingerTitle: 'Misura la circonferenza del dito',
+  fingerSteps: [
+    'Ritaglia una striscia di carta larga circa 1 cm. La carta è meglio dello spago, perché non si allunga.',
+    "Avvolgila alla base del dito su cui porterai l'anello, aderente ma senza stringere.",
+    "Segna con una penna il punto in cui l'estremità tocca il resto della striscia e controlla che, chiusa ad anello, la striscia riesca a superare la nocca.",
+    "Stendi la striscia su un righello e misura dall'inizio fino al segno.",
+  ],
+  stripLength: 'Lunghezza della striscia',
+  fingerExample: 'es. 5,4',
+  unit: 'Unità di misura',
+  typedTitle: 'Scrivi la misura che hai',
+  typedKind: 'Tipo di misura',
+  diameter: 'Diametro',
+  circumference: 'Circonferenza',
+  inMm: 'Misura in mm',
+  typedExample: 'es. 17,2',
+  copyLink: 'Copia il link al risultato',
+  restart: 'Misura di nuovo',
+  useful: 'Ti è stato utile?',
+};
+
+export const SIZER_TEXT: Record<Lang, SizerText> = { pt, es, it };

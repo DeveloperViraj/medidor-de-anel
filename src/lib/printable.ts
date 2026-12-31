@@ -1,6 +1,6 @@
 /**
  * The printable ring sizer: one A4 page, built at deploy time into a static PDF. The drawing is the
- * same in both languages; a `Sheet` holds the words, the circles and the marks on the finger strip.
+ * same in every language; a `Sheet` holds the words, the circles and the marks on the finger strip.
  *
  * Everything sits inside 12-198 mm across and 12-268 mm down, so the same file also prints
  * correctly on US Letter (215.9 × 279.4 mm). The page asks PDF viewers not to scale it
@@ -174,9 +174,62 @@ const spanishSheet = (siteDomain: string): Sheet => ({
   footer: `La talla de España, Chile y Argentina es el contorno del dedo en mm menos 40. Algunas joyerías usan otra tabla: compara el diámetro. Más en ${siteDomain}/es`,
 });
 
-/** The Brazilian sheet and the Spanish one, as PDF bytes. */
+const italianSheet = (siteDomain: string): Sheet => ({
+  title: 'Misuratore anelli da stampare',
+  subject: 'Cerchi dalla misura 8 alla 30, striscia per il dito e righello di controllo',
+  tagline: 'gratis, senza registrazione',
+  scaleNote:
+    'Stampa a DIMENSIONI REALI (100%): disattiva "Adatta alla pagina". Poi controlla con una carta di pagamento e un righello.',
+  check: {
+    title: '1. Controlla la stampa',
+    card: 'Carta di pagamento',
+    cardNote: 'deve coprire esattamente questo contorno',
+    steps: [
+      'Metti una carta di credito o di debito sopra il contorno: deve coprire tutta la linea, senza che avanzi o manchi nulla.',
+      'Misura la scala qui sotto con un righello vero: deve essere lunga 10\u00a0cm.',
+      'Se qualcosa non coincide, la stampante ha ridotto o ingrandito il disegno. Stampa di nuovo al 100% prima di usare i cerchi.',
+    ],
+  },
+  circles: {
+    title: '2. Con un anello che ti sta bene',
+    intro:
+      "Appoggia l'anello sui cerchi. La tua misura è il cerchio la cui linea coincide con il bordo interno dell'anello. Sei tra due? Scegli il più grande. Sotto ogni cerchio trovi il diametro e il numero europeo (EU), usato anche da Pandora.",
+    word: 'misura',
+    perRow: 7,
+    rowHeight: 26,
+    items: aroTable(PRINT_ARO_FROM, PRINT_ARO_TO).map((row) => ({
+      size: String(row.aro),
+      diameterMm: row.diameterMm,
+      note: `${formatMm2(row.diameterMm)} mm · EU ${row.iso}`,
+    })),
+  },
+  strip: {
+    title: '3. Dal dito',
+    intro:
+      "Ritaglia la striscia lungo la linea tratteggiata. Avvolgila alla base del dito, con i numeri verso l'esterno, e leggi la misura nel punto in cui l'inizio della striscia incontra la scala.",
+    start: 'inizio',
+    lengthMm: 112,
+    top: {
+      word: 'misura',
+      marks: Array.from({ length: 31 }, (_, i) => i + 5).map((size) => ({
+        mm: circumferenceFromAro(size),
+        label: size % 5 === 0 ? String(size) : undefined,
+      })),
+    },
+    tip: 'La carta non si allunga, per questo è meglio dello spago. Misura a fine giornata, con le mani a temperatura normale.',
+  },
+  footer: `Misura italiana = circonferenza interna in mm meno 40. Prima di comprare, confronta il diametro con la tabella della gioielleria. Altro su ${siteDomain}/it`,
+});
+
+const SHEETS: Record<Lang, (siteDomain: string) => Sheet> = {
+  pt: brazilSheet,
+  es: spanishSheet,
+  it: italianSheet,
+};
+
+/** The sheet in one language, as PDF bytes. */
 export const buildPrintableSizer = (siteDomain: string, lang: Lang = 'pt'): ArrayBuffer =>
-  drawSheet(lang === 'es' ? spanishSheet(siteDomain) : brazilSheet(siteDomain), siteDomain);
+  drawSheet(SHEETS[lang](siteDomain), siteDomain);
 
 function drawSheet(sheet: Sheet, siteDomain: string): ArrayBuffer {
   const doc = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait' });

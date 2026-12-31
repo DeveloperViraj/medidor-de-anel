@@ -3,7 +3,7 @@ import { Font } from 'astro:assets';
 import { SITE } from '../config/site';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
-import { counterparts, HOME_PATH, langOf } from '../i18n/lang';
+import { counterparts, HOME_PATH, langOf, LANGS } from '../i18n/lang';
 import { UI } from '../i18n/ui';
 import {
   absolute,
@@ -33,7 +33,7 @@ const path = pagePath(Astro.url.pathname);
 const canonical = absolute(path);
 const lang = langOf(path);
 const t = UI[lang];
-const pair = noindex ? null : counterparts(path);
+const alternates = noindex ? null : counterparts(path);
 // The brand suffix only when the result still fits in a search result (about 60 characters);
 // a descriptive title is worth more than the brand there.
 const suffix = ` | ${t.name}`;
@@ -66,12 +66,17 @@ const graph = {
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
-    {pair && (
-      <>
-        <link rel="alternate" hreflang={UI.pt.htmlLang} href={absolute(pair.pt)} />
-        <link rel="alternate" hreflang={UI.es.htmlLang} href={absolute(pair.es)} />
-      </>
-    )}
+    {alternates &&
+      LANGS.map(
+        (other) =>
+          alternates[other] && (
+            <link
+              rel="alternate"
+              hreflang={UI[other].htmlLang}
+              href={absolute(alternates[other])}
+            />
+          ),
+      )}
     {SITE.googleVerification && (
       <meta name="google-site-verification" content={SITE.googleVerification} />
     )}
