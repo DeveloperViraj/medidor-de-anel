@@ -7,9 +7,9 @@ import RingSizer from '../components/RingSizer.astro';
 import { awinLink, PARTNERS } from '../lib/partners';
 import { absolute, faqPage, webApplication, type Faq } from '../lib/seo';
 
-const title = 'Medidor de Aliança Online: Meça o Aro dos Dois na Tela';
+const title = 'Medidor de Aliança Online na Tela do Celular: Meça os Dois';
 const description =
-  'Meça o aro das duas alianças na tela do celular e junte as medidas num link só, mesmo à distância. Grátis, sem cadastro, com dicas de largura e de mão.';
+  'Meça o aro das duas alianças pelo celular, em tamanho real, e junte as medidas num link só, mesmo à distância. Grátis, com dicas de largura e de mão.';
 
 const faqs: Faq[] = [
   {
@@ -76,7 +76,7 @@ const schema = [
 
 <DocLayout
   title={title}
-  heading="Medidor de aliança online"
+  heading="Medidor de aliança online na tela do celular"
   description={description}
   schema={schema}
   wide
@@ -91,8 +91,12 @@ const schema = [
     />
   </div>
 
-  <h2>Como medir para a aliança</h2>
+  <h2>Como medir a aliança pelo celular</h2>
   <ul>
+    <li>
+      <strong>Calibre a tela primeiro</strong>, com um cartão ou uma moeda de R$ 1. Assim o círculo
+      aparece em tamanho real no seu celular.
+    </li>
     <li>
       <strong>Meçam os dois no fim do dia</strong>, com as mãos em temperatura normal. De manhã e no
       frio o dedo fica menor, e logo depois de exercício fica inchado.
