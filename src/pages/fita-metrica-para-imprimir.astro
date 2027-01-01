@@ -1,0 +1,123 @@
+---
+import { Icon } from 'astro-icon/components';
+import DocLayout from '../layouts/DocLayout.astro';
+import FaqList from '../components/FaqList.astro';
+import ToolCta from '../components/ToolCta.astro';
+import { absolute, faqPage, type Faq } from '../lib/seo';
+
+const title = 'Fita métrica para imprimir e montar: PDF em tamanho real';
+const description =
+  'Baixe grátis a fita métrica em PDF: 2 metros em uma folha A4, em centímetros e milímetros, para recortar e colar. Confira a impressão com um cartão de banco.';
+
+const faqs: Faq[] = [
+  {
+    q: 'A fita métrica de papel é confiável?',
+    a: 'É, se a folha sair em tamanho real. Por isso a primeira tira tem uma marca para conferir: um cartão de banco encostado no zero precisa terminar exatamente nela. Papel não estica, mas os erros de colagem se somam a cada emenda, então cole com calma.',
+  },
+  {
+    q: 'Quantas folhas preciso imprimir?',
+    a: 'Uma. Os 2 metros saem em 8 tiras de 25 cm na mesma folha A4, na horizontal. Para medir o corpo, 6 tiras (1,50 m) costumam bastar.',
+  },
+  {
+    q: 'Posso usar papel carta ou ofício?',
+    a: 'Pode. O desenho cabe nas duas folhas. O importante é imprimir em 100%, sem ajustar à página.',
+  },
+  {
+    q: 'Dá para medir a altura de uma criança com ela?',
+    a: 'Dá. Cole a fita montada na parede, com o zero encostado no chão. Use um livro na horizontal em cima da cabeça para marcar o ponto.',
+  },
+];
+---
+
+<DocLayout
+  title={title}
+  heading="Fita métrica para imprimir e montar"
+  description={description}
+  crumb="Fita métrica para imprimir"
+  schema={[faqPage(absolute('/fita-metrica-para-imprimir'), faqs)]}
+>
+  <div slot="tool" class="download">
+    <div class="min-w-0">
+      <p class="font-display text-xl font-semibold text-ink">Fita métrica de 2 metros em PDF</p>
+      <p class="mt-1 text-sm text-ink-2">
+        1 folha A4 na horizontal · 8 tiras de 25 cm · centímetros e milímetros · marca para conferir
+        com um cartão
+      </p>
+    </div>
+    <a
+      href="/fita-metrica-para-imprimir.pdf"
+      download="fita-metrica.pdf"
+      class="btn btn-solid shrink-0"
+    >
+      <Icon name="lucide:download" class="size-5" aria-hidden="true" />
+      Baixar o PDF
+    </a>
+  </div>
+
+  <h2>Como imprimir em tamanho real</h2>
+  <ol>
+    <li>Abra o PDF e escolha imprimir, com a folha na horizontal (paisagem).</li>
+    <li>
+      Em <strong>Escala</strong>, escolha <strong>100%</strong> ou <strong>Tamanho real</strong>, e
+      desmarque <strong>Ajustar à página</strong>.
+    </li>
+    <li>
+      Antes de recortar, encoste um cartão de banco deitado no começo da tira 1. A outra ponta tem
+      que cair na marca “cartão”, em 8,56 cm. Se não cair, a impressora mudou o tamanho.
+    </li>
+  </ol>
+
+  <h2>Como montar a fita</h2>
+  <ol>
+    <li>
+      Recorte as tiras, deixando a aba “cole aqui” em cada uma. O lado esquerdo precisa de um corte
+      bem em cima do traço, porque é ali que cada tira começa.
+    </li>
+    <li>
+      Passe cola na aba “cole aqui” da tira 1. Coloque por cima dela o começo da tira 2, bem no
+      último traço da escala.
+    </li>
+    <li>Siga a ordem até o tamanho que você precisa. Fita adesiva por trás deixa mais firme.</li>
+  </ol>
+
+  <h2>Como tirar as medidas do corpo</h2>
+  <p>
+    Fique em pé, com uma roupa leve. A fita fica na horizontal, encostada no corpo, sem apertar.
+  </p>
+  <ul>
+    <li>
+      <strong>Busto:</strong> passe a fita pela parte mais cheia, sem descer nas costas.
+    </li>
+    <li>
+      <strong>Cintura:</strong> a parte mais fina do tronco, quase sempre acima do umbigo.
+    </li>
+    <li>
+      <strong>Quadril:</strong> a parte mais larga, com os pés juntos.
+    </li>
+  </ul>
+  <p>
+    Leia o número onde o zero encontra a fita. Meça duas vezes e compare com a tabela da loja,
+    porque o mesmo tamanho muda de marca para marca.
+  </p>
+
+  <h2>Para medir o dedo</h2>
+  <p>
+    A tira 1 também serve para anel. Enrole na base do dedo, leia os milímetros onde o zero encontra
+    a escala e tire 40: uma volta de 56 mm é o aro 16. Confira o diâmetro na{' '}
+    <a href="/tabela-de-medidas-de-anel">tabela de medidas de anel</a>, ou use o{' '}
+    <a href="/medidor-de-anel-para-imprimir">medidor de anel para imprimir</a>, que já traz os aros
+    marcados.
+  </p>
+
+  <h2>Como medir sem fita métrica e sem impressora</h2>
+  <p>
+    Passe um barbante que não estica em volta do que você quer medir, marque o ponto onde ele
+    completa a volta e meça o barbante esticado com uma régua. Sem régua, use algo de tamanho
+    conhecido: uma folha A4 tem 29,7 cm por 21 cm, e um cartão de banco tem 8,56 cm por 5,4 cm.
+  </p>
+
+  <ToolCta title="Vai comprar um anel?" />
+
+  <h2>Perguntas frequentes</h2>
+  <FaqList faqs={faqs} />
+</DocLayout>

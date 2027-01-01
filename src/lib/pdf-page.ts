@@ -46,16 +46,8 @@ export interface Page {
   rulerY: number;
 }
 
-export function startPage(words: PageWords, siteDomain: string): Page {
-  const doc = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait' });
-  doc.setProperties({
-    title: words.title,
-    subject: words.subject,
-    creator: siteDomain,
-  });
-  // Asks viewers that honour it (Acrobat, many printers) to print at 100%.
-  doc.viewerPreferences({ PrintScaling: 'None' });
-
+/** The two ways every sheet writes words. */
+export function writer(doc: jsPDF): Pick<Page, 'text' | 'paragraph'> {
   const text = (value: string, x: number, y: number, size: number, opts: TextOptions = {}) => {
     doc.setFont('helvetica', opts.bold ? 'bold' : 'normal');
     doc.setFontSize(size);
@@ -70,6 +62,20 @@ export function startPage(words: PageWords, siteDomain: string): Page {
     doc.text(lines, x, y, { lineHeightFactor: 1.35 });
     return y + lines.length * size * 0.3528 * 1.35;
   };
+  return { text, paragraph };
+}
+
+export function startPage(words: PageWords, siteDomain: string): Page {
+  const doc = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait' });
+  doc.setProperties({
+    title: words.title,
+    subject: words.subject,
+    creator: siteDomain,
+  });
+  // Asks viewers that honour it (Acrobat, many printers) to print at 100%.
+  doc.viewerPreferences({ PrintScaling: 'None' });
+
+  const { text, paragraph } = writer(doc);
 
   // ---- Header -------------------------------------------------------------------------------
   text(words.title, LEFT, 17, 17, { bold: true });

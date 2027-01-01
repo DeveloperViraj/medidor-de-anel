@@ -43,6 +43,7 @@ const COUNTERPARTS: readonly Counterparts[] = [
     es: '/es/medidor-de-anillos-para-imprimir',
     it: '/it/misuratore-anelli-da-stampare',
   },
+  { pt: '/fita-metrica-para-imprimir', es: '/es/cinta-metrica-para-imprimir' },
   { pt: '/converter-tamanho-de-anel', it: '/it/conversione-misure-anelli' },
   { pt: '/sobre', es: '/es/acerca', it: '/it/informazioni' },
   { pt: '/privacidade', es: '/es/privacidad', it: '/it/privacy' },

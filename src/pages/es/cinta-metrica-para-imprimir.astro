@@ -1,0 +1,124 @@
+---
+import { Icon } from 'astro-icon/components';
+import DocLayout from '../../layouts/DocLayout.astro';
+import FaqList from '../../components/FaqList.astro';
+import ToolCta from '../../components/ToolCta.astro';
+import { absolute, faqPage, type Faq } from '../../lib/seo';
+
+const title = 'Cinta métrica para imprimir y armar: PDF a tamaño real';
+const description =
+  'Descarga gratis la cinta métrica en PDF: 2 metros en una sola hoja, en centímetros y milímetros, para recortar y pegar. Comprueba la impresión con una tarjeta.';
+
+const faqs: Faq[] = [
+  {
+    q: '¿Es exacta una cinta métrica de papel?',
+    a: 'Sí, si la hoja sale en tamaño real. Por eso la primera tira trae una marca para comprobarlo: una tarjeta de banco puesta en el cero debe terminar justo ahí. El papel no se estira, pero un error al pegar se suma en cada unión, así que pega con calma.',
+  },
+  {
+    q: '¿Cuántas hojas tengo que imprimir?',
+    a: 'Una. Los 2 metros salen en 8 tiras de 25 cm en la misma hoja, en horizontal. Para medir el cuerpo suelen bastar 6 tiras (1.50 m).',
+  },
+  {
+    q: '¿Puedo imprimirla en hoja carta en vez de A4?',
+    a: 'Sí. El dibujo cabe en las dos hojas. Lo importante es imprimir al 100%, sin ajustar a la página.',
+  },
+  {
+    q: '¿Sirve para medir la estatura de un niño?',
+    a: 'Sí. Pega la cinta armada en la pared, con el cero en el piso. Apoya un libro en horizontal sobre la cabeza para marcar el punto.',
+  },
+];
+---
+
+<DocLayout
+  title={title}
+  heading="Cinta métrica para imprimir y armar"
+  description={description}
+  crumb="Cinta métrica para imprimir"
+  schema={[faqPage(absolute('/es/cinta-metrica-para-imprimir'), faqs)]}
+>
+  <div slot="tool" class="download">
+    <div class="min-w-0">
+      <p class="font-display text-xl font-semibold text-ink">Cinta métrica de 2 metros en PDF</p>
+      <p class="mt-1 text-sm text-ink-2">
+        1 hoja carta o A4 en horizontal · 8 tiras de 25 cm · centímetros y milímetros · marca para
+        comprobar con una tarjeta
+      </p>
+    </div>
+    <a
+      href="/es/cinta-metrica-para-imprimir.pdf"
+      download="cinta-metrica.pdf"
+      class="btn btn-solid shrink-0"
+    >
+      <Icon name="lucide:download" class="size-5" aria-hidden="true" />
+      Descargar el PDF
+    </a>
+  </div>
+
+  <h2>Cómo imprimirla en tamaño real</h2>
+  <ol>
+    <li>Abre el PDF y elige imprimir, con la hoja en horizontal.</li>
+    <li>
+      En <strong>Escala</strong>, elige <strong>100%</strong> o <strong>Tamaño real</strong>, y
+      desactiva <strong>Ajustar a la página</strong>.
+    </li>
+    <li>
+      Antes de recortar, pon una tarjeta de banco acostada al comienzo de la tira 1. La otra punta
+      debe caer en la marca “tarjeta”, a 8.56 cm. Si no cae ahí, la impresora cambió el tamaño.
+    </li>
+  </ol>
+
+  <h2>Cómo armar la cinta</h2>
+  <ol>
+    <li>
+      Recorta las tiras y deja en cada una la pestaña “pega aquí”. El lado izquierdo necesita un
+      corte justo sobre el trazo, porque ahí empieza cada tira.
+    </li>
+    <li>
+      Pon pegamento en la pestaña “pega aquí” de la tira 1. Coloca encima el comienzo de la tira 2,
+      justo en el último trazo de la escala.
+    </li>
+    <li>
+      Sigue el orden hasta el largo que necesites. Con cinta adhesiva por detrás queda más firme.
+    </li>
+  </ol>
+
+  <h2>Cómo tomar las medidas del cuerpo</h2>
+  <p>Ponte de pie, con ropa delgada. La cinta va en horizontal, pegada al cuerpo, sin apretar.</p>
+  <ul>
+    <li>
+      <strong>Busto:</strong> pasa la cinta por la parte más ancha, sin que baje en la espalda.
+    </li>
+    <li>
+      <strong>Cintura:</strong> la parte más angosta del torso, casi siempre arriba del ombligo.
+    </li>
+    <li>
+      <strong>Cadera:</strong> la parte más ancha, con los pies juntos.
+    </li>
+  </ul>
+  <p>
+    Lee el número donde el cero se encuentra con la cinta. Mide dos veces y compara con la tabla de
+    la tienda, porque la misma talla cambia de una marca a otra.
+  </p>
+
+  <h2>Para medir el dedo</h2>
+  <p>
+    La tira 1 también sirve para un anillo. Enróllala en la base del dedo, lee los milímetros donde
+    el cero se encuentra con la escala y busca ese contorno en la{' '}
+    <a href="/es/tabla-de-tallas-de-anillos">tabla de tallas de anillos</a>. El{' '}
+    <a href="/es/medidor-de-anillos-para-imprimir">medidor de anillos para imprimir</a> ya trae las
+    tallas marcadas. Para las uñas está el{' '}
+    <a href="/es/medidor-de-unas-para-imprimir">medidor de uñas</a>.
+  </p>
+
+  <h2>Cómo medir sin cinta métrica ni impresora</h2>
+  <p>
+    Pasa un hilo que no se estire alrededor de lo que quieres medir, marca el punto donde se cruza y
+    mide el hilo extendido con una regla. Si no tienes regla, usa algo de tamaño conocido: una hoja
+    carta mide 27.9 por 21.6 cm, una A4 mide 29.7 por 21 cm y una tarjeta de banco, 8.56 por 5.4 cm.
+  </p>
+
+  <ToolCta title="¿Vas a comprar un anillo?" />
+
+  <h2>Preguntas frecuentes</h2>
+  <FaqList faqs={faqs} />
+</DocLayout>
