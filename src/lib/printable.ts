@@ -1,25 +1,13 @@
 /**
  * The printable ring sizer: one A4 page, built at deploy time into a static PDF. The drawing is the
  * same in every language; a `Sheet` holds the words, the circles and the marks on the finger strip.
- *
- * Everything sits inside 12-198 mm across and 12-268 mm down, so the same file also prints
- * correctly on US Letter (215.9 × 279.4 mm). The page asks PDF viewers not to scale it
- * (PrintScaling: None), and carries a card outline and a 10 cm ruler so the person can check
- * that the printer kept it at 100% before trusting any circle.
  */
 
-import { jsPDF } from 'jspdf';
-import { CARD_LONG_MM, CARD_SHORT_MM } from './calibration';
 import type { Lang } from '../i18n/lang';
 import { spainRows, usRows } from './countries';
 import { formatMm2, formatter } from './format';
+import { ACCENT, INK, LEFT, MUTED, RIGHT, startPage, type PageWords } from './pdf-page';
 import { aroTable, circumferenceFromAro } from './sizes';
-
-const LEFT = 12;
-const RIGHT = 198;
-const INK: [number, number, number] = [36, 27, 48];
-const MUTED: [number, number, number] = [96, 88, 110];
-const ACCENT: [number, number, number] = [127, 31, 51];
 
 /** The aros printed as circles. Below 8 and above 30 are rare enough for the table and the strip. */
 export const PRINT_ARO_FROM = 8;
@@ -34,18 +22,7 @@ interface Mark {
   long?: boolean;
 }
 
-interface Sheet {
-  title: string;
-  subject: string;
-  tagline: string;
-  /** The yellow bar: print at 100%. */
-  scaleNote: string;
-  check: {
-    title: string;
-    card: string;
-    cardNote: string;
-    steps: readonly [string, string, string];
-  };
+interface Sheet extends PageWords {
   circles: {
     title: string;
     intro: string;
@@ -232,79 +209,7 @@ export const buildPrintableSizer = (siteDomain: string, lang: Lang = 'pt'): Arra
   drawSheet(SHEETS[lang](siteDomain), siteDomain);
 
 function drawSheet(sheet: Sheet, siteDomain: string): ArrayBuffer {
-  const doc = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait' });
-  doc.setProperties({
-    title: sheet.title,
-    subject: sheet.subject,
-    creator: siteDomain,
-  });
-  // Asks viewers that honour it (Acrobat, many printers) to print at 100%.
-  doc.viewerPreferences({ PrintScaling: 'None' });
-
-  const text = (
-    value: string,
-    x: number,
-    y: number,
-    size: number,
-    opts: {
-      bold?: boolean;
-      color?: [number, number, number];
-      align?: 'left' | 'center' | 'right';
-    } = {},
-  ) => {
-    doc.setFont('helvetica', opts.bold ? 'bold' : 'normal');
-    doc.setFontSize(size);
-    doc.setTextColor(...(opts.color ?? INK));
-    doc.text(value, x, y, { align: opts.align ?? 'left' });
-  };
-  const paragraph = (value: string, x: number, y: number, width: number, size: number) => {
-    doc.setFont('helvetica', 'normal');
-    doc.setFontSize(size);
-    doc.setTextColor(...MUTED);
-    const lines = doc.splitTextToSize(value, width) as string[];
-    doc.text(lines, x, y, { lineHeightFactor: 1.35 });
-    return y + lines.length * size * 0.3528 * 1.35;
-  };
-
-  // ---- Header -------------------------------------------------------------------------------
-  text(sheet.title, LEFT, 17, 17, { bold: true });
-  text(`${siteDomain} · ${sheet.tagline}`, RIGHT, 17, 9, { color: MUTED, align: 'right' });
-  doc.setFillColor(255, 244, 214);
-  doc.setDrawColor(214, 170, 72);
-  doc.setLineWidth(0.3);
-  doc.roundedRect(LEFT, 21, RIGHT - LEFT, 9, 1.5, 1.5, 'FD');
-  text(sheet.scaleNote, LEFT + 3, 26.8, 8.6, { bold: true });
-
-  // ---- 1. Check the print -------------------------------------------------------------------
-  text(sheet.check.title, LEFT, 37, 11, { bold: true, color: ACCENT });
-  const cardTop = 40;
-  doc.setDrawColor(...INK);
-  doc.setLineWidth(0.3);
-  doc.roundedRect(LEFT, cardTop, CARD_LONG_MM, CARD_SHORT_MM, 3, 3, 'S');
-  text(sheet.check.card, LEFT + CARD_LONG_MM / 2, cardTop + 24, 10, {
-    bold: true,
-    align: 'center',
-  });
-  text(sheet.check.cardNote, LEFT + CARD_LONG_MM / 2, cardTop + 30, 8, {
-    color: MUTED,
-    align: 'center',
-  });
-
-  // A 10 cm ruler under the card.
-  const rulerY = cardTop + CARD_SHORT_MM + 8;
-  doc.setLineWidth(0.25);
-  doc.line(LEFT, rulerY, LEFT + 100, rulerY);
-  for (let mm = 0; mm <= 100; mm++) {
-    const length = mm % 10 === 0 ? 4 : mm % 5 === 0 ? 2.6 : 1.5;
-    doc.line(LEFT + mm, rulerY, LEFT + mm, rulerY - length);
-    if (mm % 10 === 0) text(String(mm / 10), LEFT + mm, rulerY + 3.4, 7, { align: 'center' });
-  }
-  text('cm', LEFT + 103, rulerY + 3.4, 7, { color: MUTED });
-
-  const noteX = LEFT + CARD_LONG_MM + 8;
-  const noteWidth = RIGHT - noteX;
-  let y = cardTop + 1;
-  for (const step of sheet.check.steps) y = paragraph(step, noteX, y + 2, noteWidth, 9);
+  const { doc, text, paragraph, rulerY } = startPage(sheet, siteDomain);
 
   // ---- 2. Ring circles ----------------------------------------------------------------------
   const circlesTitleY = rulerY + 11;

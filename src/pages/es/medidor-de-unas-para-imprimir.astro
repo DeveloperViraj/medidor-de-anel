@@ -1,0 +1,157 @@
+---
+import { Icon } from 'astro-icon/components';
+import DocLayout from '../../layouts/DocLayout.astro';
+import FaqList from '../../components/FaqList.astro';
+import { formatter } from '../../lib/format';
+import { NAIL_LENGTHS } from '../../lib/nails';
+import { absolute, faqPage, type Faq } from '../../lib/seo';
+
+const title = 'Medidor de uñas para imprimir: PDF gratis a tamaño real';
+const description =
+  'Descarga gratis el medidor de uñas en PDF: plantillas para el largo del 1 al 7, barras para el ancho de uñas press on y una hoja para anotar las diez medidas.';
+
+const one = formatter('.');
+const two = formatter('.', 2);
+const cm = (number: number) =>
+  `${one((NAIL_LENGTHS.find((row) => row.number === number)?.mm ?? 0) / 10)} cm`;
+
+const faqs: Faq[] = [
+  {
+    q: '¿Cuántos cm mide el largo 2 de uñas? ¿Y el 3?',
+    a: `En la guía que usan muchos salones, el largo 2 mide unos ${cm(2)} y el largo 3 alrededor de ${cm(3)}, desde donde la uña deja de tocar el dedo hasta la punta. No es un estándar: si vas a un salón nuevo, pide el largo en centímetros.`,
+  },
+  {
+    q: '¿Desde dónde se mide el largo de una uña?',
+    a: 'Esta hoja mide la parte que sobresale del dedo. Algunas personas miden la uña completa, desde la cutícula, y les sale un número mucho mayor. Las tablas de uñas press on también suelen dar el largo total de la pieza. Antes de comparar dos medidas, comprueba que empiecen en el mismo punto.',
+  },
+  {
+    q: '¿La talla 3 de una uña press on es lo mismo que el largo 3?',
+    a: 'No. El número de una uña press on o de un tip indica el ancho, y en la mayoría de las marcas el 0 es la más ancha. El número que pides en el salón indica el largo.',
+  },
+  {
+    q: '¿Puedo imprimirlo en hoja carta en vez de A4?',
+    a: 'Sí. El contenido cabe en los dos tamaños de hoja. Lo importante es imprimir al 100%, sin ajustar a la página.',
+  },
+  {
+    q: 'No tengo impresora, ¿cómo mido mis uñas?',
+    a: 'Para el ancho, pega un trozo de cinta adhesiva sobre la uña, marca los dos bordes con un bolígrafo fino, despégala y mide entre las marcas con una regla. Para el largo, apoya la regla por debajo de la uña, con el cero donde termina la piel.',
+  },
+];
+---
+
+<DocLayout
+  title={title}
+  heading="Medidor de uñas para imprimir"
+  description={description}
+  schema={[faqPage(absolute('/es/medidor-de-unas-para-imprimir'), faqs)]}
+>
+  <div slot="tool" class="download">
+    <div class="min-w-0">
+      <p class="font-display text-xl font-semibold text-ink">Medidor de uñas en PDF</p>
+      <p class="mt-1 text-sm text-ink-2">
+        1 página, A4 o carta · 2 plantillas para el largo · barras de 6.5 a 16 mm para el ancho ·
+        regla y contorno de tarjeta para comprobar
+      </p>
+    </div>
+    <a
+      href="/es/medidor-de-unas-para-imprimir.pdf"
+      download="medidor-de-unas.pdf"
+      class="btn btn-solid shrink-0"
+    >
+      <Icon name="lucide:download" class="size-5" aria-hidden="true" />
+      Descargar el PDF
+    </a>
+  </div>
+
+  <h2>Cómo imprimirlo en tamaño real</h2>
+  <ol>
+    <li>Abre el PDF y elige imprimir.</li>
+    <li>
+      En <strong>Escala</strong>, elige <strong>100%</strong> o <strong>Tamaño real</strong>, y
+      desactiva <strong>Ajustar a la página</strong>.
+    </li>
+    <li>
+      Pon una tarjeta de banco sobre el contorno de la hoja y mide la regla impresa con una regla de
+      verdad. Si la tarjeta encaja y la regla mide 10 cm, las medidas son correctas.
+    </li>
+  </ol>
+
+  <h2>Medir el largo de las uñas</h2>
+  <p>
+    La hoja trae dos plantillas para recortar, una para el pulgar y otra para los demás dedos. Abajo
+    tienen una curva donde entra la yema.
+  </p>
+  <ol>
+    <li>Recorta la plantilla, también la curva. En cartulina o plastificada aguanta más usos.</li>
+    <li>Métela por debajo de la uña hasta que la curva toque la piel, sin apretar.</li>
+    <li>
+      Mira en qué línea termina la punta. A la izquierda están los milímetros y a la derecha el
+      número de largo.
+    </li>
+  </ol>
+  <p>
+    Si haces uñas acrílicas o de gel, usa la misma línea en los dedos de las dos manos antes de
+    limar la forma. Así quedan parejas sin calcular a ojo.
+  </p>
+
+  <h2>Largo de uñas por número, en centímetros</h2>
+  <div class="table-wrap">
+    <table class="size-table">
+      <caption class="sr-only">
+        Largo de uñas del 1 al 7 en centímetros, milímetros y pulgadas
+      </caption>
+      <thead>
+        <tr>
+          <th scope="col">Largo</th>
+          <th scope="col">Centímetros</th>
+          <th scope="col">Milímetros</th>
+          <th scope="col">Pulgadas</th>
+        </tr>
+      </thead>
+      <tbody>
+        {NAIL_LENGTHS.map(({ number, mm }) => (
+          <tr id={`largo-${number}`}>
+            <th scope="row">{number}</th>
+            <td class="num">{one(mm / 10)} cm</td>
+            <td class="num">{mm} mm</td>
+            <td class="num">{two(mm / 25.4)}"</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  <p>
+    Es la parte que sobresale del dedo. Estos números son una costumbre de los salones, no una
+    norma. Del 1 al 5 coinciden dos guías que comparamos; el 6 y el 7 solo aparecen en una. Cada
+    salón, marca de tips o maestra puede moverlos unos milímetros, así que al pedir un largo di
+    también los centímetros.
+  </p>
+
+  <h2>Medir el ancho para uñas press on</h2>
+  <p>
+    Las uñas press on y los tips se eligen por el ancho. Apoya el dedo sobre las barras impresas,
+    mira desde arriba y busca la que sea tan ancha como tu uña en su parte más ancha. Anota los
+    milímetros de los diez dedos en la tabla del final de la hoja: la mano derecha y la izquierda no
+    siempre son iguales.
+  </p>
+  <p>
+    Después compara tus números con la tabla de la marca o de la persona que te las hace, porque la
+    talla 3 de una marca puede ser la 4 de otra. Si tu medida queda entre dos, elige la más ancha y
+    lima un poco los lados.
+  </p>
+  <p>
+    <strong>Pregunta cómo midieron la tabla.</strong> Las barras dan el ancho recto, visto desde
+    arriba. Hay tablas que dan el ancho con cinta adhesiva pegada sobre la curva de la uña, y ese
+    número siempre es mayor. Si te piden la medida con cinta, pégala, marca los bordes y mídela con
+    la regla de la hoja.
+  </p>
+
+  <h2>Preguntas frecuentes</h2>
+  <FaqList faqs={faqs} />
+
+  <p>
+    ¿También necesitas la talla de un anillo? Está el{' '}
+    <a href="/es/medidor-de-anillos-para-imprimir">medidor de anillos para imprimir</a> y el{' '}
+    <a href="/es">medidor de anillos en pantalla</a>.
+  </p>
+</DocLayout>

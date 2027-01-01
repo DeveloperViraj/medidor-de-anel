@@ -136,7 +136,9 @@ export const UI: Record<Lang, Ui> = {
       { href: '/es/como-saber-mi-talla-de-anillo', label: 'Cómo medir' },
       { href: '/es/medidor-de-anillos-para-imprimir', label: 'Para imprimir' },
     ],
-    guideNav: [],
+    guideNav: [
+      { href: '/es/medidor-de-unas-para-imprimir', label: 'Medidor de uñas para imprimir' },
+    ],
     aboutNav: [
       { href: '/es/acerca', label: 'Acerca del sitio' },
       { href: '/es/privacidad', label: 'Privacidad' },
