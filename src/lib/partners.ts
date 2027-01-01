@@ -10,8 +10,8 @@ export interface Partner {
   name: string;
   /** The advertiser's Awin ID (awinmid). */
   awinMerchantId: number;
-  /** Where links land: rings in general and bracelets, when the shop has such pages, and alianças. */
-  pages: { aneis?: string; aliancas: string; pulseiras?: string };
+  /** Where links land: alianças, and the other kinds of ring and bracelets when the shop has a page. */
+  pages: { aneis?: string; aneisDePrata?: string; aliancas: string; pulseiras?: string };
 }
 
 export const PARTNERS = {
@@ -49,6 +49,7 @@ export const PARTNERS = {
     awinMerchantId: 124930,
     pages: {
       aneis: 'https://www.ivanjoias.com.br/joias/categorias/aneis',
+      aneisDePrata: 'https://www.ivanjoias.com.br/aneis-de-prata',
       aliancas: 'https://www.ivanjoias.com.br/casamento/aliancas',
       pulseiras: 'https://www.ivanjoias.com.br/joias/categorias/pulseiras',
     },

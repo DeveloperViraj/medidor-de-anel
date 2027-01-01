@@ -1,0 +1,351 @@
+---
+/**
+ * The number on a Shein, AliExpress or Shopee listing in, the ring it means out; or your own ring
+ * in, the size to order out. Portuguese, Spanish and Italian.
+ */
+import { langOf, type Lang } from '../i18n/lang';
+
+const WORDS: Record<
+  Lang,
+  Record<'kind' | 'listing' | 'national' | 'diameter' | 'number', string>
+> = {
+  pt: {
+    kind: 'O que você tem?',
+    listing: 'O número do anúncio',
+    national: 'O meu aro no Brasil',
+    diameter: 'O diâmetro de um anel que me serve',
+    number: 'Número',
+  },
+  es: {
+    kind: '¿Qué tienes?',
+    listing: 'La talla que veo en la tienda',
+    national: 'Mi talla de España, Chile o Argentina',
+    diameter: 'El diámetro de un anillo que me queda bien',
+    number: 'Número',
+  },
+  it: {
+    kind: 'Che cosa vuoi convertire?',
+    listing: "Il numero dell'annuncio",
+    national: 'La mia misura italiana',
+    diameter: 'Il diametro di un anello che mi va bene',
+    number: 'Numero',
+  },
+};
+
+const lang = langOf(Astro.url.pathname);
+const t = WORDS[lang];
+---
+
+<div class="conv" data-listing={lang}>
+  <div class="grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,11rem)] sm:items-end">
+    <label class="block min-w-0">
+      <span class="mb-1.5 block text-sm font-semibold text-ink-2">{t.kind}</span>
+      <select class="field" autocomplete="off" data-kind>
+        <option value="listing">{t.listing}</option>
+        <option value="national">{t.national}</option>
+        <option value="diameter">{t.diameter}</option>
+      </select>
+    </label>
+    <label class="block min-w-0">
+      <span class="mb-1.5 block text-sm font-semibold text-ink-2">{t.number}</span>
+      <input type="text" autocomplete="off" class="field" placeholder="7" data-number />
+    </label>
+  </div>
+  <p class="conv-msg" data-msg aria-live="polite"></p>
+  <p class="sr-only" role="status" data-status></p>
+  <div data-cards></div>
+  <template data-card>
+    <section class="conv-out mt-4 first:mt-0">
+      <p class="eyebrow" data-title></p>
+      <p class="conv-aro">
+        <span class="text-2xl text-ink-2" data-label></span>
+        <span class="num" data-size></span>
+      </p>
+      <p class="text-sm text-ink-2" data-note></p>
+      <dl class="conv-grid sm:grid-cols-3" data-cells></dl>
+    </section>
+  </template>
+</div>
+
+<script>
+  import { sizeIn } from '../lib/countries';
+  import { formatter, parseDecimal } from '../lib/format';
+  import { diameterTableMm, readListing, sizeToOrder } from '../lib/listing';
+  import type { Order, ReadAs, Reading } from '../lib/listing';
+  import {
+    aroScaleBFromCircumference,
+    circumferenceFromDiameter,
+    circumferenceFromSystem,
+    circumferenceFromUs,
+    diameterFromCircumference,
+    formatUs,
+    nearestAro,
+    sizeFromCircumference,
+  } from '../lib/sizes';
+
+  interface Card {
+    title: string;
+    label: string;
+    size: string;
+    note: string;
+    cells: [name: string, value: string][];
+  }
+
+  interface Language {
+    bad: { listing: string; national: string; diameter: string };
+    /** No import shop has a size near this ring. */
+    none: string;
+    read: (reading: Reading, only: boolean) => Card;
+    /** `byNumber` when they typed their size, which depends on the shop, and not a measurement. */
+    order: (order: Order, circumferenceMm: number, byNumber: boolean) => Card;
+  }
+
+  const comma = formatter(',');
+  const point = formatter('.');
+  /** Below this, "a bit bigger around" is a difference nobody feels. */
+  const SAME_MM = 0.5;
+  const usDiameter = (us: number): number => diameterFromCircumference(circumferenceFromUs(us));
+
+  const pt: Language = {
+    bad: {
+      listing: 'Digite o número como está no anúncio, por exemplo 7, 18 ou 54.',
+      national: 'Digite o aro que você usa, por exemplo 16.',
+      diameter: 'Digite a medida por dentro do anel em milímetros, por exemplo 17,3.',
+    },
+    none: 'Os anúncios de fora quase não têm esse tamanho. Procure um anel ajustável ou feito sob encomenda.',
+    read: ({ as, circumferenceMm }, only) => {
+      const size = sizeFromCircumference(circumferenceMm);
+      const us = sizeIn('us', circumferenceMm);
+      const other = nearestAro(aroScaleBFromCircumference(circumferenceMm));
+      const titles: Record<ReadAs, string> = {
+        us: only ? 'Tamanho americano' : 'Se for tamanho americano, comum em anúncio de fora',
+        diameter: only ? 'Diâmetro por dentro' : 'Se for o diâmetro em mm, comum em kits',
+        national: 'Se o vendedor for do Brasil e usar o aro',
+        circumference: 'Volta em mm, a numeração europeia',
+      };
+      const close = size.aro.between
+        ? `Fica entre o aro ${size.aro.between[0]} e o ${size.aro.between[1]}. `
+        : '';
+      return {
+        title: titles[as],
+        label: 'Aro',
+        size: String(size.aro.aro),
+        note:
+          as === 'national'
+            ? `É o próprio número. Mas confira os milímetros: se a loja numera pelo diâmetro, o anel é menor, com ${comma(diameterTableMm(circumferenceMm))} mm por dentro.`
+            : `${close}Algumas joalherias do Brasil usam outra tabela, em que ele seria o aro ${other.between?.join(' ou ') ?? other.aro}.`,
+        cells: [
+          ['Diâmetro por dentro', `${comma(size.diameterMm)} mm`],
+          ['Volta', `${comma(circumferenceMm)} mm`],
+          ['EUA', us.between?.join(' ou ') ?? us.size],
+        ],
+      };
+    },
+    order: ({ whole, half, extraMm, rare }, circumferenceMm, byNumber) => {
+      const own = `${comma(diameterFromCircumference(circumferenceMm))} mm`;
+      const gap = `${comma(Math.abs(extraMm))} mm`;
+      const fit =
+        Math.abs(extraMm) < SAME_MM
+          ? 'É praticamente o tamanho do seu anel.'
+          : extraMm > 0
+            ? `Fica ${gap} maior na volta do que o seu anel, para não apertar.`
+            : `Fica ${gap} menor na volta do que o seu anel, diferença que quase não se sente.`;
+      const halves =
+        half === whole ? '' : ` Se o anúncio tiver meio número, peça o ${formatUs(half)}.`;
+      const check = byNumber
+        ? ` Confira se o seu anel tem mesmo ${own} por dentro: em algumas lojas, o mesmo aro é um anel menor.`
+        : '';
+      return {
+        title: 'Peça no anúncio',
+        label: 'Tamanho',
+        size: String(whole),
+        note: fit + halves + (rare ? ' Poucos anúncios têm esse número.' : '') + check,
+        cells: [
+          ['Diâmetro desse tamanho', `${comma(usDiameter(whole))} mm`],
+          ['Diâmetro do seu anel', own],
+          ['Com meio número', formatUs(half)],
+        ],
+      };
+    },
+  };
+
+  const es: Language = {
+    bad: {
+      listing: 'Escribe la talla como aparece en la tienda, por ejemplo 7, 18 o 54.',
+      national: 'Escribe tu talla, por ejemplo 14.',
+      diameter: 'Escribe la medida por dentro del anillo en milímetros, por ejemplo 17.3.',
+    },
+    none: 'Casi ningún anillo de estas tiendas viene en esa talla. Busca uno ajustable o hecho a medida.',
+    read: ({ as, circumferenceMm }, only) => {
+      const us = sizeIn('us', circumferenceMm);
+      const spain = sizeIn('spain', circumferenceMm);
+      const titles: Record<ReadAs, string> = {
+        us: only ? 'Talla americana' : 'Si es talla americana, común en estas tiendas',
+        diameter: only ? 'Diámetro por dentro' : 'Si es el diámetro en mm, común en sets',
+        national: 'Si el vendedor usa la talla de España',
+        circumference: 'Contorno en mm, la talla europea',
+      };
+      return {
+        title: titles[as],
+        label: 'Diámetro',
+        size: point(diameterFromCircumference(circumferenceMm)),
+        note: 'Es la medida por dentro del anillo, en milímetros. Compárala con la de un anillo que te quede bien.',
+        cells: [
+          ['México, Colombia y EE. UU.', us.between?.join(' o ') ?? us.size],
+          ['España, Chile y Argentina', spain.between?.join(' o ') ?? spain.size],
+          ['Contorno', `${point(circumferenceMm)} mm`],
+        ],
+      };
+    },
+    order: ({ whole, half, extraMm, rare }, circumferenceMm) => {
+      const gap = `${point(Math.abs(extraMm))} mm`;
+      const fit =
+        Math.abs(extraMm) < SAME_MM
+          ? 'Es prácticamente la medida de tu anillo.'
+          : extraMm > 0
+            ? `Tiene ${gap} más de contorno que tu anillo, para que no apriete.`
+            : `Tiene ${gap} menos de contorno que tu anillo, una diferencia que casi no se nota.`;
+      const halves = half === whole ? '' : ` Si hay medias tallas, pide la ${formatUs(half)}.`;
+      return {
+        title: 'Pide en la tienda',
+        label: 'Talla',
+        size: String(whole),
+        note: fit + halves + (rare ? ' Pocos anillos vienen en esa talla.' : ''),
+        cells: [
+          ['Diámetro de esa talla', `${point(usDiameter(whole))} mm`],
+          ['Diámetro de tu anillo', `${point(diameterFromCircumference(circumferenceMm))} mm`],
+          ['Con medias tallas', formatUs(half)],
+        ],
+      };
+    },
+  };
+
+  const it: Language = {
+    bad: {
+      listing: "Scrivi il numero come compare nell'annuncio, per esempio 7, 18 o 54.",
+      national: 'Scrivi la tua misura italiana, per esempio 14.',
+      diameter: "Scrivi la misura interna dell'anello in millimetri, per esempio 17,3.",
+    },
+    none: 'Quasi nessun annuncio ha questa misura. Cerca un anello regolabile o fatto su misura.',
+    read: ({ as, circumferenceMm }, only) => {
+      const size = sizeFromCircumference(circumferenceMm);
+      const titles: Record<ReadAs, string> = {
+        us: only ? 'Misura americana' : 'Se è una misura americana, comune in questi negozi',
+        diameter: only ? 'Diametro interno' : 'Se è il diametro in mm, comune nei set',
+        national: 'Se il venditore usa la misura italiana',
+        circumference: 'Circonferenza in mm, la misura europea',
+      };
+      return {
+        title: titles[as],
+        label: 'In Italia',
+        size: String(size.aro.aro),
+        note: size.aro.between
+          ? `È tra la ${size.aro.between[0]} e la ${size.aro.between[1]} italiana.`
+          : '',
+        cells: [
+          ['Diametro interno', `${comma(size.diameterMm)} mm`],
+          ['Circonferenza', `${comma(circumferenceMm)} mm`],
+          ['Misura europea', String(size.iso)],
+        ],
+      };
+    },
+    order: ({ whole, half, extraMm, rare }, circumferenceMm) => {
+      const gap = `${comma(Math.abs(extraMm))} mm`;
+      const fit =
+        Math.abs(extraMm) < SAME_MM
+          ? 'È praticamente la misura del tuo anello.'
+          : extraMm > 0
+            ? `Ha ${gap} di circonferenza in più del tuo anello, così non stringe.`
+            : `Ha ${gap} di circonferenza in meno del tuo anello, una differenza che quasi non si sente.`;
+      const halves =
+        half === whole ? '' : ` Se l'annuncio ha le mezze misure, scegli la ${formatUs(half)}.`;
+      return {
+        title: "Scegli nell'annuncio",
+        label: 'Misura',
+        size: String(whole),
+        note: fit + halves + (rare ? ' Pochi annunci hanno questo numero.' : ''),
+        cells: [
+          ['Diametro di questa misura', `${comma(usDiameter(whole))} mm`],
+          ['Diametro del tuo anello', `${comma(diameterFromCircumference(circumferenceMm))} mm`],
+          ['Con le mezze misure', formatUs(half)],
+        ],
+      };
+    },
+  };
+
+  const SAY = { pt, es, it };
+
+  const box = document.querySelector<HTMLElement>('[data-listing]');
+  if (box) {
+    const find = <T extends Element>(root: ParentNode, selector: string): T =>
+      root.querySelector<T>(selector)!;
+    const say = SAY[(box.dataset.listing ?? 'pt') as keyof typeof SAY];
+    const kind = find<HTMLSelectElement>(box, '[data-kind]');
+    const input = find<HTMLInputElement>(box, '[data-number]');
+    const msg = find(box, '[data-msg]');
+    const status = find(box, '[data-status]');
+    const list = find(box, '[data-cards]');
+    const template = find<HTMLTemplateElement>(box, '[data-card]');
+    const EXAMPLE = {
+      listing: '7',
+      national: box.dataset.listing === 'pt' ? '16' : '14',
+      diameter: box.dataset.listing === 'es' ? '17.3' : '17,3',
+    };
+
+    const draw = (card: Card): DocumentFragment => {
+      const part = template.content.cloneNode(true) as DocumentFragment;
+      find(part, '[data-title]').textContent = card.title;
+      find(part, '[data-label]').textContent = card.label;
+      find(part, '[data-size]').textContent = card.size;
+      find(part, '[data-note]').textContent = card.note;
+      find(part, '[data-cells]').append(
+        ...card.cells.map(([name, value]) => {
+          const cell = document.createElement('div');
+          const dt = document.createElement('dt');
+          const dd = document.createElement('dd');
+          dt.textContent = name;
+          dd.textContent = value;
+          dd.className = 'num';
+          cell.append(dt, dd);
+          return cell;
+        }),
+      );
+      return part;
+    };
+
+    const update = (): void => {
+      const what = kind.value as keyof typeof EXAMPLE;
+      const typed = input.value;
+      let cards: Card[] = [];
+      let wrong = '';
+      if (what === 'listing') {
+        const readings = readListing(typed);
+        cards = readings.map((reading) => say.read(reading, readings.length === 1));
+      } else {
+        const mm =
+          what === 'national'
+            ? circumferenceFromSystem('aro', typed)
+            : circumferenceFromDiameter(parseDecimal(typed));
+        const order = sizeToOrder(mm);
+        if (order) cards = [say.order(order, mm, what === 'national')];
+        else if (mm >= 38 && mm <= 82) wrong = say.none;
+      }
+      // One digit is the start of a number, not a mistake yet.
+      if (typed.trim().length < 2) wrong = '';
+      else if (!cards.length && !wrong) wrong = say.bad[what];
+      list.replaceChildren(...cards.map(draw));
+      msg.textContent = wrong;
+      // Read out on its own: the cards appear and disappear, which live regions miss.
+      status.textContent = cards
+        .map(({ title, label, size, note }) => `${title}: ${label} ${size}. ${note}`)
+        .join(' ');
+    };
+
+    kind.addEventListener('change', () => {
+      input.placeholder = EXAMPLE[kind.value as keyof typeof EXAMPLE];
+      input.value = '';
+      update();
+    });
+    input.addEventListener('input', update);
+  }
+</script>

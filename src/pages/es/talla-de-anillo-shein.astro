@@ -1,0 +1,233 @@
+---
+import DocLayout from '../../layouts/DocLayout.astro';
+import FaqList from '../../components/FaqList.astro';
+import ListingReader from '../../components/ListingReader.astro';
+import ToolCta from '../../components/ToolCta.astro';
+import { formatter } from '../../lib/format';
+import { ALIEXPRESS_CHART, sizeToOrder } from '../../lib/listing';
+import { absolute, faqPage, webApplication, type Faq } from '../../lib/seo';
+import {
+  circumferenceFromAro,
+  circumferenceFromUs,
+  formatUs,
+  sizeFromCircumference,
+  sizeFromDiameter,
+} from '../../lib/sizes';
+
+const title = 'Talla de anillo en Shein: equivalencia en México y España';
+const description =
+  'Escribe la talla que ves en Shein, AliExpress o Temu y mira su medida en mm. La 7 de Shein suele ser la 7 de México, entre la 14 y la 15 de España.';
+
+const one = formatter('.');
+const listed = (us: number) => sizeFromCircumference(circumferenceFromUs(us));
+const mm = (us: number): string => `${one(listed(us).diameterMm)} mm`;
+const spanish = (us: number): string =>
+  listed(us).aro.between?.join(' o ') ?? String(listed(us).aro.aro);
+/** "es la 17", or "queda entre la 19 y la 20" when the ring sits close to halfway. */
+const named = (us: number): string => {
+  const { between, aro } = listed(us).aro;
+  return between ? `queda entre la ${between[0]} y la ${between[1]}` : `es la ${aro}`;
+};
+
+const sizes = [4, 5, 6, 7, 8, 9, 10, 11, 12, 13].map((number) => ({
+  number,
+  size: listed(number),
+}));
+
+const orders = Array.from({ length: 20 }, (_, i) => i + 9).map((number) => {
+  const circumferenceMm = circumferenceFromAro(number);
+  return {
+    spain: number,
+    diameterMm: sizeFromCircumference(circumferenceMm).diameterMm,
+    order: sizeToOrder(circumferenceMm)!,
+  };
+});
+
+// A set sold as "mix size (15mm-19mm)" on AliExpress.
+const smallest = sizeFromDiameter(15).us;
+const largest = sizeFromDiameter(19).us;
+
+const faqs: Faq[] = [
+  {
+    q: 'La talla 7 de Shein, ¿qué talla es en México?',
+    a: `Casi siempre la misma, la 7. México usa la numeración de Estados Unidos, que es la que suele aparecer en Shein. Es un anillo de ${mm(7)} por dentro.`,
+  },
+  {
+    q: 'La talla 7 de Shein, ¿qué talla es en España?',
+    a: `Si es talla americana, que es lo más común, en España ${named(7)}, más cerca de la ${listed(7).aro.aro}. La 6 ${named(6)}, la 8 ${named(8)}, la 9 ${named(9)} y la 10 ${named(10)}.`,
+  },
+  {
+    q: '¿Cómo saber mi talla de anillo para Shein?',
+    a: 'Mide por dentro un anillo que ya te quede bien, de borde a borde, en milímetros. Con 16.5 mm te toca la 6, con 17.3 mm la 7, con 18.1 mm la 8 y con 19 mm la 9. Antes de pagar, compara con la guía de tallas del producto.',
+  },
+  {
+    q: '¿Qué significa talla 17, 18 o 19 en un anillo de Shein o AliExpress?',
+    a: 'Suele ser el diámetro por dentro en milímetros, común en los sets con varios anillos. Un anillo de 18 mm queda cerca de la talla 8 de México y entre la 16 y la 17 de España. Si el vendedor es español, puede ser la talla española.',
+  },
+  {
+    q: '¿AliExpress y Temu usan las mismas tallas?',
+    a: 'Por lo general sí, las americanas. En la tabla que AliExpress muestra en sus páginas de anillos, la 7 tiene 54.4 mm de contorno, que es la 7 americana. Cada vendedor puede usar la suya, así que revisa los milímetros.',
+  },
+];
+---
+
+<DocLayout
+  title={title}
+  heading="Talla de anillo en Shein"
+  description={description}
+  schema={[
+    webApplication({
+      lang: 'es',
+      url: absolute('/es/talla-de-anillo-shein'),
+      name: 'Conversor de tallas de anillo de tiendas en línea',
+      description,
+    }),
+    faqPage(absolute('/es/talla-de-anillo-shein'), faqs),
+  ]}
+  wide
+>
+  <ListingReader slot="tool" />
+
+  <p>
+    En los anillos sueltos de Shein, AliExpress y Temu, los números del 5 al 13 suelen ser{' '}
+    <strong>tallas americanas</strong>, las mismas que se usan en México y Colombia. En España,
+    Chile y Argentina la numeración es otra: la 7 {named(7)}. En los sets con varios anillos, un 17
+    o un 18 suele ser el <strong>diámetro en milímetros</strong>.
+  </p>
+
+  <h2>Tabla de tallas de anillos de Shein y AliExpress</h2>
+  <div class="cmp-wrap">
+    <table class="cmp">
+      <thead>
+        <tr>
+          <th scope="col">Tienda, México y EE.&nbsp;UU.</th>
+          <th scope="col">España, Chile y Argentina</th>
+          <th scope="col">Diámetro</th>
+          <th scope="col">Contorno</th>
+        </tr>
+      </thead>
+      <tbody>
+        {sizes.map(({ number, size }) => (
+          <tr>
+            <th scope="row" class="num">
+              {number}
+            </th>
+            <td class="num">{spanish(number)}</td>
+            <td class="num">{one(size.diameterMm)} mm</td>
+            <td class="num">{one(size.circumferenceMm)} mm</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  <p>
+    Son las medidas de la talla americana, no una tabla oficial de Shein. Las comparamos con la
+    tabla que AliExpress muestra en sus páginas de anillos y coinciden de la 5 a la 12. Las medias
+    tallas y otros países están en la{' '}
+    <a href="/es/tabla-de-tallas-de-anillos">tabla de tallas de anillos</a>.
+  </p>
+
+  <h2>De tu talla de España a la que debes pedir</h2>
+  <p>
+    Sirve también para Chile y Argentina. Si tu talla cae entre dos números, la tabla elige el
+    mayor: un anillo que gira un poco se puede usar, y uno que no pasa del nudillo, no. Solo elige
+    el menor cuando ese anillo tiene, como máximo, 0.6 mm menos de contorno que el tuyo.
+  </p>
+  <div class="cmp-wrap">
+    <table class="cmp">
+      <thead>
+        <tr>
+          <th scope="col">Tu talla</th>
+          <th scope="col">Pide la</th>
+          <th scope="col">Con medias tallas</th>
+          <th scope="col">Diámetro de tu anillo</th>
+        </tr>
+      </thead>
+      <tbody>
+        {orders.map((row) => (
+          <tr>
+            <th scope="row" class="num">
+              {row.spain}
+            </th>
+            <td class="num">{row.order.whole}</td>
+            <td class="num">{formatUs(row.order.half)}</td>
+            <td class="num">{one(row.diameterMm)} mm</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+
+  <h2>Talla de anillo en China y Hong Kong</h2>
+  <p>
+    China tiene su propia numeración, y Hong Kong otra. Se usan en las tiendas de allá. Los números
+    del 5 al 13 que ves en Shein, AliExpress y Temu suelen ser tallas americanas. Según la tabla de
+    AliExpress, la talla 8 americana es la 16 en China y la 18 en Hong Kong:
+  </p>
+  <div class="cmp-wrap">
+    <table class="cmp">
+      <thead>
+        <tr>
+          <th scope="col">Talla americana</th>
+          <th scope="col">China</th>
+          <th scope="col">Hong Kong</th>
+          <th scope="col">España</th>
+          <th scope="col">Contorno</th>
+        </tr>
+      </thead>
+      <tbody>
+        {ALIEXPRESS_CHART.map((row) => (
+          <tr>
+            <th scope="row" class="num">
+              {row.size}
+            </th>
+            <td class="num">{row.china}</td>
+            <td class="num">{row.hongKong}</td>
+            <td class="num">{spanish(row.size)}</td>
+            <td class="num">{one(row.circumferenceMm)} mm</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+
+  <h2>Cómo revisar antes de pagar</h2>
+  <ol>
+    <li>
+      <strong>Abre la guía de tallas del producto</strong> y busca la columna en milímetros. Si los
+      valores en mm van de 14 a 23, es el diámetro por dentro. Si van de 45 a 72, es el contorno.
+      Las columnas de China y Hong Kong no están en milímetros.
+    </li>
+    <li>
+      <strong>Mide un anillo que ya te quede bien</strong> en el dedo donde vas a usar el nuevo.
+      Mídelo por dentro, de borde a borde, con el <a href="/es#medidor">medidor en pantalla</a> o
+      con una regla.
+    </li>
+    <li>
+      <strong>Compara los milímetros.</strong> Hasta 0.2 mm de diámetro casi no se nota. Con 0.8 mm
+      ya es una talla americana completa.
+    </li>
+    <li>
+      <strong>Lee las reseñas.</strong> Quien ya compró suele contar si el anillo llegó chico o
+      grande.
+    </li>
+    <li>
+      <strong>Si el anillo es ancho, sube un poco.</strong> Una banda ancha aprieta más que una
+      delgada de la misma talla.
+    </li>
+  </ol>
+  <p>
+    En los sets, mira el rango de medidas. Un set de 15 a 19 mm trae anillos de la talla {smallest}{' '}
+    a la {largest} de México, así que solo algunos te quedarán en cada dedo.
+  </p>
+
+  <ToolCta title="¿Todavía no sabes tu talla?" />
+
+  <h2>Preguntas frecuentes</h2>
+  <FaqList faqs={faqs} />
+
+  <p class="text-sm text-ink-3">
+    Shein, AliExpress y Temu son marcas de sus dueños. Este sitio es independiente y las medidas son
+    solo una orientación.
+  </p>
+</DocLayout>

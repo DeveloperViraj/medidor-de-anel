@@ -1,0 +1,127 @@
+import { describe, expect, it } from 'vitest';
+import { ALIEXPRESS_CHART, diameterTableMm, readListing, sizeToOrder } from './listing';
+import { circumferenceFromUs, sizeFromCircumference } from './sizes';
+
+const kinds = (input: string) => readListing(input).map((reading) => reading.as);
+
+describe('numbers on import listings', () => {
+  it('matches the chart AliExpress shows, size by size', () => {
+    for (const { size, circumferenceMm } of ALIEXPRESS_CHART)
+      expect(Math.abs(circumferenceFromUs(size) - circumferenceMm), `US ${size}`).toBeLessThan(0.1);
+  });
+
+  it('turns a 7 into the standard aro 14', () => {
+    const [first] = readListing('7');
+    expect(first.as).toBe('us');
+    const size = sizeFromCircumference(first.circumferenceMm);
+    expect(size.aro.aro).toBe(14);
+    expect(size.diameterMm).toBeCloseTo(17.32, 2);
+  });
+
+  it('gives every meaning the number can have', () => {
+    expect(kinds('7')).toEqual(['us']);
+    expect(kinds('9')).toEqual(['us', 'national']);
+    expect(kinds('12')).toEqual(['us', 'national']);
+    expect(kinds('14')).toEqual(['us', 'national']);
+    expect(kinds('15')).toEqual(['diameter', 'national']);
+    expect(kinds('18')).toEqual(['diameter', 'national']);
+    expect(kinds('24')).toEqual(['diameter', 'national']);
+    expect(kinds('28')).toEqual(['national']);
+    expect(kinds('54')).toEqual(['circumference']);
+  });
+
+  it('lets a unit or a decimal settle it', () => {
+    expect(kinds('US 14')).toEqual(['us']);
+    expect(kinds('14mm')).toEqual(['diameter']);
+    expect(kinds('14,5')).toEqual(['diameter']);
+    expect(kinds('18mm')).toEqual(['diameter']);
+    expect(kinds('18 mm')).toEqual(['diameter']);
+    expect(kinds('17,3')).toEqual(['diameter']);
+    expect(kinds('54 mm')).toEqual(['circumference']);
+    expect(kinds('US 9')).toEqual(['us']);
+    expect(kinds('us9')).toEqual(['us']);
+    expect(kinds('9 US')).toEqual(['us']);
+    expect(kinds('EUA 10')).toEqual(['us']);
+    expect(kinds('#7')).toEqual(['us']);
+    expect(kinds('aro 18')).toEqual(['national']);
+  });
+
+  it('reads the ways people copy a size', () => {
+    for (const typed of ['T7', 'nº 7', 'tam 7', 'Tamanho: 7', 'talla 7', 'taglia 7', 'EE. UU. 7'])
+      expect(kinds(typed), typed).toEqual(['us']);
+    expect(readListing('5,4 cm')[0]).toEqual({ as: 'circumference', circumferenceMm: 54 });
+    expect(kinds('1,73 cm')).toEqual(['diameter']);
+    expect(kinds('17.3 mm.')).toEqual(['diameter']);
+  });
+
+  it('reads halves however they are written', () => {
+    for (const typed of ['7.5', '7,5', '7½', '7 1/2'])
+      expect(readListing(typed)[0]?.circumferenceMm, typed).toBeCloseTo(circumferenceFromUs(7.5));
+  });
+
+  it('reads a number that is still being typed', () => {
+    expect(kinds('7,')).toEqual(['us']);
+    expect(kinds('17.')).toEqual(['diameter', 'national']);
+  });
+
+  it('returns nothing for what is not a ring size', () => {
+    for (const typed of [
+      '',
+      ' ',
+      'abc',
+      '0',
+      '2',
+      '40',
+      '43',
+      '80',
+      '540',
+      '-7',
+      '7.3',
+      'P',
+      'N',
+      '8-9',
+      '6/7',
+      '16cm',
+      'aro 54',
+      'mm',
+      'us',
+    ])
+      expect(kinds(typed), typed).toEqual([]);
+  });
+});
+
+it('knows a diameter-table aro is the smaller ring', () => {
+  // Ivan Joias lists its aro 18 at 17.6 mm; the standard aro 18 is 18.5 mm.
+  expect(diameterTableMm(58)).toBeCloseTo(17.47, 2);
+});
+
+describe('the size to order', () => {
+  const order = (aro: number) => sizeToOrder(aro + 40);
+
+  it('picks the whole size that does not pinch', () => {
+    expect(order(12)?.whole).toBe(6);
+    expect(order(13)?.whole).toBe(7);
+    expect(order(14)?.whole).toBe(7);
+    expect(order(15)?.whole).toBe(7);
+    expect(order(16)?.whole).toBe(8);
+    expect(order(17)?.whole).toBe(8);
+    expect(order(18)?.whole).toBe(9);
+  });
+
+  it('never goes more than 0.64 mm tighter around than the ring', () => {
+    for (let mm = 45; mm <= 72; mm += 0.1) {
+      const found = sizeToOrder(mm);
+      if (!found) continue;
+      expect(found.extraMm, mm.toFixed(1)).toBeGreaterThan(-0.65);
+      expect(found.extraMm, mm.toFixed(1)).toBeLessThan(1.93);
+    }
+  });
+
+  it('offers the half size, and says when few listings have the ring', () => {
+    expect(order(16)).toMatchObject({ whole: 8, half: 7.5, rare: false });
+    expect(order(17)).toMatchObject({ whole: 8, half: 8 });
+    expect(order(28)?.rare).toBe(true);
+    expect(order(5)?.rare).toBe(true);
+    expect(order(40)).toBeNull();
+  });
+});

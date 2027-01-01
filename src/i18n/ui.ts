@@ -86,6 +86,7 @@ export const UI: Record<Lang, Ui> = {
       { href: '/medidor-de-dedo-online', label: 'Medidor de dedo' },
       { href: '/tamanho-de-pulseira', label: 'Tamanho de pulseira' },
       { href: '/fita-metrica-para-imprimir', label: 'Fita métrica para imprimir' },
+      { href: '/tamanho-de-anel-shein-china', label: 'Tamanho de anel na Shein' },
       { href: '/converter-tamanho-de-anel', label: 'Converter tamanho' },
       {
         href: '/por-que-o-aro-muda-de-loja-para-loja',
@@ -139,6 +140,7 @@ export const UI: Record<Lang, Ui> = {
       { href: '/es/medidor-de-anillos-para-imprimir', label: 'Para imprimir' },
     ],
     guideNav: [
+      { href: '/es/talla-de-anillo-shein', label: 'Talla de anillo en Shein' },
       { href: '/es/medidor-de-unas-para-imprimir', label: 'Medidor de uñas para imprimir' },
       { href: '/es/medidor-de-muneca-para-pulseras', label: 'Medidor de muñeca para pulseras' },
       { href: '/es/cinta-metrica-para-imprimir', label: 'Cinta métrica para imprimir' },
@@ -184,7 +186,7 @@ export const UI: Record<Lang, Ui> = {
       { href: '/it/come-misurare-un-anello', label: 'Come misurare' },
       { href: '/it/misuratore-anelli-da-stampare', label: 'Da stampare' },
     ],
-    guideNav: [],
+    guideNav: [{ href: '/it/misura-anello-shein', label: 'Misura anello Shein e cinese' }],
     aboutNav: [
       { href: '/it/informazioni', label: 'Informazioni sul sito' },
       { href: '/it/privacy', label: 'Privacy' },

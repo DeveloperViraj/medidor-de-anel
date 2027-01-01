@@ -1,0 +1,314 @@
+---
+import DocLayout from '../layouts/DocLayout.astro';
+import FaqList from '../components/FaqList.astro';
+import ListingReader from '../components/ListingReader.astro';
+import PartnerShops from '../components/PartnerShops.astro';
+import ToolCta from '../components/ToolCta.astro';
+import { formatMm } from '../lib/format';
+import { ALIEXPRESS_CHART, sizeToOrder } from '../lib/listing';
+import { awinLink, PARTNERS } from '../lib/partners';
+import { absolute, faqPage, webApplication, type Faq } from '../lib/seo';
+import { SHOPS, shopNumber, sizeInShop } from '../lib/shops';
+import {
+  circumferenceFromAro,
+  circumferenceFromUs,
+  formatUs,
+  sizeFromCircumference,
+  sizeFromDiameter,
+} from '../lib/sizes';
+
+const title = 'Tamanho de Anel na Shein e na China: Qual É o Aro no Brasil';
+const description =
+  'Digite o número do anúncio da Shein, AliExpress, Temu ou Shopee e veja o aro no Brasil. O 7 costuma ser o aro 14. Com tabela em mm para não errar.';
+
+const listed = (us: number) => sizeFromCircumference(circumferenceFromUs(us));
+const aro = (us: number): number => listed(us).aro.aro;
+const aros = (us: number): string => listed(us).aro.between?.join(' ou ') ?? String(aro(us));
+/** "no aro 17", or "entre o aro 19 e o 20" when the ring sits close to halfway. */
+const named = (us: number): string => {
+  const { between, aro: nearest } = listed(us).aro;
+  return between ? `entre o aro ${between[0]} e o ${between[1]}` : `no aro ${nearest}`;
+};
+const mm = (us: number): string => `${formatMm(listed(us).diameterMm)} mm`;
+
+const sizes = [4, 5, 6, 7, 8, 9, 10, 11, 12, 13].map((number) => ({
+  number,
+  size: listed(number),
+}));
+
+const orders = Array.from({ length: 20 }, (_, i) => i + 9).map((number) => {
+  const circumferenceMm = circumferenceFromAro(number);
+  return {
+    aro: number,
+    diameterMm: sizeFromCircumference(circumferenceMm).diameterMm,
+    order: sizeToOrder(circumferenceMm)!,
+  };
+});
+const order = (number: number) => sizeToOrder(circumferenceFromAro(number))!;
+
+/** What each shop here calls the ring sold abroad as a 7. */
+const seven = SHOPS.map((shop) => {
+  const answer = sizeInShop(circumferenceFromUs(7), shop.rows);
+  const number =
+    answer.kind === 'between'
+      ? `entre ${shopNumber(shop, answer.low)} e ${shopNumber(shop, answer.high)}`
+      : answer.kind === 'fit'
+        ? shopNumber(shop, answer.row)
+        : '—';
+  return { name: shop.name, number };
+});
+
+const aroOfMm = (diameterMm: number): string => {
+  const { between, aro: nearest } = sizeFromDiameter(diameterMm).aro;
+  return between?.join(' ou ') ?? String(nearest);
+};
+
+// A set sold as "mix size (15mm-19mm)" on AliExpress.
+const smallest = sizeFromDiameter(15).aro.aro;
+const largest = sizeFromDiameter(19).aro.aro;
+
+const faqs: Faq[] = [
+  {
+    q: 'Tamanho de anel 7 na China é qual aro no Brasil?',
+    a: `O 7 dos anúncios da Shein, do AliExpress e da Temu costuma ser o tamanho americano: ${mm(7)} por dentro, ${formatMm(circumferenceFromUs(7))} mm de volta. No Brasil, fica ${named(7)}, mais perto do ${aro(7)}, na tabela da maioria das joalherias.`,
+  },
+  {
+    q: 'E os tamanhos 6, 8, 9 e 10 da Shein?',
+    a: `Na numeração americana, a mais comum nesses anúncios, o 6 cai ${named(6)}; o 8, ${named(8)}; o 9, ${named(9)}; e o 10, ${named(10)}. A conta vale para a tabela da maioria das joalherias do Brasil. Confira também os milímetros no anúncio, porque cada vendedor pode ter a sua tabela.`,
+  },
+  {
+    q: 'Uso aro 18. Que tamanho de anel peço na Shein?',
+    a: `O aro 18 fica entre o 8 e o 9 dos anúncios. Se houver meio número, peça o ${formatUs(order(18).half)}. Se só houver inteiros, peça o ${order(18).whole}, que não aperta. Para os aros 16 e 17, peça o ${order(16).whole}.`,
+  },
+  {
+    q: 'O que é anel tamanho 17, 18 ou 19 em um anúncio?',
+    a: `Em anúncio de fora, costuma ser o diâmetro por dentro em milímetros, comum em kits com vários anéis. Um anel de 17 mm é o aro ${aroOfMm(17)}, um de 18 mm é o ${aroOfMm(18)} e um de 19 mm é o ${aroOfMm(19)}. Se o vendedor for brasileiro, pode ser o próprio aro. Na dúvida, pergunte a medida em mm.`,
+  },
+  {
+    q: 'Qual numeração a Shopee usa?',
+    a: 'Depende do vendedor. Loja do Brasil costuma anunciar o aro, com números de 10 a 30. Anúncio com envio internacional costuma usar o tamanho americano, de 5 a 13. Veja de onde o produto sai antes de escolher.',
+  },
+  {
+    q: 'Anel ajustável serve em qualquer dedo?',
+    a: 'Não em qualquer um, mas perdoa erros. Ele é aberto atrás e cede um pouco para cada lado. É uma boa escolha quando o anúncio não mostra medidas em milímetros.',
+  },
+];
+
+// What each shop promises on its own pages; the dates are in src/lib/partners.ts.
+const shops = [
+  {
+    name: PARTNERS.ivanJoias.name,
+    href: awinLink(PARTNERS.ivanJoias, PARTNERS.ivanJoias.pages.aneisDePrata, 'shein-page'),
+    size: 'Anéis de prata 925. A loja numera pelo diâmetro, então o número fica 2 ou 3 acima do aro deste site.',
+    sizeTable: awinLink(
+      PARTNERS.ivanJoias,
+      'https://www.ivanjoias.com.br/tabela-de-aros',
+      'shein-page-tabela',
+    ),
+    terms:
+      'Na compra pela internet, dá para devolver em até 7 dias depois de receber, com o frete por conta da loja.',
+  },
+  {
+    name: PARTNERS.monteCarlo.name,
+    href: awinLink(PARTNERS.monteCarlo, PARTNERS.monteCarlo.pages.aneis, 'shein-page'),
+    size: 'Anéis de ouro e de prata. Usa a mesma numeração deste site: 5,6\u00a0cm de volta é o aro 16.',
+    terms:
+      'Dá para trocar em até 30 dias depois de receber, e a primeira troca não paga envio. Peças gravadas não entram.',
+  },
+];
+---
+
+<DocLayout
+  title={title}
+  heading="Tamanho de anel na Shein e na China"
+  description={description}
+  crumb="Tamanho de anel na Shein"
+  schema={[
+    webApplication({
+      url: absolute('/tamanho-de-anel-shein-china'),
+      name: 'Conversor de tamanho de anel de anúncio',
+      description,
+    }),
+    faqPage(absolute('/tamanho-de-anel-shein-china'), faqs),
+  ]}
+  wide
+>
+  <ListingReader slot="tool" />
+
+  <p>
+    Em anúncio de fora do Brasil, o número quase nunca é o aro. Em anel avulso da Shein, do
+    AliExpress e da Temu, os números de 5 a 13 costumam ser <strong>tamanho americano</strong>: o 7
+    tem {mm(7)} por dentro, que no Brasil fica {named(7)}, mais perto do {aro(7)}. Já em kits com
+    vários anéis, um 17 ou 18 costuma ser o <strong>diâmetro em milímetros</strong>.
+  </p>
+
+  <h2>Tabela: tamanho do anúncio e aro brasileiro</h2>
+  <div class="cmp-wrap">
+    <table class="cmp">
+      <thead>
+        <tr>
+          <th scope="col">Anúncio</th>
+          <th scope="col">Diâmetro</th>
+          <th scope="col">Volta</th>
+          <th scope="col">Aro no Brasil</th>
+        </tr>
+      </thead>
+      <tbody>
+        {sizes.map(({ number, size }) => (
+          <tr>
+            <th scope="row" class="num">
+              {number}
+            </th>
+            <td class="num">{formatMm(size.diameterMm)} mm</td>
+            <td class="num">{formatMm(size.circumferenceMm)} mm</td>
+            <td class="num">{aros(number)}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  <p>
+    As medidas são as do tamanho americano. Conferimos com a tabela que o próprio AliExpress mostra
+    nos anúncios de anel, e ela bate do 5 ao 12: lá o 7 tem 54,4 mm de volta. Meios números e
+    tamanhos europeus estão no <a href="/converter-tamanho-de-anel">conversor de tamanhos</a>.
+  </p>
+
+  <h2>Uso aro 16, 17 ou 18: que tamanho peço?</h2>
+  <p>
+    Aqui a conta é ao contrário. Quando o aro cai entre dois números, a tabela escolhe o maior,
+    porque um anel que gira ainda dá para usar e um que não passa da junta, não. Só fica com o menor
+    quando a diferença não passa de 0,6 mm na volta.
+  </p>
+  <div class="cmp-wrap">
+    <table class="cmp">
+      <thead>
+        <tr>
+          <th scope="col">Seu aro</th>
+          <th scope="col">Peça o</th>
+          <th scope="col">Com meio número</th>
+          <th scope="col">Diâmetro do seu anel</th>
+        </tr>
+      </thead>
+      <tbody>
+        {orders.map((row) => (
+          <tr>
+            <th scope="row" class="num">
+              {row.aro}
+            </th>
+            <td class="num">{row.order.whole}</td>
+            <td class="num">{formatUs(row.order.half)}</td>
+            <td class="num">{formatMm(row.diameterMm)} mm</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+
+  <h2>Por que uns sites dizem aro 14 e outros 16 ou 17</h2>
+  <p>
+    Todos falam do mesmo anel, com {mm(7)} por dentro. O que muda é a tabela da loja brasileira: a
+    maioria numera pela volta do dedo, e algumas pelo diâmetro. Veja como cada loja chamaria o
+    tamanho 7:
+  </p>
+  <div class="cmp-wrap">
+    <table class="cmp">
+      <thead>
+        <tr>
+          <th scope="col">Loja no Brasil</th>
+          <th scope="col">Aro do tamanho 7</th>
+        </tr>
+      </thead>
+      <tbody>
+        {seven.map((shop) => (
+          <tr>
+            <th scope="row">{shop.name}</th>
+            <td class="num">{shop.number}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  <p>
+    Por isso, antes de converter o seu aro, veja de qual loja ele veio. A explicação completa está
+    em <a href="/por-que-o-aro-muda-de-loja-para-loja">por que o aro muda de loja para loja</a>.
+  </p>
+
+  <h2>A China tem numeração própria?</h2>
+  <p>
+    Tem, e Hong Kong tem outra. Elas valem nas lojas de lá, não nos números de 5 a 13 dos anúncios.
+    Um 18 chinês de verdade tem 59,5 mm de volta e aqui fica {named(9)}. Esta é a equivalência que o
+    AliExpress mostra, com o aro daqui ao lado:
+  </p>
+  <div class="cmp-wrap">
+    <table class="cmp">
+      <thead>
+        <tr>
+          <th scope="col">Anúncio</th>
+          <th scope="col">China</th>
+          <th scope="col">Hong Kong</th>
+          <th scope="col">Aro no Brasil</th>
+          <th scope="col">Volta</th>
+        </tr>
+      </thead>
+      <tbody>
+        {ALIEXPRESS_CHART.map((row) => (
+          <tr>
+            <th scope="row" class="num">
+              {row.size}
+            </th>
+            <td class="num">{row.china}</td>
+            <td class="num">{row.hongKong}</td>
+            <td class="num">{aros(row.size)}</td>
+            <td class="num">{formatMm(row.circumferenceMm)} mm</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+
+  <h2>Como conferir antes de pagar</h2>
+  <ol>
+    <li>
+      <strong>Abra a tabela de tamanhos do anúncio</strong> e procure a coluna em milímetros. Nela,
+      um valor entre 14 e 23 é o diâmetro por dentro, e entre 45 e 72 é a volta. Os números das
+      colunas da China e de Hong Kong não são milímetros.
+    </li>
+    <li>
+      <strong>Meça um anel que já serve</strong> no mesmo dedo, com o{' '}
+      <a href="/#medidor">medidor na tela</a> ou com uma régua, por dentro, de borda a borda.
+    </li>
+    <li>
+      <strong>Compare milímetro com milímetro.</strong> Até 0,2 mm de diferença no diâmetro quase
+      não se sente. Com 0,8 mm, já é um tamanho inteiro.
+    </li>
+    <li>
+      <strong>Leia as avaliações.</strong> Quem comprou costuma contar se o anel veio pequeno ou
+      grande.
+    </li>
+    <li>
+      <strong>Em anel largo, suba um pouco.</strong> Uma faixa larga aperta mais do que uma fina do
+      mesmo tamanho.
+    </li>
+  </ol>
+  <p>
+    Nos kits, veja a faixa de tamanhos. Um kit de 15 a 19 mm tem anéis do aro {smallest} ao{' '}
+    {largest}, então só alguns vão servir em cada dedo.
+  </p>
+
+  <ToolCta title="Ainda não sabe o seu tamanho?" />
+
+  <PartnerShops
+    title="Prefere comprar com troca no Brasil?"
+    intro="Estas duas lojas usam aro brasileiro e explicam a troca ou a devolução no próprio site."
+    shops={shops}
+    action="Ver anéis"
+  />
+
+  <h2>Perguntas frequentes</h2>
+  <FaqList faqs={faqs} />
+
+  <p class="text-sm text-ink-3">
+    Shein, AliExpress, Temu, Shopee e as lojas citadas são marcas dos seus donos. Este site é
+    independente, e as medidas servem só de orientação.
+  </p>
+</DocLayout>

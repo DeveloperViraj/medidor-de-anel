@@ -1,0 +1,236 @@
+---
+import DocLayout from '../../layouts/DocLayout.astro';
+import FaqList from '../../components/FaqList.astro';
+import ListingReader from '../../components/ListingReader.astro';
+import ToolCta from '../../components/ToolCta.astro';
+import { formatter } from '../../lib/format';
+import { ALIEXPRESS_CHART, sizeToOrder } from '../../lib/listing';
+import { absolute, faqPage, webApplication, type Faq } from '../../lib/seo';
+import {
+  circumferenceFromAro,
+  circumferenceFromUs,
+  formatUs,
+  sizeFromCircumference,
+  sizeFromDiameter,
+} from '../../lib/sizes';
+
+const title = 'Misura anello Shein e cinese: a cosa corrisponde in Italia';
+const description =
+  "Scrivi il numero dell'annuncio di Shein, AliExpress o Temu e vedi la misura italiana: la misura 7 di Shein di solito è circa una 14. Con tabella in mm.";
+
+const one = formatter(',');
+const listed = (us: number) => sizeFromCircumference(circumferenceFromUs(us));
+const mm = (us: number): string => `${one(listed(us).diameterMm)} mm`;
+const italian = (us: number): string =>
+  listed(us).aro.between?.join(' o ') ?? String(listed(us).aro.aro);
+/** "alla 17 italiana", or "tra la 19 e la 20" when the ring sits close to halfway. */
+const named = (us: number): string => {
+  const { between, aro } = listed(us).aro;
+  return between ? `tra la ${between[0]} e la ${between[1]}` : `alla ${aro}`;
+};
+
+const sizes = [4, 5, 6, 7, 8, 9, 10, 11, 12, 13].map((number) => ({
+  number,
+  size: listed(number),
+}));
+
+const orders = Array.from({ length: 20 }, (_, i) => i + 9).map((number) => {
+  const circumferenceMm = circumferenceFromAro(number);
+  return {
+    italian: number,
+    diameterMm: sizeFromCircumference(circumferenceMm).diameterMm,
+    order: sizeToOrder(circumferenceMm)!,
+  };
+});
+const order = (number: number) => sizeToOrder(circumferenceFromAro(number))!;
+
+// A set sold as "mix size (15mm-19mm)" on AliExpress.
+const smallest = sizeFromDiameter(15).aro.aro;
+const largest = sizeFromDiameter(19).aro.aro;
+
+const faqs: Faq[] = [
+  {
+    q: 'La misura 7 di un anello Shein a cosa corrisponde?',
+    a: `Di solito è una 7 americana: ${mm(7)} di diametro interno. In Italia sta ${named(7)}, più vicina alla ${listed(7).aro.aro}.`,
+  },
+  {
+    q: 'E le misure 6, 8, 9 e 10 di Shein?',
+    a: `Di solito la 6 corrisponde ${named(6)} italiana, la 8 ${named(8)} e la 10 ${named(10)}. La 9 sta ${named(9)}. Controlla anche i millimetri nell'annuncio, perché ogni venditore può avere la sua tabella.`,
+  },
+  {
+    q: 'Porto la 16 italiana. Che misura scelgo su Shein?',
+    a: `Di solito la ${order(16).whole}, oppure la ${formatUs(order(16).half)} se ci sono le mezze misure. Per la 14 italiana scegli la ${order(14).whole}, per la 18 la ${order(18).whole}.`,
+  },
+  {
+    q: 'La misura 9 cinese a cosa corrisponde?',
+    a: 'Dipende da dove la leggi. Negli annunci di Shein, AliExpress e Temu la 9 è di solito una misura americana e sta tra la 19 e la 20 italiana. Nella numerazione usata in Cina, invece, la 9 è un anello da 49,3 mm di circonferenza, cioè circa una 9 italiana.',
+  },
+  {
+    q: 'Che cosa vuol dire misura 17, 18 o 19 in un annuncio?',
+    a: `Di solito è il diametro interno in millimetri, comune nei set con più anelli. Un anello da 18 mm sta tra la 16 e la 17 italiana. Se il venditore è italiano, può essere la misura italiana.`,
+  },
+];
+---
+
+<DocLayout
+  title={title}
+  heading="Misura anello Shein e cinese"
+  description={description}
+  schema={[
+    webApplication({
+      lang: 'it',
+      url: absolute('/it/misura-anello-shein'),
+      name: 'Convertitore delle misure degli annunci',
+      description,
+    }),
+    faqPage(absolute('/it/misura-anello-shein'), faqs),
+  ]}
+  wide
+>
+  <ListingReader slot="tool" />
+
+  <p>
+    Il numero dell'annuncio non è quasi mai la misura italiana. Per un anello singolo su Shein,
+    AliExpress e Temu i numeri da 5 a 13 sono di solito <strong>misure americane</strong>: la 7 ha{' '}
+    {mm(7)} di diametro interno e in Italia sta {named(7)}. Nei set con più anelli, invece, un 17 o
+    un 18 è di solito il <strong>diametro in millimetri</strong>.
+  </p>
+
+  <h2>Tabella misure anelli Shein e AliExpress</h2>
+  <div class="cmp-wrap">
+    <table class="cmp">
+      <thead>
+        <tr>
+          <th scope="col">Annuncio</th>
+          <th scope="col">Italia</th>
+          <th scope="col">Diametro</th>
+          <th scope="col">Circonferenza</th>
+        </tr>
+      </thead>
+      <tbody>
+        {sizes.map(({ number, size }) => (
+          <tr>
+            <th scope="row" class="num">
+              {number}
+            </th>
+            <td class="num">{italian(number)}</td>
+            <td class="num">{one(size.diameterMm)} mm</td>
+            <td class="num">{one(size.circumferenceMm)} mm</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  <p>
+    Sono le misure americane. Le abbiamo confrontate con la tabella che AliExpress mostra negli
+    annunci di anelli, e coincidono dalla 5 alla 12: lì la 7 ha 54,4 mm di circonferenza. Su Shein
+    di solito valgono le stesse misure, ma controlla i millimetri nell'annuncio. Per le mezze misure
+    e per Pandora c'è la <a href="/it/conversione-misure-anelli">conversione delle misure</a>.
+  </p>
+
+  <h2>Dalla misura italiana al numero da scegliere</h2>
+  <p>
+    Quando la tua misura cade tra due numeri, la tabella sceglie il più grande: un anello che gira
+    un po' si può portare, uno che si ferma alla nocca no. Sceglie il più piccolo solo se la
+    differenza non supera 0,6 mm di circonferenza.
+  </p>
+  <div class="cmp-wrap">
+    <table class="cmp">
+      <thead>
+        <tr>
+          <th scope="col">Misura italiana</th>
+          <th scope="col">Scegli la</th>
+          <th scope="col">Con le mezze misure</th>
+          <th scope="col">Diametro del tuo anello</th>
+        </tr>
+      </thead>
+      <tbody>
+        {orders.map((row) => (
+          <tr>
+            <th scope="row" class="num">
+              {row.italian}
+            </th>
+            <td class="num">{row.order.whole}</td>
+            <td class="num">{formatUs(row.order.half)}</td>
+            <td class="num">{one(row.diameterMm)} mm</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+
+  <h2>La numerazione usata in Cina</h2>
+  <p>
+    La Cina ha i suoi numeri, e Hong Kong ne ha altri ancora. Valgono nei negozi del posto, non per
+    i numeri da 5 a 13 degli annunci. Fino al 14 i numeri cinesi sono quasi uguali a quelli
+    italiani, dal 16 in poi sono più bassi di uno o due numeri. Ecco l'equivalenza che mostra
+    AliExpress, con accanto la misura italiana:
+  </p>
+  <div class="cmp-wrap">
+    <table class="cmp">
+      <thead>
+        <tr>
+          <th scope="col">Annuncio</th>
+          <th scope="col">Cina</th>
+          <th scope="col">Hong Kong</th>
+          <th scope="col">Italia</th>
+          <th scope="col">Circonferenza</th>
+        </tr>
+      </thead>
+      <tbody>
+        {ALIEXPRESS_CHART.map((row) => (
+          <tr>
+            <th scope="row" class="num">
+              {row.size}
+            </th>
+            <td class="num">{row.china}</td>
+            <td class="num">{row.hongKong}</td>
+            <td class="num">{italian(row.size)}</td>
+            <td class="num">{one(row.circumferenceMm)} mm</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+
+  <h2>Come controllare prima di pagare</h2>
+  <ol>
+    <li>
+      <strong>Apri la tabella delle taglie dell'annuncio</strong> e cerca la colonna in millimetri.
+      Lì un valore tra 14 e 23 è il diametro interno, uno tra 45 e 72 è la circonferenza. I numeri
+      delle colonne Cina e Hong Kong non sono millimetri.
+    </li>
+    <li>
+      <strong>Misura un anello che ti va già bene</strong> sullo stesso dito. Usa il{' '}
+      <a href="/it#medidor">misuratore sullo schermo</a>, oppure un righello: misura l'interno
+      dell'anello, da bordo a bordo.
+    </li>
+    <li>
+      <strong>Confronta i millimetri.</strong> Fino a 0,2 mm di diametro la differenza quasi non si
+      sente. Con 0,8 mm è già una misura americana intera.
+    </li>
+    <li>
+      <strong>Leggi le recensioni.</strong> Spesso chi ha comprato scrive se l'anello è più piccolo
+      o più grande del previsto.
+    </li>
+    <li>
+      <strong>Se la fascia è larga, scegli una misura un po' più grande.</strong> A parità di
+      misura, una fascia larga stringe più di una sottile.
+    </li>
+  </ol>
+  <p>
+    Nei set controlla la misura più piccola e la più grande. Un set da 15 a 19 mm contiene anelli
+    che in Italia vanno dalla {smallest} alla {largest}, quindi su ogni dito ne andranno bene solo
+    alcuni.
+  </p>
+
+  <ToolCta title="Non conosci ancora la tua misura?" />
+
+  <h2>Domande frequenti</h2>
+  <FaqList faqs={faqs} />
+
+  <p class="text-sm text-ink-3">
+    Shein, AliExpress e Temu sono marchi dei rispettivi titolari. Questo sito è indipendente e le
+    misure sono solo indicative.
+  </p>
+</DocLayout>
