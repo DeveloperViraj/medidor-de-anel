@@ -7,9 +7,9 @@ import { formatCm, formatMm, formatMm2 } from '../lib/format';
 import { absolute, faqPage, type Faq } from '../lib/seo';
 import { aroTable, ARO_MAX, ARO_MIN } from '../lib/sizes';
 
-const title = 'Tabela de Medidas de Anel: Aro em mm e cm (5 ao 35)';
+const title = 'Tabela de Medidas de Anel e Aliança: Aro em mm e cm';
 const description =
-  'Tabela de aro de anel completa, do 5 ao 35: diâmetro interno e volta em mm e cm, tamanho americano, britânico e europeu, e o mesmo aro na tabela por diâmetro.';
+  'Tabela de aro de anel e aliança completa, do 5 ao 35: diâmetro interno e volta em mm e cm, tamanho americano, britânico e europeu, e a tabela por diâmetro.';
 
 // Answers generated from the size engine, so they always match the table.
 const byAro = new Map(aroTable().map((row) => [row.aro, row]));
@@ -24,6 +24,9 @@ const answer = (aro: number): Faq => {
 /** Shortcuts above the table, so nobody has to scroll through thirty rows on a phone. */
 const JUMP = [12, 14, 16, 18, 20, 22, 24, 26];
 
+/** Every second aro, for the short table in centimetres. */
+const BAND_AROS = [12, 14, 16, 18, 20, 22, 24, 26, 28, 30];
+
 const faqs: Faq[] = [
   answer(14),
   answer(16),
@@ -33,7 +36,7 @@ const faqs: Faq[] = [
   answer(24),
   {
     q: 'Como saber o aro pela medida em centímetros?',
-    a: 'Multiplique os centímetros por 10 e tire 40. Uma volta de 5,6 cm é 56 mm, que dá aro 16; 6,2 cm dá aro 22. Se a medida for o diâmetro do anel em milímetros, multiplique por 3,1416 antes.',
+    a: 'Multiplique os centímetros por 10 e tire 40. Uma volta de 5,6 cm é 56 mm, que dá aro 16; 6,2 cm dá aro 22; 7 cm dá aro 30. Se a medida for o diâmetro do anel em milímetros, multiplique por 3,1416 antes.',
   },
 ];
 ---
@@ -98,6 +101,38 @@ const faqs: Faq[] = [
     A última coluna mostra quanto o mesmo número mede nas lojas que usam a{' '}
     <a href="/por-que-o-aro-muda-de-loja-para-loja">tabela por diâmetro</a>, comum em semijoias e
     marketplaces. Na dúvida, compare sempre o diâmetro em milímetros com a tabela da loja.
+  </p>
+
+  <h2 id="alianca">Tamanho de aliança em cm</h2>
+  <p>
+    A numeração de aliança é a mesma do anel, então esta tabela vale para as duas. Alguns tamanhos,
+    pela volta do dedo:
+  </p>
+  <div class="cmp-wrap">
+    <table class="cmp">
+      <thead>
+        <tr>
+          <th scope="col">Volta do dedo</th>
+          <th scope="col">Aro da aliança</th>
+          <th scope="col">Diâmetro interno</th>
+        </tr>
+      </thead>
+      <tbody>
+        {BAND_AROS.map((aro) => byAro.get(aro)!).map((row) => (
+          <tr>
+            <th scope="row" class="num">
+              {formatCm(row.circumferenceMm)} cm
+            </th>
+            <td class="num">{row.aro}</td>
+            <td class="num">{formatMm(row.diameterMm)} mm</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  <p>
+    Aliança larga aperta mais que um anel fino. Veja quanto somar, e como medir os dois dedos, no{' '}
+    <a href="/medidor-de-alianca">medidor de aliança</a>.
   </p>
 
   <h2>Como usar a tabela</h2>

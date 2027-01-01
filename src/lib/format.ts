@@ -36,5 +36,6 @@ export function parseDecimal(input: string): number {
     .trim()
     .replace(/\s*(mm|cm)$/i, '')
     .replace(',', '.');
-  return /^\d+(\.\d+)?$/.test(cleaned) ? Number(cleaned) : Number.NaN;
+  // "16," is somebody halfway through typing 16,5, so it reads as 16.
+  return /^\d+(\.\d*)?$/.test(cleaned) ? Number(cleaned) : Number.NaN;
 }
