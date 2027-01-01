@@ -1,37 +1,67 @@
 ---
 /**
  * The number on a Shein, AliExpress or Shopee listing in, the ring it means out; or your own ring
- * in, the size to order out. Portuguese, Spanish and Italian.
+ * in, the size to order out.
  */
 import { langOf, type Lang } from '../i18n/lang';
 
-const WORDS: Record<
-  Lang,
-  Record<'kind' | 'listing' | 'national' | 'diameter' | 'number', string>
-> = {
+type Kind = 'listing' | 'china' | 'national' | 'diameter';
+
+interface Props {
+  /** What the tool asks for when the page opens; `china` exists in English only. */
+  start?: 'listing' | 'china';
+}
+
+const WORDS: Record<Lang, { kind: string; number: string; options: [Kind, string][] }> = {
   pt: {
     kind: 'O que você tem?',
-    listing: 'O número do anúncio',
-    national: 'O meu aro no Brasil',
-    diameter: 'O diâmetro de um anel que me serve',
     number: 'Número',
+    options: [
+      ['listing', 'O número do anúncio'],
+      ['national', 'O meu aro no Brasil'],
+      ['diameter', 'O diâmetro de um anel que me serve'],
+    ],
   },
   es: {
     kind: '¿Qué tienes?',
-    listing: 'La talla que veo en la tienda',
-    national: 'Mi talla de España, Chile o Argentina',
-    diameter: 'El diámetro de un anillo que me queda bien',
     number: 'Número',
+    options: [
+      ['listing', 'La talla que veo en la tienda'],
+      ['national', 'Mi talla de España, Chile o Argentina'],
+      ['diameter', 'El diámetro de un anillo que me queda bien'],
+    ],
   },
   it: {
     kind: 'Che cosa vuoi convertire?',
-    listing: "Il numero dell'annuncio",
-    national: 'La mia misura italiana',
-    diameter: 'Il diametro di un anello che mi va bene',
     number: 'Numero',
+    options: [
+      ['listing', "Il numero dell'annuncio"],
+      ['national', 'La mia misura italiana'],
+      ['diameter', 'Il diametro di un anello che mi va bene'],
+    ],
+  },
+  en: {
+    kind: 'What do you have?',
+    number: 'Size',
+    options: [
+      ['listing', 'The size on a listing'],
+      ['china', 'A Chinese size'],
+      ['national', 'My UK or Australian size'],
+      ['diameter', 'The inside diameter of my ring, in mm'],
+    ],
+  },
+  fr: {
+    kind: 'Que voulez-vous convertir\u00a0?',
+    number: 'Taille ou mesure',
+    options: [
+      ['listing', "La taille de l'annonce"],
+      ['national', 'Ma taille française'],
+      ['diameter', 'Le diamètre intérieur de ma bague, en mm'],
+    ],
   },
 };
 
+const { start = 'listing' } = Astro.props;
 const lang = langOf(Astro.url.pathname);
 const t = WORDS[lang];
 ---
@@ -41,14 +71,22 @@ const t = WORDS[lang];
     <label class="block min-w-0">
       <span class="mb-1.5 block text-sm font-semibold text-ink-2">{t.kind}</span>
       <select class="field" autocomplete="off" data-kind>
-        <option value="listing">{t.listing}</option>
-        <option value="national">{t.national}</option>
-        <option value="diameter">{t.diameter}</option>
+        {t.options.map(([value, label]) => (
+          <option value={value} selected={value === start}>
+            {label}
+          </option>
+        ))}
       </select>
     </label>
     <label class="block min-w-0">
       <span class="mb-1.5 block text-sm font-semibold text-ink-2">{t.number}</span>
-      <input type="text" autocomplete="off" class="field" placeholder="7" data-number />
+      <input
+        type="text"
+        autocomplete="off"
+        class="field"
+        placeholder={start === 'china' ? '18' : '7'}
+        data-number
+      />
     </label>
   </div>
   <p class="conv-msg" data-msg aria-live="polite"></p>
@@ -70,7 +108,7 @@ const t = WORDS[lang];
 <script>
   import { sizeIn } from '../lib/countries';
   import { formatter, parseDecimal } from '../lib/format';
-  import { diameterTableMm, readListing, sizeToOrder } from '../lib/listing';
+  import { chinaText, diameterTableMm, readListing, sizeToOrder } from '../lib/listing';
   import type { Order, ReadAs, Reading } from '../lib/listing';
   import {
     aroScaleBFromCircumference,
@@ -79,9 +117,14 @@ const t = WORDS[lang];
     circumferenceFromUs,
     diameterFromCircumference,
     formatUs,
+    formatUsQuarter,
     nearestAro,
     sizeFromCircumference,
+    usFromCircumference,
   } from '../lib/sizes';
+  import type { SizeSystem } from '../lib/sizes';
+
+  type Kind = 'listing' | 'china' | 'national' | 'diameter';
 
   interface Card {
     title: string;
@@ -92,7 +135,12 @@ const t = WORDS[lang];
   }
 
   interface Language {
-    bad: { listing: string; national: string; diameter: string };
+    /** The numbering behind "my size". */
+    own: SizeSystem;
+    /** The other reading of a small whole number: the aro, or the Chinese scale. */
+    local: 'national' | 'china';
+    example: Partial<Record<Kind, string>>;
+    bad: Partial<Record<Kind, string>>;
     /** No import shop has a size near this ring. */
     none: string;
     read: (reading: Reading, only: boolean) => Card;
@@ -102,11 +150,19 @@ const t = WORDS[lang];
 
   const comma = formatter(',');
   const point = formatter('.');
-  /** Below this, "a bit bigger around" is a difference nobody feels. */
-  const SAME_MM = 0.5;
+  /** Below this, "a bit bigger around" is a difference nobody feels. */ const SAME_MM = 0.5;
+  /** Already said by the menu: "China 18" is 18, "T54" is 54 and "UK N" is N. */
+  const ASIAN = /^\s*(chinese|china|cn|japanese|japan|jp)/i;
+  const OWN_EXTRAS: Partial<Record<SizeSystem, RegExp>> = {
+    eu: /^\s*(taille|fr|eu|t)[\s.:]*|\s*mm\s*$/gi,
+    uk: /^\s*(uk|size)[\s.:]+/gi,
+  };
   const usDiameter = (us: number): number => diameterFromCircumference(circumferenceFromUs(us));
 
   const pt: Language = {
+    own: 'aro',
+    local: 'national',
+    example: { listing: '7', national: '16', diameter: '17,3' },
     bad: {
       listing: 'Digite o número como está no anúncio, por exemplo 7, 18 ou 54.',
       national: 'Digite o aro que você usa, por exemplo 16.',
@@ -121,6 +177,7 @@ const t = WORDS[lang];
         us: only ? 'Tamanho americano' : 'Se for tamanho americano, comum em anúncio de fora',
         diameter: only ? 'Diâmetro por dentro' : 'Se for o diâmetro em mm, comum em kits',
         national: 'Se o vendedor for do Brasil e usar o aro',
+        china: 'Numeração da China',
         circumference: 'Volta em mm, a numeração europeia',
       };
       const close = size.aro.between
@@ -170,6 +227,9 @@ const t = WORDS[lang];
   };
 
   const es: Language = {
+    own: 'aro',
+    local: 'national',
+    example: { listing: '7', national: '14', diameter: '17.3' },
     bad: {
       listing: 'Escribe la talla como aparece en la tienda, por ejemplo 7, 18 o 54.',
       national: 'Escribe tu talla, por ejemplo 14.',
@@ -183,6 +243,7 @@ const t = WORDS[lang];
         us: only ? 'Talla americana' : 'Si es talla americana, común en estas tiendas',
         diameter: only ? 'Diámetro por dentro' : 'Si es el diámetro en mm, común en sets',
         national: 'Si el vendedor usa la talla de España',
+        china: 'Talla china',
         circumference: 'Contorno en mm, la talla europea',
       };
       return {
@@ -221,6 +282,9 @@ const t = WORDS[lang];
   };
 
   const it: Language = {
+    own: 'aro',
+    local: 'national',
+    example: { listing: '7', national: '14', diameter: '17,3' },
     bad: {
       listing: "Scrivi il numero come compare nell'annuncio, per esempio 7, 18 o 54.",
       national: 'Scrivi la tua misura italiana, per esempio 14.',
@@ -233,6 +297,7 @@ const t = WORDS[lang];
         us: only ? 'Misura americana' : 'Se è una misura americana, comune in questi negozi',
         diameter: only ? 'Diametro interno' : 'Se è il diametro in mm, comune nei set',
         national: 'Se il venditore usa la misura italiana',
+        china: 'Misura cinese',
         circumference: 'Circonferenza in mm, la misura europea',
       };
       return {
@@ -273,7 +338,159 @@ const t = WORDS[lang];
     },
   };
 
-  const SAY = { pt, es, it };
+  const en: Language = {
+    own: 'uk',
+    local: 'china',
+    example: { listing: '7', china: '18', national: 'N', diameter: '17.3' },
+    bad: {
+      listing:
+        'That is not a size these shops usually list. Type the number as shown, for example 7, 18 or 54.',
+      china:
+        "Chinese sizes on jewelers' charts run from 7 to 27. Type one of those, for example 18.",
+      national: 'Type your size as a letter, for example N or P 1/2.',
+      diameter: 'Type the width across the inside of the ring in millimeters, for example 17.3.',
+    },
+    none: 'Hardly any listing has this size. Look for an adjustable ring or one made to order.',
+    read: ({ as, circumferenceMm }, only) => {
+      const size = sizeFromCircumference(circumferenceMm);
+      const us = sizeIn('us', circumferenceMm);
+      const titles: Record<ReadAs, string> = {
+        us:
+          only || circumferenceMm > circumferenceFromUs(13)
+            ? 'As a US size'
+            : 'As a US size, the most common case',
+        diameter: only
+          ? 'As an inside diameter'
+          : 'As an inside diameter in mm, common for ring sets',
+        national: '',
+        china: only ? 'As a Chinese size' : 'If the seller uses Chinese sizes',
+        circumference: 'As a circumference in mm, the European size',
+      };
+      const close = us.between ? `Between US ${us.between[0]} and ${us.between[1]}.` : '';
+      return {
+        title: titles[as],
+        label: 'US',
+        // A quarter size as typed or as charted: 7¼ is not 7.
+        size:
+          as === 'us' || as === 'china'
+            ? formatUsQuarter(usFromCircumference(circumferenceMm))
+            : us.size,
+        note:
+          as === 'china'
+            ? "Approximate, because shops' charts for Chinese sizes differ a little."
+            : as === 'us'
+              ? ''
+              : close,
+        cells: [
+          ['UK and Australia', `≈ ${size.uk}`],
+          ['Europe (EU)', String(size.iso)],
+          as === 'china'
+            ? ['Diameter in inches', `${(size.diameterMm / 25.4).toFixed(2)} in`]
+            : ['China and Japan', chinaText(circumferenceMm)],
+          ['Inside diameter', `${point(size.diameterMm)} mm`],
+          ['Circumference', `${point(circumferenceMm)} mm`],
+          ['In centimeters', `${point(circumferenceMm / 10)} cm`],
+        ],
+      };
+    },
+    order: ({ whole, half, extraMm, rare }, circumferenceMm) => {
+      const gap = `${point(Math.abs(extraMm))} mm`;
+      const fit =
+        Math.abs(extraMm) < SAME_MM
+          ? 'That is practically the size of your ring.'
+          : extraMm > 0
+            ? `It is ${gap} bigger around than your ring, so it will not pinch.`
+            : `It is ${gap} smaller around than your ring, which you will hardly feel.`;
+      const halves = half === whole ? '' : ` If there are half sizes, pick ${formatUs(half)}.`;
+      return {
+        title: 'Order this size',
+        label: 'Size',
+        size: String(whole),
+        note: fit + halves + (rare ? ' Few listings go to this size.' : ''),
+        cells: [
+          ['Diameter of this size', `${point(usDiameter(whole))} mm`],
+          ['Diameter of your ring', `${point(diameterFromCircumference(circumferenceMm))} mm`],
+          ['With half sizes', formatUs(half)],
+        ],
+      };
+    },
+  };
+
+  const fr: Language = {
+    own: 'eu',
+    local: 'china',
+    example: { listing: '7', national: '54', diameter: '17,3' },
+    bad: {
+      listing:
+        "Ce n'est pas une taille habituelle sur ces sites. Saisissez le nombre tel qu'il est affiché, par exemple 7, 18 ou 54.",
+      national: 'Saisissez votre taille française, par exemple 54.',
+      diameter: 'Saisissez le diamètre intérieur de la bague en millimètres, par exemple 17,3.',
+    },
+    none: 'Presque aucune annonce ne propose cette taille. Cherchez une bague réglable ou faite sur mesure.',
+    read: ({ as, circumferenceMm }, only) => {
+      const size = sizeFromCircumference(circumferenceMm);
+      const titles: Record<ReadAs, string> = {
+        us:
+          only || circumferenceMm > circumferenceFromUs(13)
+            ? 'Pour une taille américaine'
+            : "Si c'est une taille américaine, le cas le plus courant",
+        diameter: only
+          ? 'Pour un diamètre intérieur'
+          : "Si c'est le diamètre intérieur (mm), courant pour les lots",
+        national: '',
+        china: only ? 'Pour une taille chinoise' : 'Si le vendeur utilise la taille chinoise',
+        circumference: 'Pour une circonférence (mm), la taille française',
+      };
+      const notes = [
+        size.aro.between
+          ? `La bague se situe entre le ${size.aro.between[0] + 40} et le ${size.aro.between[1] + 40}.`
+          : '',
+        as === 'china' ? 'Valeur indicative, car les tableaux des vendeurs varient un peu.' : '',
+      ];
+      return {
+        title: titles[as],
+        label: 'En France',
+        size: String(size.iso),
+        note: notes.filter(Boolean).join(' '),
+        cells: [
+          ['Diamètre intérieur', `${comma(size.diameterMm)} mm`],
+          ['Circonférence', `${comma(circumferenceMm)} mm`],
+          [
+            'Taille US',
+            as === 'us' || as === 'china'
+              ? formatUsQuarter(usFromCircumference(circumferenceMm))
+              : size.us,
+          ],
+        ],
+      };
+    },
+    order: ({ whole, half, extraMm, rare }, circumferenceMm) => {
+      const gap = `${comma(Math.abs(extraMm))} mm`;
+      const fit =
+        Math.abs(extraMm) < SAME_MM
+          ? "C'est pratiquement la taille de votre bague."
+          : extraMm > 0
+            ? `Elle fait ${gap} de tour de plus que votre bague, pour ne pas serrer.`
+            : `Elle fait ${gap} de tour de moins que votre bague, une différence presque imperceptible.`;
+      const halves =
+        half === whole
+          ? ''
+          : ` Si l'annonce propose des demi-tailles, prenez le ${formatUs(half)}.`;
+      return {
+        title: "À choisir dans l'annonce",
+        label: 'Taille',
+        size: String(whole),
+        note: fit + halves + (rare ? " Peu d'annonces vont jusqu'à cette taille." : ''),
+        cells: [
+          ['Diamètre de cette taille', `${comma(usDiameter(whole))} mm`],
+          ['Diamètre de votre bague', `${comma(diameterFromCircumference(circumferenceMm))} mm`],
+          ['Avec les demi-tailles', formatUs(half)],
+        ],
+      };
+    },
+  };
+
+  const SAY = { pt, es, it, en, fr };
 
   const box = document.querySelector<HTMLElement>('[data-listing]');
   if (box) {
@@ -286,11 +503,6 @@ const t = WORDS[lang];
     const status = find(box, '[data-status]');
     const list = find(box, '[data-cards]');
     const template = find<HTMLTemplateElement>(box, '[data-card]');
-    const EXAMPLE = {
-      listing: '7',
-      national: box.dataset.listing === 'pt' ? '16' : '14',
-      diameter: box.dataset.listing === 'es' ? '17.3' : '17,3',
-    };
 
     const draw = (card: Card): DocumentFragment => {
       const part = template.content.cloneNode(true) as DocumentFragment;
@@ -314,25 +526,28 @@ const t = WORDS[lang];
     };
 
     const update = (): void => {
-      const what = kind.value as keyof typeof EXAMPLE;
+      const what = kind.value as Kind;
       const typed = input.value;
       let cards: Card[] = [];
       let wrong = '';
-      if (what === 'listing') {
-        const readings = readListing(typed);
+      if (what === 'listing' || what === 'china') {
+        const readings = readListing(
+          what === 'china' ? `china ${typed.replace(ASIAN, '')}` : typed,
+          say.local,
+        );
         cards = readings.map((reading) => say.read(reading, readings.length === 1));
       } else {
         const mm =
           what === 'national'
-            ? circumferenceFromSystem('aro', typed)
+            ? circumferenceFromSystem(say.own, typed.replace(OWN_EXTRAS[say.own] ?? /$^/, ''))
             : circumferenceFromDiameter(parseDecimal(typed));
         const order = sizeToOrder(mm);
         if (order) cards = [say.order(order, mm, what === 'national')];
         else if (mm >= 38 && mm <= 82) wrong = say.none;
       }
       // One digit is the start of a number, not a mistake yet.
-      if (typed.trim().length < 2) wrong = '';
-      else if (!cards.length && !wrong) wrong = say.bad[what];
+      if (/^\d?$/.test(typed.trim())) wrong = '';
+      else if (!cards.length && !wrong) wrong = say.bad[what] ?? '';
       list.replaceChildren(...cards.map(draw));
       msg.textContent = wrong;
       // Read out on its own: the cards appear and disappear, which live regions miss.
@@ -342,7 +557,7 @@ const t = WORDS[lang];
     };
 
     kind.addEventListener('change', () => {
-      input.placeholder = EXAMPLE[kind.value as keyof typeof EXAMPLE];
+      input.placeholder = say.example[kind.value as Kind] ?? '';
       input.value = '';
       update();
     });

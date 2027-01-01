@@ -1,0 +1,57 @@
+---
+import ContactLine from '../../components/ContactLine.astro';
+import DocLayout from '../../layouts/DocLayout.astro';
+import SupportLink from '../../components/SupportLink.astro';
+---
+
+<DocLayout
+  title="About this ring sizer"
+  description="A free, independent online ring sizer with US, UK, European and Chinese sizes. No sign-up, no app and nothing to pay."
+  crumb="About"
+>
+  <h2>What it is</h2>
+  <p>
+    A free tool for finding your ring size at home, on the screen of your phone or computer or with
+    a strip of paper. It runs in the browser, with nothing to install and no account. The address is
+    Portuguese because the site started in Brazil.
+  </p>
+
+  <h2>Why it exists</h2>
+  <p>
+    Ring sizes are confusing once you shop abroad. The same ring is a 7 in the US, about an N½ in
+    the UK, a 54 in Europe and about a 14 in China, and listings often do not say which one they
+    mean. This site always shows the millimeters too, because those mean the same everywhere.
+  </p>
+
+  <h2>How we check the sizes</h2>
+  <ul>
+    <li>
+      US sizes follow the standard formula and European sizes follow the international standard ISO
+      8653. Both are tested automatically against published values.
+    </li>
+    <li>
+      Chinese sizes come from charts that jewelers publish, which we compared with each other. Where
+      they disagree, the page says so.
+    </li>
+    <li>
+      A bank card is 85.6 × 53.98 mm (ISO/IEC 7810). A US quarter is 24.26 mm across, according to
+      the US Mint.
+    </li>
+    <li>When a conversion is only approximate, as with UK letters, we mark it.</li>
+  </ul>
+
+  <h2 id="how-it-is-run">How the site is run</h2>
+  <p>
+    The site is free and sells no jewelry. The English pages have no ads and no paid links, and no
+    shop pays to appear or has a say in the charts. If the sizer saved you a trip, you can help with
+    a coffee. It pays for the domain and the time to keep the sizes right.
+  </p>
+  <p>
+    <SupportLink />
+  </p>
+
+  <h2>Contact</h2>
+  <p>
+    Found a mistake or a chart that says something else? Write to <ContactLine />. English is fine.
+  </p>
+</DocLayout>

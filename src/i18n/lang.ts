@@ -1,22 +1,31 @@
 /**
- * The site speaks Portuguese (Brazil) at the root, Spanish under /es and Italian under /it.
+ * The site speaks Portuguese (Brazil) at the root, and Spanish, Italian, English and French under
+ * /es, /it, /en and /fr.
  * Everything that depends on the language starts from the page's own path, so a component never
  * needs to be told twice.
  */
-export const LANGS = ['pt', 'es', 'it'] as const;
+export const LANGS = ['pt', 'es', 'it', 'en', 'fr'] as const;
 
 export type Lang = (typeof LANGS)[number];
 
 export const langOf = (path: string): Lang =>
-  (/^\/(es|it)(?=[/.]|$)/.exec(path)?.[1] as Lang | undefined) ?? 'pt';
+  (/^\/(es|it|en|fr)(?=[/.]|$)/.exec(path)?.[1] as Lang | undefined) ?? 'pt';
 
-export const HOME_PATH: Record<Lang, string> = { pt: '/', es: '/es', it: '/it' };
+export const HOME_PATH: Record<Lang, string> = {
+  pt: '/',
+  es: '/es',
+  it: '/it',
+  en: '/en',
+  fr: '/fr',
+};
 
 /** The link to each language, written in that language. */
 export const LANG_LINK: Record<Lang, string> = {
   pt: 'Em português',
   es: 'En español',
   it: 'In italiano',
+  en: 'In English',
+  fr: 'En français',
 };
 
 /** Addresses of one page in the languages that have it. */
@@ -27,7 +36,7 @@ export type Counterparts = Partial<Record<Lang, string>>;
  * without a counterpart stays out of the list and gets no alternates.
  */
 const COUNTERPARTS: readonly Counterparts[] = [
-  { pt: '/', es: '/es', it: '/it' },
+  HOME_PATH,
   {
     pt: '/tabela-de-medidas-de-anel',
     es: '/es/tabla-de-tallas-de-anillos',
@@ -50,9 +59,17 @@ const COUNTERPARTS: readonly Counterparts[] = [
     pt: '/tamanho-de-anel-shein-china',
     es: '/es/talla-de-anillo-shein',
     it: '/it/misura-anello-shein',
+    en: '/en/temu-ring-size-chart',
+    fr: '/fr/taille-bague-temu-shein',
   },
-  { pt: '/sobre', es: '/es/acerca', it: '/it/informazioni' },
-  { pt: '/privacidade', es: '/es/privacidad', it: '/it/privacy' },
+  { pt: '/sobre', es: '/es/acerca', it: '/it/informazioni', en: '/en/about', fr: '/fr/a-propos' },
+  {
+    pt: '/privacidade',
+    es: '/es/privacidad',
+    it: '/it/privacy',
+    en: '/en/privacy',
+    fr: '/fr/confidentialite',
+  },
 ];
 
 /** Every address of a page, its own included, or null when it exists in one language only. */

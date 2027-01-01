@@ -1,0 +1,167 @@
+---
+import DocLayout from '../../layouts/DocLayout.astro';
+import FaqList from '../../components/FaqList.astro';
+import ImportSizeTable from '../../components/ImportSizeTable.astro';
+import ListingReader from '../../components/ListingReader.astro';
+import ToolCta from '../../components/ToolCta.astro';
+import { formatter } from '../../lib/format';
+import { ALIEXPRESS_CHART, sizeToOrder } from '../../lib/listing';
+import { absolute, faqPage, webApplication, type Faq } from '../../lib/seo';
+import {
+  circumferenceFromUs,
+  formatUs,
+  sizeFromCircumference,
+  sizeFromDiameter,
+} from '../../lib/sizes';
+
+const title = 'Taille bague Temu, Shein et AliExpress\u00a0: équivalence France';
+const description =
+  "Saisissez la taille de l'annonce Temu, Shein ou AliExpress et voyez la taille française\u00a0: le 7 correspond en général au 54. Avec tableau en mm.";
+
+const one = formatter(',');
+const listed = (us: number) => sizeFromCircumference(circumferenceFromUs(us));
+const french = (us: number): number => listed(us).iso;
+
+const sizes = [4, 5, 6, 7, 8, 9, 10, 11, 12, 13].map((us) => [
+  us,
+  french(us),
+  `${one(listed(us).diameterMm)} mm`,
+  `${one(listed(us).circumferenceMm)} mm`,
+]);
+
+const order = (size: number) => sizeToOrder(size)!;
+const orders = Array.from({ length: 20 }, (_, i) => i + 49).map((size) => [
+  size,
+  order(size).whole,
+  formatUs(order(size).half),
+  `${one(sizeFromCircumference(size).diameterMm)} mm`,
+]);
+
+const chinese = ALIEXPRESS_CHART.map((row) => [
+  row.china,
+  row.hongKong,
+  row.size,
+  french(row.size),
+  `${one(row.circumferenceMm)} mm`,
+]);
+
+const faqs: Faq[] = [
+  {
+    q: 'À quoi correspond la taille de bague US 7 en France\u00a0?',
+    a: `À une taille ${french(7)}\u00a0: la bague mesure ${one(listed(7).diameterMm)} mm de diamètre intérieur et ${one(listed(7).circumferenceMm)} mm de tour.`,
+  },
+  {
+    q: 'Et les tailles 6, 8, 9 et 10 sur Temu ou Shein\u00a0?',
+    a: `En général, le 6 correspond au ${french(6)}, le 8 au ${french(8)}, le 9 au ${french(9)} et le 10 au ${french(10)}. Vérifiez quand même les millimètres dans l'annonce, car chaque vendeur peut avoir son propre tableau.`,
+  },
+  {
+    q: 'Je fais du 54. Quelle taille choisir sur Temu\u00a0?',
+    a: `En général le ${order(54).whole}. Pour un 52, prenez le ${order(52).whole}\u00a0; pour un 56, le ${order(56).whole}, ou le ${formatUs(order(56).half)} si l'annonce propose des demi-tailles.`,
+  },
+  {
+    q: 'Que veut dire taille 17, 18 ou 19 dans une annonce\u00a0?',
+    a: `C'est le plus souvent le diamètre intérieur en millimètres, courant pour les lots de plusieurs bagues. Une bague de 17 mm fait environ un ${sizeFromDiameter(17).iso}, une de 18 mm un ${sizeFromDiameter(18).iso} et une de 19 mm un ${sizeFromDiameter(19).iso}.`,
+  },
+  {
+    q: 'La taille de bague chinoise est-elle la même que la taille américaine\u00a0?',
+    a: 'Non. En Chine, le 14 correspond à peu près au 7 américain, donc au 54 français. Mais sur Temu, Shein et AliExpress, les nombres de 5 à 13 sont en général des tailles américaines.',
+  },
+];
+---
+
+<DocLayout
+  title={title}
+  heading="Taille de bague Temu et Shein"
+  description={description}
+  schema={[
+    webApplication({
+      lang: 'fr',
+      url: absolute('/fr/taille-bague-temu-shein'),
+      name: 'Convertisseur de tailles des annonces',
+      description,
+    }),
+    faqPage(absolute('/fr/taille-bague-temu-shein'), faqs),
+  ]}
+  wide
+>
+  <ListingReader slot="tool" />
+
+  <p>
+    Le nombre affiché n'est généralement pas la taille française. Pour une bague seule sur Temu,
+    Shein ou AliExpress, un nombre de 5 à 13 est en général une <strong>taille américaine</strong>
+    &nbsp;: le 7 mesure {one(listed(7).diameterMm)} mm de diamètre intérieur et correspond au{' '}
+    {french(7)}. Pour un lot de plusieurs bagues, un 17 ou un 18 est le plus souvent le{' '}
+    <strong>diamètre en millimètres</strong>.
+  </p>
+
+  <h2>Tableau des tailles de bague Temu, Shein et AliExpress</h2>
+  <ImportSizeTable
+    caption="Tailles de bague 4 à 13 des annonces et taille française"
+    head={['Annonce (taille US)', 'France', 'Diamètre intérieur', 'Circonférence']}
+    rows={sizes}
+  />
+  <p>
+    Ce sont les tailles américaines standard, et la taille française est la circonférence arrondie.
+    Nous les avons comparées au tableau qu'AliExpress affiche sur ses annonces de bagues&nbsp;:
+    elles coïncident du 5 au 12. Nous n'avons pas pu vérifier les tableaux de Temu et de Shein.
+    Comparez donc toujours les millimètres de l'annonce avec ce tableau.
+  </p>
+
+  <h2>De la taille française au nombre à choisir</h2>
+  <p>
+    Quand votre taille tombe entre deux nombres, le tableau choisit le plus grand&nbsp;: une bague
+    qui tourne un peu se porte, une bague qui bloque à l'articulation, non. Il ne choisit le plus
+    petit que si l'écart ne dépasse pas 0,6 mm de tour.
+  </p>
+  <ImportSizeTable
+    caption="Tailles françaises de 49 à 68 et nombre à choisir dans l'annonce"
+    head={['Taille française', 'À choisir', 'Avec les demi-tailles', 'Diamètre de votre bague']}
+    rows={orders}
+  />
+
+  <h2>La taille de bague chinoise</h2>
+  <p>
+    La Chine a aussi sa propre numérotation, et Hong Kong parfois une autre. On les rencontre
+    surtout dans les bijouteries locales. Voici l'équivalence qu'affiche AliExpress, complétée par
+    la taille française&nbsp;:
+  </p>
+  <ImportSizeTable
+    caption="Tailles de bague en Chine et à Hong Kong, aux États-Unis et en France"
+    head={['Chine', 'Hong Kong', 'États-Unis', 'France', 'Circonférence']}
+    rows={chinese}
+  />
+
+  <h2>À vérifier avant de payer</h2>
+  <ol>
+    <li>
+      <strong>Ouvrez le tableau des tailles de l'annonce</strong> et cherchez les millimètres. Une
+      valeur de 14 à 23 est le diamètre intérieur, une valeur de 44 à 72 la circonférence.
+    </li>
+    <li>
+      <strong>Mesurez une bague qui vous va</strong> au même doigt, avec le{' '}
+      <a href="/fr#medidor">baguier en ligne</a> ou avec une règle, d'un bord intérieur à l'autre.
+    </li>
+    <li>
+      <strong>Comparez les millimètres.</strong> Un écart de 0,2 mm de diamètre se sent à peine. Un
+      écart de 0,8 mm représente déjà une taille américaine entière.
+    </li>
+    <li>
+      <strong>Lisez les avis.</strong> Les acheteurs précisent souvent si la bague taille petit ou
+      grand.
+    </li>
+    <li>
+      <strong>Prenez un peu plus grand pour un anneau large.</strong> À taille égale, il serre plus
+      qu'un anneau fin.
+    </li>
+  </ol>
+
+  <ToolCta title={'Vous ne connaissez pas encore votre taille\u00a0?'} />
+
+  <h2>Questions fréquentes</h2>
+  <FaqList faqs={faqs} />
+
+  <p class="text-sm text-ink-3">
+    Temu, Shein et AliExpress sont des marques de leurs propriétaires respectifs. Ce site est
+    indépendant et les tailles sont indicatives.
+  </p>
+</DocLayout>

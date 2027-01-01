@@ -210,4 +210,142 @@ const it: SizerText = {
   useful: 'Ti è stato utile?',
 };
 
-export const SIZER_TEXT: Record<Lang, SizerText> = { pt, es, it };
+const en: SizerText = {
+  label: 'Ring sizer',
+  how: 'How do you want to measure?',
+  withRing: 'With a ring',
+  byFinger: 'My finger',
+  typed: 'I know the mm',
+  calTitle: 'Calibrate your screen',
+  calText:
+    'Hold an object of a standard size against the screen and adjust the drawing until it matches. You only do this once on this device.',
+  calStale:
+    'The zoom or the screen has changed since you last calibrated. Please calibrate again, it takes 20 seconds.',
+  calDesktop:
+    'Your browser is showing the desktop version, which makes everything tiny. The sizer still works, but it is easier if you turn off "Desktop site" in the browser menu.',
+  calObject: 'Object to calibrate with',
+  card: 'Card',
+  coin: 'US quarter',
+  ruler: 'Ruler',
+  cardHolder: 'CARDHOLDER NAME',
+  cardCorner: 'card corner here',
+  cardEdges: 'lines on the card edges',
+  smaller: 'Make the drawing smaller',
+  drawingSize: 'Size of the drawing on screen',
+  bigger: 'Make the drawing bigger',
+  hintUpright:
+    'Lay your phone <strong>flat on a table</strong> and put a bank card <strong>upright</strong> on top of the drawing, with its top left corner in the black corner. Then adjust until the two colored lines touch the right and bottom edges of the card. Look straight down, not from the side.',
+  hintLandscape:
+    'Hold a bank card <strong>sideways</strong> against the screen, with its top left corner in the black corner. Then adjust until the two colored lines touch the right and bottom edges of the card.',
+  hintCoin:
+    'Lay your phone flat on a table and put a <strong>US quarter</strong> on top of the circle. Adjust until the circle is exactly as big as the coin, with no edge showing. A coin is handy, but it is small, so it is less accurate: if you have a bank card, use the card.',
+  hintRuler:
+    'Hold a ruler against the screen with zero on the first mark and adjust until the centimeters line up.',
+  dragTip: 'Tip: slide your finger sideways over the drawing, or use − and +.',
+  calLimit:
+    'The drawing is as big as this screen allows. If your card is still bigger, use the coin or the ruler.',
+  zoomed: 'The page is zoomed in. Pinch the screen to go back to normal size.',
+  calDone: 'Done, it matches',
+  calibrated: 'Screen calibrated.',
+  recalibrate: 'Calibrate again',
+  ringTitle: 'Put your ring on the circle',
+  ringText:
+    'Lay the ring on the screen, on top of the circle. Adjust until the edge of the circle touches the <strong>inside</strong> of the ring, with no gap between them and without the circle disappearing under the metal.',
+  ringSmaller: '0.1 mm smaller',
+  ringBigger: '0.1 mm bigger',
+  ringSize: 'Inside diameter of the ring',
+  ringZoomed: 'The page is zoomed in. Go back to normal size or the measurement will be wrong.',
+  checkTitle: 'Check the calibration with a ruler',
+  checkText:
+    'This bar should be exactly <strong data-check-label>3 cm</strong> on a ruler. If it is not, calibrate again.',
+  fingerTitle: 'Measure around your finger',
+  fingerSteps: [
+    'Cut a strip of paper about 1 cm (⅜ in) wide. Paper is better than string because it does not stretch.',
+    'Wrap it around the base of the finger, snug but not tight.',
+    'Mark where the end meets the strip, and check that the loop can slide over your knuckle.',
+    'Lay the strip flat on a ruler and measure from the end to the mark, in centimeters.',
+  ],
+  stripLength: 'Length of the strip',
+  fingerExample: 'e.g. 5.4',
+  unit: 'Unit',
+  typedTitle: 'Type the measurement you have',
+  typedKind: 'Type of measurement',
+  diameter: 'Diameter',
+  circumference: 'Circumference',
+  inMm: 'Measurement in mm',
+  typedExample: 'e.g. 17.3',
+  copyLink: 'Copy link to this result',
+  restart: 'Measure again',
+  useful: 'Did it help?',
+};
+
+const fr: SizerText = {
+  label: 'Baguier',
+  how: 'Comment voulez-vous mesurer\u00a0?',
+  withRing: 'Avec une bague',
+  byFinger: 'Mon doigt',
+  typed: "J'ai la mesure",
+  calTitle: "Calibrez l'écran",
+  calText:
+    "Posez sur l'écran un objet de taille standard et ajustez le dessin jusqu'à ce qu'il soit identique. Une seule fois suffit sur cet appareil.",
+  calStale:
+    "Le zoom ou l'écran a changé depuis le dernier calibrage. Calibrez à nouveau, cela prend 20 secondes.",
+  calDesktop:
+    "Votre navigateur affiche la version pour ordinateur, qui rend tout très petit. Le baguier fonctionne quand même, mais c'est plus simple si vous désactivez «\u00a0Version pour ordinateur\u00a0» dans le menu du navigateur.",
+  calObject: 'Objet pour calibrer',
+  card: 'Carte',
+  coin: '2 euros',
+  ruler: 'Règle',
+  cardHolder: 'NOM DU TITULAIRE',
+  cardCorner: 'coin de la carte ici',
+  cardEdges: 'lignes sur les bords',
+  smaller: 'Réduire le dessin',
+  drawingSize: "Taille du dessin à l'écran",
+  bigger: 'Agrandir le dessin',
+  hintUpright:
+    "Posez le téléphone <strong>à plat sur une table</strong> et placez une carte bancaire <strong>dans le sens de la hauteur</strong> sur le dessin, le coin supérieur gauche dans l'angle noir. Ajustez ensuite jusqu'à ce que les deux lignes de couleur touchent le bord droit et le bord inférieur de la carte. Regardez bien du dessus, pas de côté.",
+  hintLandscape:
+    "Placez une carte bancaire <strong>à l'horizontale</strong> contre l'écran, le coin supérieur gauche dans l'angle noir. Ajustez ensuite jusqu'à ce que les deux lignes de couleur touchent le bord droit et le bord inférieur de la carte.",
+  hintCoin:
+    "Posez le téléphone à plat sur une table et placez une <strong>pièce de 2 euros</strong> sur le cercle. Ajustez jusqu'à ce que le cercle ait exactement la taille de la pièce, sans rien qui dépasse. Une pièce est pratique, mais elle est petite, donc moins précise\u00a0: si vous avez une carte bancaire, préférez la carte.",
+  hintRuler:
+    "Placez une règle contre l'écran, le zéro sur le premier trait, et ajustez jusqu'à ce que les centimètres coïncident.",
+  dragTip: 'Astuce\u00a0: faites glisser le doigt sur le dessin, ou utilisez − et +.',
+  calLimit:
+    'Le dessin a atteint la taille maximale pour cet écran. Si votre carte est encore plus grande, utilisez la pièce ou la règle.',
+  zoomed: "La page est agrandie. Pincez l'écran pour revenir à la taille normale.",
+  calDone: "C'est bon, c'est identique",
+  calibrated: 'Écran calibré.',
+  recalibrate: 'Calibrer à nouveau',
+  ringTitle: 'Posez la bague sur le cercle',
+  ringText:
+    "Posez la bague sur l'écran, au-dessus du cercle. Ajustez jusqu'à ce que le bord du cercle touche <strong>l'intérieur</strong> de la bague, sans espace entre les deux et sans que le cercle disparaisse sous le métal.",
+  ringSmaller: 'Réduire de 0,1 mm',
+  ringBigger: 'Agrandir de 0,1 mm',
+  ringSize: 'Diamètre intérieur de la bague',
+  ringZoomed: 'La page est agrandie. Revenez à la taille normale, sinon la mesure sera fausse.',
+  checkTitle: 'Vérifier le calibrage avec une règle',
+  checkText:
+    'Cette barre doit mesurer exactement <strong data-check-label>3 cm</strong> sur une règle. Sinon, calibrez à nouveau.',
+  fingerTitle: 'Mesurez votre tour de doigt',
+  fingerSteps: [
+    "Découpez une bande de papier d'environ 1 cm de large. Le papier est préférable à la ficelle, car il ne s'étire pas.",
+    'Enroulez-la à la base du doigt, bien ajustée mais sans serrer.',
+    "Marquez l'endroit où l'extrémité rejoint la bande et vérifiez que la boucle passe l'articulation.",
+    "Posez la bande à plat sur une règle et mesurez de l'extrémité jusqu'à la marque.",
+  ],
+  stripLength: 'Longueur de la bande',
+  fingerExample: 'ex.\u00a0: 5,4',
+  unit: 'Unité',
+  typedTitle: 'Saisissez la mesure que vous avez',
+  typedKind: 'Type de mesure',
+  diameter: 'Diamètre',
+  circumference: 'Circonférence',
+  inMm: 'Mesure en mm',
+  typedExample: 'ex.\u00a0: 17,2',
+  copyLink: 'Copier le lien du résultat',
+  restart: 'Mesurer à nouveau',
+  useful: 'Cela vous a aidé\u00a0?',
+};
+
+export const SIZER_TEXT: Record<Lang, SizerText> = { pt, es, it, en, fr };

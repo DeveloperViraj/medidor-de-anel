@@ -1,0 +1,35 @@
+---
+/** A table of numbers in the comparison style, with the first cell of each row as its header. */
+interface Props {
+  caption: string;
+  head: readonly string[];
+  rows: readonly (readonly (string | number)[])[];
+}
+
+const { caption, head, rows } = Astro.props;
+---
+
+<div class="cmp-wrap">
+  <table class="cmp">
+    <caption class="sr-only">{caption}</caption>
+    <thead>
+      <tr>
+        {head.map((name) => (
+          <th scope="col">{name}</th>
+        ))}
+      </tr>
+    </thead>
+    <tbody>
+      {rows.map(([first, ...rest]) => (
+        <tr>
+          <th scope="row" class="num">
+            {first}
+          </th>
+          {rest.map((value) => (
+            <td class="num">{value}</td>
+          ))}
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</div>

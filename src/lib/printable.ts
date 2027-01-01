@@ -198,14 +198,17 @@ const italianSheet = (siteDomain: string): Sheet => ({
   footer: `Misura italiana = circonferenza interna in mm meno 40. Prima di comprare, confronta il diametro con la tabella della gioielleria. Altro su ${siteDomain}/it`,
 });
 
-const SHEETS: Record<Lang, (siteDomain: string) => Sheet> = {
+/** The languages with a printable sheet. */
+export type SheetLang = Extract<Lang, 'pt' | 'es' | 'it'>;
+
+const SHEETS: Record<SheetLang, (siteDomain: string) => Sheet> = {
   pt: brazilSheet,
   es: spanishSheet,
   it: italianSheet,
 };
 
 /** The sheet in one language, as PDF bytes. */
-export const buildPrintableSizer = (siteDomain: string, lang: Lang = 'pt'): ArrayBuffer =>
+export const buildPrintableSizer = (siteDomain: string, lang: SheetLang = 'pt'): ArrayBuffer =>
   drawSheet(SHEETS[lang](siteDomain), siteDomain);
 
 function drawSheet(sheet: Sheet, siteDomain: string): ArrayBuffer {

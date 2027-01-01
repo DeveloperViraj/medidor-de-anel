@@ -1,8 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import type { Lang } from '../i18n/lang';
-import { buildPrintableSizer } from './printable';
+import { buildPrintableSizer, type SheetLang } from './printable';
 
-const decode = (lang?: Lang) =>
+const decode = (lang?: SheetLang) =>
   new TextDecoder('latin1').decode(buildPrintableSizer('medidordeanel.com', lang));
 
 describe.each([

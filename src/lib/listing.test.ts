@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { ALIEXPRESS_CHART, diameterTableMm, readListing, sizeToOrder } from './listing';
+import {
+  ALIEXPRESS_CHART,
+  chinaFromCircumference,
+  CHINA_TO_US,
+  chinaText,
+  circumferenceFromChina,
+  diameterTableMm,
+  readListing,
+  sizeToOrder,
+} from './listing';
 import { circumferenceFromUs, sizeFromCircumference } from './sizes';
 
 const kinds = (input: string) => readListing(input).map((reading) => reading.as);
@@ -22,7 +31,7 @@ describe('numbers on import listings', () => {
     expect(kinds('7')).toEqual(['us']);
     expect(kinds('9')).toEqual(['us', 'national']);
     expect(kinds('12')).toEqual(['us', 'national']);
-    expect(kinds('14')).toEqual(['us', 'national']);
+    expect(kinds('14')).toEqual(['us', 'diameter', 'national']);
     expect(kinds('15')).toEqual(['diameter', 'national']);
     expect(kinds('18')).toEqual(['diameter', 'national']);
     expect(kinds('24')).toEqual(['diameter', 'national']);
@@ -87,6 +96,65 @@ describe('numbers on import listings', () => {
       'us',
     ])
       expect(kinds(typed), typed).toEqual([]);
+  });
+});
+
+describe('the Chinese scale', () => {
+  it('stays within 0.7 mm around of the chart AliExpress shows', () => {
+    for (const { china, circumferenceMm } of ALIEXPRESS_CHART)
+      expect(Math.abs(circumferenceFromChina(china) - circumferenceMm), `${china}`).toBeLessThan(
+        0.7,
+      );
+  });
+
+  it('goes there and back', () => {
+    for (const size of Object.keys(CHINA_TO_US).map(Number))
+      expect(chinaFromCircumference(circumferenceFromChina(size))).toBe(size);
+  });
+
+  it('stops where the charts stop', () => {
+    expect(circumferenceFromChina(6)).toBeNaN();
+    expect(circumferenceFromChina(28)).toBeNaN();
+    expect(chinaFromCircumference(circumferenceFromUs(3))).toBeNull();
+    expect(chinaFromCircumference(circumferenceFromUs(14))).toBeNull();
+  });
+
+  it('says which end of the scale a ring is past', () => {
+    expect([3, 7, 14].map((us) => chinaText(circumferenceFromUs(us)))).toEqual([
+      '< 7',
+      '≈ 14',
+      '> 27',
+    ]);
+  });
+
+  it('takes the place of the aro when asked', () => {
+    const as = (input: string) => readListing(input, 'china').map((reading) => reading.as);
+    expect(as('7')).toEqual(['us']);
+    expect(as('14')).toEqual(['us', 'diameter', 'china']);
+    expect(as('18')).toEqual(['diameter', 'china']);
+    expect(as('18mm')).toEqual(['diameter']);
+    expect(as('30')).toEqual([]);
+  });
+
+  it('is read when the number says so', () => {
+    const as = (input: string) => readListing(input).map((reading) => reading.as);
+    for (const typed of ['China 18', '18 China', 'CN 18', 'Chinese size 18'])
+      expect(as(typed), typed).toEqual(['china']);
+    expect(as('China 7')).toEqual(['china']);
+    expect(as('China 6')).toEqual([]);
+    expect(as('US size 7')).toEqual(['us']);
+    for (const typed of ['Ring size 7', 'No. 7', 'US 7-1/2'])
+      expect(as(typed), typed).toEqual(['us']);
+    for (const typed of ['EU 54', 'FR 54', 'taille 54'])
+      expect(as(typed), typed).toEqual(['circumference']);
+    expect(as('EUA 7')).toEqual(['us']);
+    expect(as('Japan 14')).toEqual(['china']);
+    expect(as('China 9 US')).toEqual([]);
+    expect(readListing('aro 18', 'china')).toEqual([]);
+    expect(as('Ø 18 mm')).toEqual(['diameter']);
+    for (const typed of ['+10', '010', '1e1', 'L'])
+      expect(as(typed), typed).not.toContain('national');
+    expect(as('54')).toEqual(['circumference']);
   });
 });
 

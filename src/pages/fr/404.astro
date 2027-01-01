@@ -1,0 +1,19 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Page introuvable"
+  description="Cette page n'existe pas ou a changé d'adresse. Revenez au baguier en ligne pour trouver votre taille."
+  noindex
+>
+  <div class="mx-auto max-w-2xl px-4 py-20 text-center">
+    <p class="eyebrow">Erreur 404</p>
+    <h1 class="mt-2 text-4xl">Cette page n'existe pas</h1>
+    <p class="mt-4 text-ink-2">L'adresse a peut-être changé ou contient une erreur.</p>
+    <a href="/fr" class="btn btn-solid mt-8">
+      {' '}
+      Aller au baguier{' '}
+    </a>
+  </div>
+</BaseLayout>

@@ -1,0 +1,145 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import FaqList from '../../components/FaqList.astro';
+import ImportSizeTable from '../../components/ImportSizeTable.astro';
+import RingSizer from '../../components/RingSizer.astro';
+import { UI } from '../../i18n/ui';
+import { formatter } from '../../lib/format';
+import { absolute, faqPage, webApplication, type Faq } from '../../lib/seo';
+import { sizeFromCircumference } from '../../lib/sizes';
+
+const title = "Baguier en ligne\u00a0: trouvez votre taille de bague à l'écran";
+const description =
+  "Mesurez votre taille de bague à l'écran, avec une carte bancaire et une bague. Gratuit, sans inscription et sans application\u00a0: taille française, US et UK.";
+
+const one = formatter(',');
+const two = formatter(',', 2);
+const rows = Array.from({ length: 21 }, (_, i) => 46 + i).map((mm) => {
+  const size = sizeFromCircumference(mm);
+  return [mm, `${two(size.diameterMm)} mm`, `${one(mm / 10)} cm`, size.us, `≈ ${size.uk}`];
+});
+
+const faqs: Faq[] = [
+  {
+    q: "Un baguier à l'écran est-il fiable\u00a0?",
+    a: "Oui, à condition de calibrer l'écran. Aucun navigateur ne connaît la taille réelle de votre écran\u00a0: on commence donc par ajuster un dessin sur une carte bancaire. Ensuite, un millimètre à l'écran est un vrai millimètre. Mesurer une bague qui vous va est en général plus précis que mesurer le doigt.",
+  },
+  {
+    q: 'Quelle carte utiliser pour calibrer\u00a0?',
+    a: "N'importe quelle carte bancaire, de débit ou de crédit\u00a0: elles ont toutes le format ID-1 de la norme internationale ISO/IEC 7810, soit 85,6 × 53,98 mm. La carte Vitale et la nouvelle carte d'identité ont le même format. Vous pouvez aussi utiliser une pièce de 2 euros ou une règle.",
+  },
+  {
+    q: 'Comment fonctionnent les tailles de bague en France\u00a0?',
+    a: 'La taille française est la circonférence intérieure de la bague en millimètres. Une bague qui fait 54 mm de tour intérieur est donc une taille 54, et son diamètre est de 17,2 mm.',
+  },
+  {
+    q: 'Quelle taille fait une bague de 17 mm de diamètre\u00a0?',
+    a: 'Une bague de 17 mm de diamètre intérieur a une circonférence de 53,4 mm\u00a0: elle se situe entre le 53 et le 54, un peu plus près du 53. Aux États-Unis, cela correspond environ à une taille 6½.',
+  },
+  {
+    q: 'Comment connaître ma taille sans bague\u00a0?',
+    a: "Choisissez «\u00a0Mon doigt\u00a0»\u00a0: enroulez une bande de papier à la base du doigt, marquez l'endroit où l'extrémité rejoint la bande et mesurez jusqu'à cette marque avec une règle. Le papier est préférable à la ficelle, car il ne s'étire pas.",
+  },
+  {
+    q: 'Conservez-vous mes mesures\u00a0?',
+    a: 'Non. Votre taille est calculée sur votre appareil et ne nous est pas envoyée. Le calibrage reste dans votre navigateur, pour vous éviter de le refaire.',
+  },
+];
+
+const schema = [
+  webApplication({ lang: 'fr', url: absolute('/fr'), name: UI.fr.toolName, description }),
+  faqPage(absolute('/fr'), faqs),
+];
+---
+
+<BaseLayout title={title} description={description} schema={schema}>
+  <div class="mx-auto max-w-3xl px-4 pt-8 sm:pt-12">
+    <p class="eyebrow">Gratuit · sans inscription · sans application</p>
+    <h1 class="mt-2 text-4xl sm:text-5xl">Baguier en ligne</h1>
+    <p class="mt-3 text-lg text-ink-2">
+      Trouvez votre taille de bague à l'écran&nbsp;: calibrez avec une carte bancaire, posez une
+      bague sur le cercle et lisez votre taille française, avec les tailles américaine et
+      britannique.
+    </p>
+
+    <div class="mt-6">
+      <RingSizer />
+    </div>
+
+    <article class="prose-pt mt-14">
+      <h2>Comment fonctionne le baguier</h2>
+      <p>
+        Un baguier à l'écran n'est juste que s'il sait combien de pixels contient un millimètre, et
+        cela change d'un appareil à l'autre. La première étape est donc le calibrage&nbsp;:
+      </p>
+      <ol>
+        <li>
+          <strong>Calibrez.</strong> Posez sur l'écran une carte bancaire, une pièce de 2 euros ou
+          une règle, et ajustez le dessin jusqu'à ce qu'il coïncide. L'appareil s'en souvient.
+        </li>
+        <li>
+          <strong>Mesurez.</strong> Posez une bague qui vous va sur le cercle et ajustez jusqu'à ce
+          que le cercle touche l'intérieur de la bague. Pas de bague&nbsp;? Mesurez votre doigt avec
+          une bande de papier.
+        </li>
+        <li>
+          <strong>Lisez votre taille.</strong> Vous obtenez la taille française, le diamètre et la
+          circonférence en millimètres, et la même bague dans les autres numérotations.
+        </li>
+      </ol>
+      <p>
+        Si vous changez le zoom ou l'écran, calibrez à nouveau, car l'ancien réglage n'est plus
+        valable. En général, le baguier s'en aperçoit et vous le demande.
+      </p>
+
+      <h2>Tableau des tailles de bague en mm</h2>
+      <p>
+        Les tailles françaises de 46 à 66, avec le diamètre intérieur et le tour en centimètres. Les
+        tailles britanniques sont indicatives.
+      </p>
+      <ImportSizeTable
+        caption={
+          'Tailles de bague françaises de 46 à 66\u00a0: diamètre, tour en cm, tailles américaine et britannique'
+        }
+        head={['France', 'Diamètre intérieur', 'Tour', 'États-Unis', 'Royaume-Uni']}
+        rows={rows}
+      />
+
+      <h2>Une bague Temu, Shein ou AliExpress&nbsp;?</h2>
+      <p>
+        Sur ces sites, le nombre affiché n'est généralement pas la taille française&nbsp;: un 7 y
+        est le plus souvent une taille américaine, donc un 54 en France. Le{' '}
+        <a href="/fr/taille-bague-temu-shein">convertisseur de tailles Temu et Shein</a> vous donne
+        l'équivalent.
+      </p>
+
+      <h2>Conseils pour ne pas se tromper</h2>
+      <ul>
+        <li>
+          <strong>Mesurez en fin de journée</strong>, les mains à température normale. Le matin et
+          par temps froid, le doigt est plus fin.
+        </li>
+        <li>
+          <strong>Pensez à l'articulation.</strong> La bague doit passer par-dessus. Si votre
+          articulation est nettement plus large que la base du doigt, tenez-en compte.
+        </li>
+        <li>
+          <strong>Un anneau large serre davantage.</strong> À partir de 6 mm de largeur, envisagez
+          une taille de plus.
+        </li>
+        <li>
+          <strong>Entre deux tailles&nbsp;?</strong> Prenez la plus grande&nbsp;: une bague se
+          resserre en général plus facilement qu'elle ne s'agrandit.
+        </li>
+      </ul>
+
+      <h2>Questions fréquentes</h2>
+      <FaqList faqs={faqs} />
+
+      <p class="mt-10 text-sm text-ink-3">
+        Ce site est indépendant&nbsp;: il ne vend pas de bijoux et aucune bijouterie n'influence les
+        tailles indiquées. Pour en savoir plus, lisez la page <a href="/fr/a-propos">À propos</a>.
+      </p>
+    </article>
+  </div>
+</BaseLayout>

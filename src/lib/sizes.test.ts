@@ -12,6 +12,7 @@ import {
   diameterFromCircumference,
   formatUk,
   formatUs,
+  formatUsQuarter,
   isPlausibleCircumference,
   nearestAro,
   parseUkSize,
@@ -327,4 +328,15 @@ describe('isPlausibleCircumference', () => {
     expect(isPlausibleCircumference(560)).toBe(false);
     expect(isPlausibleCircumference(Number.NaN)).toBe(false);
   });
+});
+
+it('writes US sizes to the quarter for charts that go that fine', () => {
+  expect([7, 6.25, 10.5, 7.75, 0.5, 6.9999].map(formatUsQuarter)).toEqual([
+    '7',
+    '6¼',
+    '10½',
+    '7¾',
+    '0½',
+    '7',
+  ]);
 });

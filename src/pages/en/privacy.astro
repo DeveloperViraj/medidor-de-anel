@@ -1,0 +1,99 @@
+---
+import DocLayout from '../../layouts/DocLayout.astro';
+import ContactLine from '../../components/ContactLine.astro';
+import { SITE } from '../../config/site';
+---
+
+<DocLayout
+  title="Privacy policy"
+  description="How this ring sizer handles your data: measurements stay on your device, the site uses no cookies and asks for no sign-up."
+  crumb="Privacy"
+>
+  <h2>In short</h2>
+  <ul>
+    <li>You do not need to sign up or give a name, email or phone number to use the sizer.</li>
+    <li>Your size is worked out on your device and is not sent to us.</li>
+    <li>
+      The site uses no cookies and shows no ads. We count visits with Cloudflare Web Analytics,
+      which uses no cookies and only shows totals.
+    </li>
+  </ul>
+
+  <h2>Who is responsible</h2>
+  <p>
+    The person who runs {SITE.domain} is responsible for the data described here. For anything about
+    privacy, write to <ContactLine />.
+  </p>
+
+  <h2>What is saved on your device</h2>
+  <p>
+    So that you do not have to calibrate again, your browser saves the scale of your calibrated
+    screen and your choice of light or dark mode on your device (localStorage). This stays on the
+    device and is not sent to us. You can delete it at any time by clearing the site's data in your
+    browser settings.
+  </p>
+
+  <h2>Shared links</h2>
+  <p>
+    When you copy the link to a result, the address contains only the measurement in millimeters
+    (for example <code>?c=54.4</code>), with no name or other personal data. When someone opens the
+    link, the measurement reaches the server as part of the address.
+  </p>
+
+  <h2>Technical data</h2>
+  <p>
+    As on any website, the server receives technical data with each visit, such as the IP address
+    and the type of browser, in order to deliver the pages and protect the site from abuse. The site
+    is hosted by Cloudflare, which processes this data on our behalf on servers that may be outside
+    your country. We do not use it to identify you or to show you ads.
+  </p>
+
+  <h2>Visit statistics</h2>
+  <p>
+    To know how many people use the site and which pages help most, we use{' '}
+    <a href="https://www.cloudflare.com/web-analytics/" rel="noopener">
+      Cloudflare Web Analytics
+    </a>
+    . A small Cloudflare script records each visit: the page address, the site you came from, the
+    country, the browser, the operating system, the type of device and the loading time. We only see
+    totals, such as visits per day.
+  </p>
+  <p>
+    According to Cloudflare, this service uses no cookies, saves nothing on your device, does not
+    follow visitors from one site to another and{' '}
+    <a href="https://developers.cloudflare.com/web-analytics/faq/" rel="noopener">
+      does not record the part of the address after the "?"
+    </a>
+    . That keeps measurements in shared links out of the statistics.
+  </p>
+
+  <h2>The "Buy me a coffee" link</h2>
+  <p>
+    It opens Buy Me a Coffee, a separate service with its own privacy policy. Nothing of theirs is
+    loaded here unless you click.
+  </p>
+
+  <h2>Ads</h2>
+  <p>
+    The English pages show no ads and no affiliate links today. If that changes, we will update this
+    page first, and anything that needs your consent will only start after you give it.
+  </p>
+
+  <h2>When you write to us</h2>
+  <p>
+    If you email <ContactLine />, we receive your address and what you write. We use them only to
+    answer and do not pass them on. The message goes through Cloudflare's email forwarding and stays
+    in our Gmail inbox, run by Google.
+  </p>
+
+  <h2>Your rights</h2>
+  <p>
+    Depending on where you live, for example under the GDPR in the EU and the UK, you can ask
+    whether we hold data about you, and ask to see, correct or delete it. Apart from emails you send
+    us, the site keeps no personal data, so there is usually nothing to show or delete. You can
+    still ask at the address above, and you can complain to your data protection authority.
+  </p>
+
+  <h2>Children</h2>
+  <p>The site is not aimed at children and asks nobody for personal data.</p>
+</DocLayout>

@@ -4,12 +4,13 @@
  * number already known) and one result. Only the on-screen ring needs calibration.
  *
  * Markup only; behaviour lives in src/scripts/ring-sizer.ts, and the result in brazil-result.ts,
- * country-result.ts or italian-result.ts, depending on the page's language. Everything works without storage:
- * calibration is remembered when localStorage is available and simply asked for again when not.
+ * country-result.ts, italian-result.ts or intl-result.ts, depending on the page's language. Everything works
+ * without storage: calibration is remembered when localStorage is available and asked for again when not.
  */
 import { Icon } from 'astro-icon/components';
 import { langOf } from '../i18n/lang';
 import { SIZER_TEXT } from '../i18n/sizer';
+import { RESULT_TEXT } from '../i18n/sizer-result';
 import { ABROAD, COUNTRIES } from '../lib/countries';
 import { pagePath } from '../lib/seo';
 import ShopPicker from './ShopPicker.astro';
@@ -27,6 +28,7 @@ interface Props {
 const { initialMethod = 'ring', shopLinks = 'aneis', placement = '' } = Astro.props;
 const lang = langOf(pagePath(Astro.url.pathname));
 const t = SIZER_TEXT[lang];
+const plain = lang === 'en' || lang === 'fr' ? RESULT_TEXT[lang] : null;
 ---
 
 <section
@@ -444,6 +446,48 @@ const t = SIZER_TEXT[lang];
           </li>
         </ul>
       </>
+    ) : plain ? (
+      <>
+        <p class="eyebrow">{plain.eyebrow}</p>
+        <p class="aro-line">
+          <span class="aro-word">{plain.word}</span>
+          <span class="aro-figure num" data-r-size>
+            7
+          </span>
+        </p>
+        <p class="between-note" data-r-between hidden />
+        <p class="out-note" data-r-out hidden />
+
+        <dl class="metrics">
+          <div>
+            <dt>{plain.diameter}</dt>
+            <dd class="num" data-r-diameter />
+          </div>
+          <div>
+            <dt>{plain.circumference}</dt>
+            <dd class="num">
+              <span data-r-circumference />
+              <span class="metric-sub" data-r-circumference-cm />
+            </dd>
+          </div>
+        </dl>
+
+        <h3 class="result-sub">{plain.elsewhere}</h3>
+        <dl class="intl">
+          {plain.cells.map(([id, label]) => (
+            <div>
+              <dt>{label}</dt>
+              <dd class="num" data-r-cell={id} />
+            </div>
+          ))}
+        </dl>
+
+        <ul class="tips">
+          {plain.tips.map((tip) => (
+            <li>{tip}</li>
+          ))}
+        </ul>
+      </>
     ) : (
       <>
         <p class="eyebrow">
@@ -520,15 +564,19 @@ const t = SIZER_TEXT[lang];
 <script>
   import { brazilParts } from '../scripts/brazil-result';
   import { initCountrySizer } from '../scripts/country-result';
+  import { intlParts } from '../scripts/intl-result';
   import { italianParts } from '../scripts/italian-result';
   import { initRingSizer } from '../scripts/ring-sizer';
   import { initShopPicker } from '../scripts/shop-picker';
 
   const root = document.querySelector<HTMLElement>('[data-sizer]');
-  if (root?.dataset.lang === 'es') {
+  const lang = root?.dataset.lang;
+  if (root && lang === 'es') {
     initCountrySizer(root);
-  } else if (root?.dataset.lang === 'it') {
+  } else if (root && lang === 'it') {
     initRingSizer(root, italianParts(root));
+  } else if (root && (lang === 'en' || lang === 'fr')) {
+    initRingSizer(root, intlParts(root, lang));
   } else if (root) {
     const picker = root.querySelector<HTMLElement>('[data-shop-picker]');
     if (picker) initShopPicker(picker, root);

@@ -1,0 +1,152 @@
+---
+import DocLayout from '../../layouts/DocLayout.astro';
+import FaqList from '../../components/FaqList.astro';
+import ImportSizeTable from '../../components/ImportSizeTable.astro';
+import ListingReader from '../../components/ListingReader.astro';
+import ToolCta from '../../components/ToolCta.astro';
+import { formatter } from '../../lib/format';
+import { ALIEXPRESS_CHART, CHINA_TO_US, circumferenceFromChina } from '../../lib/listing';
+import { absolute, faqPage, webApplication, type Faq } from '../../lib/seo';
+import { formatUsQuarter, sizeFromCircumference, sizeFromDiameter } from '../../lib/sizes';
+
+const title = 'Chinese Ring Size to US: Chart and Converter';
+const description =
+  'Type a Chinese ring size to see it in US, UK and EU sizes. Chinese size 14 is about a US 7 and size 18 about a US 9. Full chart from 7 to 27, with mm.';
+
+const one = formatter('.');
+const ring = (china: number) => sizeFromCircumference(circumferenceFromChina(china));
+const us = (china: number): string => formatUsQuarter(CHINA_TO_US[china]);
+
+const rows = Object.keys(CHINA_TO_US)
+  .map(Number)
+  .map((china) => {
+    const size = ring(china);
+    return [
+      china,
+      us(china),
+      `≈ ${size.uk}`,
+      size.iso,
+      `${one(size.diameterMm)} mm`,
+      `${one(size.circumferenceMm)} mm`,
+    ];
+  });
+
+const hongKong = ALIEXPRESS_CHART.map((row) => [
+  row.hongKong,
+  row.china,
+  row.size,
+  `${one(row.circumferenceMm)} mm`,
+]);
+
+const faqs: Faq[] = [
+  {
+    q: 'What is a Chinese ring size 18 in US sizes?',
+    a: `About a US ${us(18)}, which is ${one(ring(18).diameterMm)} mm across the inside. But if a listing says "18 mm", that is the inside diameter, and the ring is about a US ${sizeFromDiameter(18).us}.`,
+  },
+  {
+    q: 'What is a Chinese ring size 14 in US sizes?',
+    a: `About a US ${us(14)}: ${one(ring(14).diameterMm)} mm across the inside and ${one(ring(14).circumferenceMm)} mm around.`,
+  },
+  {
+    q: 'What are Chinese ring sizes 12, 13, 16 and 20 in US sizes?',
+    a: `Chinese 12 is about a US 6 to ${us(12)}, 13 about a US ${us(13)}, 16 a US ${us(16)} and 20 a US ${us(20)}.`,
+  },
+  {
+    q: 'Are Chinese and Japanese ring sizes the same?',
+    a: "The jewelers' charts we compared use one column for both, so a Chinese 14 and a Japanese 14 should be about the same size. Hong Kong is less clear: one chart puts it in that column too, and the one on AliExpress gives it higher numbers.",
+  },
+  {
+    q: 'Is a size 8 on Temu or Shein a Chinese size?',
+    a: `Usually not. Numbers from 5 to 13 on Temu, Shein and AliExpress are usually US sizes. A Chinese 8 is a very small ring, about a US ${us(8)}.`,
+  },
+  {
+    q: 'How do I convert a Chinese ring size to a UK size?',
+    a: `Use the UK column in the chart. Chinese 14 is roughly a UK ${ring(14).uk}, 16 a ${ring(16).uk} and 18 an ${ring(18).uk}. Jewelers' charts can differ by about half a letter.`,
+  },
+];
+---
+
+<DocLayout
+  title={title}
+  heading="Chinese ring size to US"
+  description={description}
+  schema={[
+    webApplication({
+      lang: 'en',
+      url: absolute('/en/chinese-ring-size-to-us'),
+      name: 'Chinese ring size converter',
+      description,
+    }),
+    faqPage(absolute('/en/chinese-ring-size-to-us'), faqs),
+  ]}
+  wide
+>
+  <ListingReader slot="tool" start="china" />
+
+  <p>
+    Chinese ring sizes are whole numbers, and they run well above US ones: a 14 is about a US{' '}
+    {us(14)}, a 16 a US {us(16)} and an 18 a US {us(18)}. Jewelers' charts usually use the same
+    column for Japan.
+  </p>
+  <p>
+    <strong>Check what your number is first.</strong> On Temu, Shein and AliExpress, 5 to 13 is
+    usually a US size already, and "18 mm" is usually the inside diameter of the ring, not Chinese
+    size 18. The <a href="/en/temu-ring-size-chart">Temu ring size chart</a> covers those listings.
+  </p>
+
+  <h2>Chinese to US ring size chart</h2>
+  <ImportSizeTable
+    caption="Chinese ring sizes 7 to 27 in US, UK and EU sizes and millimeters"
+    head={['China', 'US', 'UK', 'EU', 'Inside diameter', 'Circumference']}
+    rows={rows}
+  />
+  <p>
+    The US column follows the charts that two US jewelry shops, Luv Aj and Maui Divers, publish.
+    They agree on every size both of them list. Two other charts, from the shop LDezen and on
+    AliExpress listings, are at most half a US size away. The millimeters are worked out from the US
+    size. So treat a Chinese size as a close guide, and go by the millimeters whenever the shop
+    gives them.
+  </p>
+
+  <h2>Hong Kong ring sizes</h2>
+  <p>
+    Charts disagree about Hong Kong. Maui Divers puts it in the same column as China. The chart that
+    AliExpress shows on ring listings gives Hong Kong its own, higher numbers:
+  </p>
+  <ImportSizeTable
+    caption="Hong Kong ring sizes as listed on AliExpress, with Chinese and US sizes"
+    head={['Hong Kong', 'China', 'US', 'Circumference']}
+    rows={hongKong}
+  />
+  <p>
+    If you are buying from a Hong Kong jeweler, ask for the inside diameter in millimeters and
+    compare it with a ring that fits you.
+  </p>
+
+  <h2>What does the number on the listing mean?</h2>
+  <ul>
+    <li>
+      <strong>5 to 13 on Temu, Shein or AliExpress:</strong> usually a US size, so there is nothing
+      to convert.
+    </li>
+    <li>
+      <strong>15 to 23 with "mm":</strong> the inside diameter. It is common for ring sets, and 17
+      mm is about a US {sizeFromDiameter(17).us}.
+    </li>
+    <li>
+      <strong>7 to 27 from a jeweler in China or Japan:</strong> an Asian size. Use the chart above.
+    </li>
+    <li>
+      <strong>44 to 70:</strong> the circumference in millimeters, which is also the European size.
+    </li>
+  </ul>
+
+  <ToolCta title="Not sure what size you wear?" />
+
+  <h2>Questions and answers</h2>
+  <FaqList faqs={faqs} />
+
+  <p class="text-sm text-ink-3">
+    Brand names belong to their owners. This site is independent, and the sizes are a guide.
+  </p>
+</DocLayout>

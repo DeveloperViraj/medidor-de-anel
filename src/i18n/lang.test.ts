@@ -11,16 +11,19 @@ describe('langOf', () => {
     ['/it', 'it'],
     ['/it/tabella-misure-anelli', 'it'],
     ['/it.html', 'it'],
+    ['/en/privacy', 'en'],
+    ['/fr', 'fr'],
     // Only a whole first segment names a language.
     ['/itens', 'pt'],
     ['/estilo', 'pt'],
+    ['/entrega', 'pt'],
   ] as const)('%s is %s', (path, lang) => {
     expect(langOf(path)).toBe(lang);
   });
 });
 
 describe('counterparts', () => {
-  it('links the three home pages', () => {
+  it('links every home page', () => {
     for (const lang of LANGS) expect(counterparts(HOME_PATH[lang])).toEqual(HOME_PATH);
   });
 

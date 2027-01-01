@@ -1,0 +1,109 @@
+---
+import DocLayout from '../../layouts/DocLayout.astro';
+import ContactLine from '../../components/ContactLine.astro';
+import { SITE } from '../../config/site';
+---
+
+<DocLayout
+  title="Politique de confidentialité"
+  description={
+    "Comment ce baguier traite vos données\u00a0: les mesures restent sur votre appareil, le site n'utilise pas de cookies et ne demande pas d'inscription."
+  }
+  crumb="Confidentialité"
+>
+  <h2>En bref</h2>
+  <ul>
+    <li>
+      Le baguier s'utilise sans inscription, sans nom, sans e-mail et sans numéro de téléphone.
+    </li>
+    <li>Votre taille est calculée sur votre appareil et ne nous est pas envoyée.</li>
+    <li>
+      Le site n'utilise pas de cookies et n'affiche pas de publicité. Nous comptons les visites avec
+      Cloudflare Web Analytics, qui n'utilise pas de cookies et n'affiche que des totaux.
+    </li>
+  </ul>
+
+  <h2>Responsable du traitement</h2>
+  <p>
+    Le responsable du traitement est la personne qui gère le site {SITE.domain}. Pour toute question
+    sur la confidentialité, écrivez à <ContactLine />.
+  </p>
+
+  <h2>Ce qui est enregistré sur votre appareil</h2>
+  <p>
+    Pour vous éviter de refaire le calibrage, le navigateur enregistre sur votre appareil
+    (localStorage) l'échelle de l'écran calibré et le choix du thème clair ou sombre. Ces données ne
+    quittent pas l'appareil et ne nous sont pas envoyées. Vous pouvez les effacer à tout moment dans
+    les réglages du navigateur, en supprimant les données du site.
+  </p>
+
+  <h2>Liens partagés</h2>
+  <p>
+    Quand vous copiez le lien d'un résultat, l'adresse contient seulement la mesure en millimètres
+    (par exemple <code>?c=54.4</code>), sans nom ni autre donnée personnelle. Quand quelqu'un ouvre
+    ce lien, la mesure parvient au serveur avec l'adresse.
+  </p>
+
+  <h2>Données techniques</h2>
+  <p>
+    Comme pour tout site, le serveur reçoit à chaque visite des données techniques, comme l'adresse
+    IP et le type de navigateur, pour livrer les pages et protéger le site contre les abus. Le site
+    est hébergé par Cloudflare, qui traite ces données pour notre compte sur des serveurs qui
+    peuvent se trouver hors de votre pays. Nous ne les utilisons ni pour vous identifier ni pour
+    vous montrer de la publicité.
+  </p>
+
+  <h2>Statistiques de visite</h2>
+  <p>
+    Pour savoir combien de personnes utilisent le site et quelles pages sont les plus utiles, nous
+    utilisons{' '}
+    <a href="https://www.cloudflare.com/web-analytics/" rel="noopener">
+      Cloudflare Web Analytics
+    </a>
+    . Un petit script de Cloudflare enregistre chaque visite&nbsp;: l'adresse de la page, le site
+    d'où vous venez, le pays, le navigateur, le système d'exploitation, le type d'appareil et le
+    temps de chargement. Nous ne voyons que des totaux, comme le nombre de visites par jour.
+  </p>
+  <p>
+    Selon Cloudflare, ce service n'utilise pas de cookies, n'enregistre rien sur votre appareil, ne
+    suit pas les visiteurs d'un site à l'autre et{' '}
+    <a href="https://developers.cloudflare.com/web-analytics/faq/" rel="noopener">
+      n'enregistre pas la partie de l'adresse après le «&nbsp;?&nbsp;»
+    </a>
+    . Les mesures des liens partagés n'entrent donc pas dans les statistiques.
+  </p>
+
+  <h2>Le lien «&nbsp;Offrez-moi un café&nbsp;»</h2>
+  <p>
+    Il ouvre Buy Me a Coffee, un service distinct qui a sa propre politique de confidentialité. Rien
+    de ce service n'est chargé ici tant que vous ne cliquez pas.
+  </p>
+
+  <h2>Publicité</h2>
+  <p>
+    Aujourd'hui, les pages en français n'affichent ni publicité ni liens d'affiliation. Si cela
+    change, nous mettrons d'abord cette page à jour, et ce qui exige votre consentement ne démarrera
+    qu'après votre accord.
+  </p>
+
+  <h2>Quand vous nous écrivez</h2>
+  <p>
+    Si vous envoyez un e-mail à <ContactLine />, nous recevons votre adresse et votre message. Nous
+    les utilisons seulement pour vous répondre et ne les transmettons à personne. Le message passe
+    par le service de redirection d'e-mails de Cloudflare et reste dans notre boîte Gmail, de
+    Google.
+  </p>
+
+  <h2>Vos droits</h2>
+  <p>
+    Le règlement européen sur la protection des données (RGPD) vous donne notamment le droit de
+    savoir si nous traitons des données vous concernant, de les consulter, de les corriger et de les
+    faire effacer. En dehors des e-mails que vous nous envoyez, le site ne conserve pas de données
+    personnelles&nbsp;: il n'y a donc en général rien à montrer ni à effacer. Vous pouvez tout de
+    même en faire la demande à l'adresse ci-dessus. Vous pouvez aussi adresser une réclamation à la
+    CNIL.
+  </p>
+
+  <h2>Enfants</h2>
+  <p>Le site ne s'adresse pas aux enfants et ne demande de données personnelles à personne.</p>
+</DocLayout>

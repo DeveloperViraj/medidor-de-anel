@@ -90,6 +90,12 @@ export function formatUs(us: number): string {
   return half - whole === 0.5 ? `${whole === 0 ? '' : whole}½` : String(whole);
 }
 
+/** "6¼": a US size to the nearest quarter, for charts and typed sizes that are that fine. */
+export function formatUsQuarter(us: number): string {
+  const quarters = Math.round(us * 4);
+  return `${Math.floor(quarters / 4)}${['', '¼', '½', '¾'][quarters % 4]}`;
+}
+
 /** "N½", "Z+2": UK letters to the nearest half. */
 export function formatUk(index: number): string {
   const half = roundTo(index, 0.5);
@@ -109,7 +115,7 @@ export function parseUsSize(input: string): number {
   const s = input.trim().replace(',', '.');
   const glyph = s.match(/^(\d{1,2})?\s*([½¼¾])$/);
   if (glyph) return Number(glyph[1] ?? 0) + FRACTIONS[glyph[2]];
-  const fraction = s.match(/^(\d{1,2})\s+([13])\/([24])$/);
+  const fraction = s.match(/^(\d{1,2})[\s-]+([13])\/([24])$/);
   if (fraction) {
     const value = Number(fraction[2]) / Number(fraction[3]);
     return value < 1 ? Number(fraction[1]) + value : Number.NaN;

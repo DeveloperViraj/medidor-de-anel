@@ -18,12 +18,22 @@ const TEXT: Record<Lang, { tagline: string; description: string }> = {
     description:
       'Scopri la misura del tuo anello sullo schermo, senza registrazione, senza app e senza pagare.',
   },
+  en: {
+    tagline: 'find your size on your screen',
+    description: 'Find your ring size on your screen. No sign-up, no app, nothing to pay.',
+  },
+  fr: {
+    tagline: "trouvez votre taille à l'écran",
+    description:
+      "Trouvez votre taille de bague à l'écran, sans inscription, sans application et sans rien payer.",
+  },
 };
 
 export const manifest = (lang: Lang): Response =>
   new Response(
     JSON.stringify({
-      name: `${UI[lang].name}: ${TEXT[lang].tagline}`,
+      // French puts a no-break space before the colon.
+      name: `${UI[lang].name}${lang === 'fr' ? '\u00a0' : ''}: ${TEXT[lang].tagline}`,
       short_name: SITE.shortName,
       description: TEXT[lang].description,
       start_url: HOME_PATH[lang],

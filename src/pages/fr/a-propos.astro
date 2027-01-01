@@ -1,0 +1,67 @@
+---
+import ContactLine from '../../components/ContactLine.astro';
+import DocLayout from '../../layouts/DocLayout.astro';
+import SupportLink from '../../components/SupportLink.astro';
+---
+
+<DocLayout
+  title="À propos du baguier en ligne"
+  description="Un baguier en ligne gratuit et indépendant, qui donne la taille française et son équivalent dans les autres pays. Sans inscription et sans application."
+  crumb="À propos"
+>
+  <h2>De quoi s'agit-il&nbsp;?</h2>
+  <p>
+    D'un outil gratuit pour trouver votre taille de bague chez vous, sur l'écran de votre téléphone
+    ou de votre ordinateur, ou avec une bande de papier. Il fonctionne dans le navigateur, sans rien
+    installer et sans créer de compte. L'adresse est en portugais parce que le site est né au
+    Brésil.
+  </p>
+
+  <h2>Pourquoi ce site&nbsp;?</h2>
+  <p>
+    Une même bague est un 54 en France, un 14 en Italie et un 7 aux États-Unis, et les annonces ne
+    précisent pas toujours de quelle taille il s'agit. Ce site affiche donc toujours aussi les
+    millimètres, qui sont les mêmes partout.
+  </p>
+
+  <h2>Comment nous vérifions les tailles</h2>
+  <ul>
+    <li>
+      Les tailles françaises suivent la norme internationale ISO 8653 et les tailles américaines la
+      formule standard. Les deux sont comparées automatiquement à des valeurs publiées.
+    </li>
+    <li>
+      Une carte bancaire mesure 85,6 × 53,98 mm (norme ISO/IEC 7810). Le diamètre de la pièce de 2
+      euros, 25,75 mm, est celui qu'indique la Banque centrale européenne.
+    </li>
+    <li>
+      Quand une conversion est seulement indicative, comme pour le Royaume-Uni, nous le signalons.
+    </li>
+  </ul>
+
+  <h2 id="fonctionnement">Comment le site fonctionne</h2>
+  <p>
+    Le site est gratuit et ne vend pas de bijoux. Les pages en français n'ont ni publicité ni liens
+    sponsorisés, et aucune boutique ne paie pour y figurer ni n'influence les tableaux. Si le
+    baguier vous a évité un déplacement, vous pouvez aider en offrant un café&nbsp;: cela paie le
+    nom de domaine et le temps passé à tenir les tailles à jour.
+  </p>
+  <p>
+    <SupportLink />
+  </p>
+
+  <h2>Hébergeur</h2>
+  <p>
+    Cloudflare, Inc., 101 Townsend Street, San Francisco, CA 94107, États-Unis, +1 650 319 8930,{' '}
+    <a href="https://www.cloudflare.com/" rel="noopener">
+      cloudflare.com
+    </a>
+    .
+  </p>
+
+  <h2>Contact</h2>
+  <p>
+    Une erreur, un tableau différent ou une suggestion&nbsp;? Écrivez à <ContactLine />. Vous pouvez
+    écrire en français.
+  </p>
+</DocLayout>

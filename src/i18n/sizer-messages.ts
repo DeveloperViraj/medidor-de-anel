@@ -88,4 +88,48 @@ export const SIZER_MESSAGES: Record<Lang, SizerMessages> = {
     linkCopied: 'Link copiato',
     linkFailed: 'Copia non riuscita',
   },
+  en: {
+    calibrated: {
+      card: 'Screen calibrated with a bank card.',
+      coin: 'Screen calibrated with a US quarter.',
+      ruler: 'Screen calibrated with a ruler.',
+    },
+    pixelsPerCm: (value) => `${value} pixels per centimeter`,
+    notACard:
+      'That does not look like the size of a real card. Hold the card against the screen and adjust again.',
+    millimetres: (value) => `${value} millimeters`,
+    fingerNumberOnly: 'Type just the number, for example 5.4.',
+    fingerIsCm: 'That looks like centimeters. Change the unit to cm.',
+    fingerIsMm: 'That looks like millimeters. Change the unit to mm.',
+    notAFinger: 'That does not look like the distance around a finger (usually 4 to 8 cm).',
+    typedNumberOnly: 'Type just the number, for example 17.3.',
+    typedIsCircumference:
+      'That looks like the circumference, not the diameter. Choose "Circumference".',
+    typedIsDiameter: 'That looks like the diameter of the ring. Choose "Diameter".',
+    notARing: 'That does not look like a ring. Check that the number is in millimeters.',
+    linkCopied: 'Link copied',
+    linkFailed: 'Could not copy',
+  },
+  fr: {
+    calibrated: {
+      card: 'Écran calibré avec une carte bancaire.',
+      coin: 'Écran calibré avec une pièce de 2 euros.',
+      ruler: 'Écran calibré avec une règle.',
+    },
+    pixelsPerCm: (value) => `${value} pixels par centimètre`,
+    notACard:
+      "Cette taille ne ressemble pas à celle d'une vraie carte. Placez la carte contre l'écran et ajustez à nouveau.",
+    millimetres: (value) => `${value} millimètres`,
+    fingerNumberOnly: 'Saisissez seulement le nombre, par exemple 5,4.',
+    fingerIsCm: "Cela ressemble à des centimètres. Choisissez l'unité cm.",
+    fingerIsMm: "Cela ressemble à des millimètres. Choisissez l'unité mm.",
+    notAFinger: 'Cela ne ressemble pas à un tour de doigt (en général entre 4 et 8 cm).',
+    typedNumberOnly: 'Saisissez seulement le nombre, par exemple 17,2.',
+    typedIsCircumference:
+      'Cela ressemble à la circonférence, pas au diamètre. Choisissez «\u00a0Circonférence\u00a0».',
+    typedIsDiameter: 'Cela ressemble au diamètre de la bague. Choisissez «\u00a0Diamètre\u00a0».',
+    notARing: 'Cela ne ressemble pas à une bague. Vérifiez que la mesure est en millimètres.',
+    linkCopied: 'Lien copié',
+    linkFailed: 'Copie impossible',
+  },
 };

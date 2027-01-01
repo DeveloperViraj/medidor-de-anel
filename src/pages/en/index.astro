@@ -1,0 +1,147 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import FaqList from '../../components/FaqList.astro';
+import ImportSizeTable from '../../components/ImportSizeTable.astro';
+import RingSizer from '../../components/RingSizer.astro';
+import { UI } from '../../i18n/ui';
+import { formatter } from '../../lib/format';
+import { absolute, faqPage, webApplication, type Faq } from '../../lib/seo';
+import { circumferenceFromUs, formatUs, sizeFromCircumference } from '../../lib/sizes';
+
+const title = 'Online Ring Sizer: Find Your Ring Size on Your Screen';
+const description =
+  'Find your ring size on your phone or computer screen with a bank card and a ring you own. Free, no app, no sign-up. US, UK, EU and Chinese sizes.';
+
+const one = formatter('.');
+const two = formatter('.', 2);
+const rows = Array.from({ length: 21 }, (_, i) => 3 + i / 2).map((us) => {
+  const size = sizeFromCircumference(circumferenceFromUs(us));
+  return [
+    formatUs(us),
+    `${two(size.diameterMm)} mm`,
+    `${one(size.circumferenceMm)} mm`,
+    `≈ ${size.uk}`,
+    size.iso,
+  ];
+});
+
+const faqs: Faq[] = [
+  {
+    q: 'Is an online ring sizer accurate?',
+    a: 'Yes, as long as the screen is calibrated first. No browser knows the real size of your screen, so you start by matching a drawing to a bank card. From then on, a millimeter on the screen is a real millimeter. Measuring a ring that already fits is usually more accurate than measuring your finger.',
+  },
+  {
+    q: 'Which card can I use to calibrate?',
+    a: "Any bank card, credit or debit. They all follow the same international standard, ISO/IEC 7810 ID-1: 85.6 × 53.98 mm. US driver's licenses have the same size. You can also use a US quarter or a ruler.",
+  },
+  {
+    q: 'How do I find my ring size at home without a ring?',
+    a: 'Choose "My finger". Wrap a strip of paper around the base of your finger, mark where the end meets the strip, and measure up to the mark with a ruler. Paper works better than string because it does not stretch. Type the length and you get your size.',
+  },
+  {
+    q: 'What ring size is 17 mm?',
+    a: 'A ring that is 17 mm across the inside is about a US 6½, a European 53 and roughly a UK M½. Its circumference is 53.4 mm.',
+  },
+  {
+    q: 'What is the difference between US, UK and European sizes?',
+    a: 'US and Canadian sizes are numbers with halves, such as 7 or 7½. The UK, Ireland, Australia and South Africa use letters, such as N or O½. The European (EU) size is the inside circumference in millimeters, so a US 7 is a 54. Italy and Spain often use their own numbers.',
+  },
+  {
+    q: 'Do you store my measurement?',
+    a: 'No. Your size is worked out on your device and is not sent to us. The calibration stays in your browser, so you do not have to do it again.',
+  },
+];
+
+const schema = [
+  webApplication({ lang: 'en', url: absolute('/en'), name: UI.en.toolName, description }),
+  faqPage(absolute('/en'), faqs),
+];
+---
+
+<BaseLayout title={title} description={description} schema={schema}>
+  <div class="mx-auto max-w-3xl px-4 pt-8 sm:pt-12">
+    <p class="eyebrow">Free · no sign-up · no app</p>
+    <h1 class="mt-2 text-4xl sm:text-5xl">Online ring sizer</h1>
+    <p class="mt-3 text-lg text-ink-2">
+      Find your ring size on your screen. Calibrate with a bank card, lay a ring on the circle and
+      read your US size, along with the UK, European and Chinese ones.
+    </p>
+
+    <div class="mt-6">
+      <RingSizer />
+    </div>
+
+    <article class="prose-pt mt-14">
+      <h2>How the ring sizer works</h2>
+      <p>
+        An on-screen ring sizer is only right if it knows how many pixels make a millimeter, and
+        that is different on every device. That is why calibration comes first:
+      </p>
+      <ol>
+        <li>
+          <strong>Calibrate.</strong> Hold a bank card, a US quarter or a ruler against the screen
+          and adjust the drawing until it matches. Your device remembers it.
+        </li>
+        <li>
+          <strong>Measure.</strong> Lay a ring that fits you on the circle and adjust until the
+          circle touches the inside of the ring. No ring? Measure your finger with a strip of paper.
+        </li>
+        <li>
+          <strong>Read your size.</strong> You get your US size, the inside diameter and the
+          circumference in millimeters, and the same ring in other countries' sizes.
+        </li>
+      </ol>
+      <p>
+        If you change the zoom or switch to another screen, calibrate again, because the old setting
+        no longer applies. The sizer usually notices and asks you.
+      </p>
+
+      <h2>Ring size chart in mm</h2>
+      <p>
+        US sizes from 3 to 13 with the inside diameter and circumference. UK letters are
+        approximate, because jewelers' charts differ by up to half a letter.
+      </p>
+      <ImportSizeTable
+        caption="US ring sizes from 3 to 13 in millimeters, with UK and European sizes"
+        head={['US', 'Inside diameter', 'Circumference', 'UK', 'Europe']}
+        rows={rows}
+      />
+
+      <h2>Buying from Temu, Shein or a Chinese shop?</h2>
+      <p>
+        The number on those listings can mean different things: a US size, a diameter or
+        circumference in millimeters, or a Chinese size. The{' '}
+        <a href="/en/temu-ring-size-chart">Temu and Shein ring size chart</a> shows which is which,
+        and the <a href="/en/chinese-ring-size-to-us">Chinese to US ring size chart</a> converts
+        sizes 7 to 27.
+      </p>
+
+      <h2>Tips for the right size</h2>
+      <ul>
+        <li>
+          <strong>Measure at the end of the day</strong>, with your hands at a normal temperature.
+          Fingers are thinner in the morning and in the cold.
+        </li>
+        <li>
+          <strong>Think of your knuckle.</strong> The ring has to get past it. If it is much wider
+          than the base of your finger, go by the knuckle.
+        </li>
+        <li>
+          <strong>Wide bands fit tighter.</strong> From about 6 mm, consider half a size up.
+        </li>
+        <li>
+          <strong>Between two sizes?</strong> Take the bigger one. A ring is usually easier to make
+          smaller than larger.
+        </li>
+      </ul>
+
+      <h2>Questions and answers</h2>
+      <FaqList faqs={faqs} />
+
+      <p class="mt-10 text-sm text-ink-3">
+        This is an independent project. It sells no jewelry, and no jeweler has a say in the sizes.
+        Read <a href="/en/about">how the site is run</a>.
+      </p>
+    </article>
+  </div>
+</BaseLayout>

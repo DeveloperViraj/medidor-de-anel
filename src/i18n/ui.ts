@@ -64,7 +64,7 @@ export const UI: Record<Lang, Ui> = {
     newTab: '(abre em nova aba)',
     footer: {
       pitch:
-        'Sem cadastro, sem app, sem cobrança. A medida fica no seu aparelho: nada do que você mede é enviado para nós.',
+        'Sem cadastro, sem app, sem cobrança. A medida fica no seu aparelho, a não ser que você compartilhe o link do resultado.',
       helped: 'Se te ajudou:',
       note: 'As medidas são uma orientação. Antes de comprar, confira o diâmetro em milímetros na tabela da loja.',
       measure: 'Medir',
@@ -122,7 +122,7 @@ export const UI: Record<Lang, Ui> = {
     newTab: '(se abre en otra pestaña)',
     footer: {
       pitch:
-        'Sin registro, sin app y sin pagar. La medida se queda en tu dispositivo: nada de lo que mides se envía a este sitio.',
+        'Sin registro, sin app y sin pagar. La medida se queda en tu dispositivo, salvo que compartas el enlace del resultado.',
       helped: 'Si te sirvió:',
       note: 'Las medidas son una orientación. Antes de comprar, compara el diámetro en milímetros con la tabla de la joyería.',
       measure: 'Medir',
@@ -168,7 +168,7 @@ export const UI: Record<Lang, Ui> = {
     newTab: '(si apre in una nuova scheda)',
     footer: {
       pitch:
-        'Senza registrazione, senza app e senza pagare. La misura resta sul tuo dispositivo: niente di quello che misuri viene inviato a questo sito.',
+        'Senza registrazione, senza app e senza pagare. La misura resta sul tuo dispositivo, a meno che tu non condivida il link al risultato.',
       helped: 'Ti è stato utile?',
       note: 'Le misure sono indicative. Prima di comprare, confronta il diametro in millimetri con la tabella della gioielleria.',
       measure: 'Misurare',
@@ -190,6 +190,83 @@ export const UI: Record<Lang, Ui> = {
     aboutNav: [
       { href: '/it/informazioni', label: 'Informazioni sul sito' },
       { href: '/it/privacy', label: 'Privacy' },
+    ],
+  },
+  en: {
+    name: 'Ring Sizer',
+    htmlLang: 'en',
+    ogLocale: 'en_US',
+    toolName: 'Online ring sizer',
+    skip: 'Skip to content',
+    mainNav: 'Main',
+    menu: 'Menu',
+    measureNow: 'Measure now',
+    breadcrumbs: 'You are here',
+    home: 'Home',
+    toDark: 'Switch to dark mode',
+    toLight: 'Switch to light mode',
+    changeTheme: 'Change theme',
+    support: 'Buy me a coffee',
+    newTab: '(opens in a new tab)',
+    footer: {
+      pitch:
+        'No sign-up, no app, nothing to pay. Your measurement stays on your device unless you share a link to it.',
+      helped: 'Did it help?',
+      note: "Sizes are a guide. Before you buy, compare the inside diameter in millimeters with the shop's own chart.",
+      measure: 'Measure',
+      guides: 'Guides',
+      site: 'This site',
+    },
+    cta: {
+      title: 'Measure your size on your screen',
+      text: 'Calibrate with a bank card and read your ring size in under a minute. Free, no sign-up.',
+      label: 'Open the ring sizer',
+    },
+    primaryNav: [
+      { href: '/en/temu-ring-size-chart', label: 'Temu and Shein chart' },
+      { href: '/en/chinese-ring-size-to-us', label: 'Chinese to US size' },
+    ],
+    guideNav: [],
+    aboutNav: [
+      { href: '/en/about', label: 'About' },
+      { href: '/en/privacy', label: 'Privacy' },
+    ],
+  },
+  fr: {
+    name: 'Baguier en ligne',
+    htmlLang: 'fr',
+    ogLocale: 'fr_FR',
+    toolName: 'Baguier en ligne',
+    skip: 'Aller au contenu',
+    mainNav: 'Principal',
+    menu: 'Menu',
+    measureNow: 'Mesurer',
+    breadcrumbs: 'Vous êtes ici',
+    home: 'Accueil',
+    toDark: 'Passer au thème sombre',
+    toLight: 'Passer au thème clair',
+    changeTheme: 'Changer de thème',
+    support: 'Offrez-moi un café',
+    newTab: "(s'ouvre dans un nouvel onglet)",
+    footer: {
+      pitch:
+        'Sans inscription, sans application et sans rien payer. La mesure reste sur votre appareil, sauf si vous partagez un lien vers le résultat.',
+      helped: 'Cela vous a aidé\u00a0?',
+      note: "Les tailles sont données à titre indicatif. Avant d'acheter, comparez le diamètre en millimètres avec le tableau du vendeur.",
+      measure: 'Mesurer',
+      guides: 'Guides',
+      site: 'Le site',
+    },
+    cta: {
+      title: "Mesurez votre taille à l'écran",
+      text: "Calibrez avec une carte bancaire et lisez votre taille en moins d'une minute. Gratuit et sans inscription.",
+      label: 'Ouvrir le baguier',
+    },
+    primaryNav: [{ href: '/fr/taille-bague-temu-shein', label: 'Taille Temu et Shein' }],
+    guideNav: [],
+    aboutNav: [
+      { href: '/fr/a-propos', label: 'À propos' },
+      { href: '/fr/confidentialite', label: 'Confidentialité' },
     ],
   },
 };
