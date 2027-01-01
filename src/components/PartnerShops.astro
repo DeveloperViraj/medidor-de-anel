@@ -2,14 +2,14 @@
 /**
  * A clearly labelled list of partner shops. The links are marked sponsored for search engines and
  * the note under the list tells people, in plain words, that a purchase can earn the site a
- * commission. Each shop says which aro table it uses, because the number to order depends on it.
+ * commission. Each shop says how it gives its sizes, because the number to order depends on it.
  */
 import { Icon } from 'astro-icon/components';
 
 interface Shop {
   name: string;
   href: string;
-  /** Which aro to ask for in this shop. */
+  /** Which size to ask for in this shop. */
   size: string;
   /** The shop's own size table, for shops whose numbers differ from this site's. */
   sizeTable?: string;
@@ -21,9 +21,11 @@ interface Props {
   title: string;
   intro: string;
   shops: Shop[];
+  /** On the button of each shop. */
+  action?: string;
 }
 
-const { title, intro, shops } = Astro.props;
+const { title, intro, shops, action = 'Ver alianças' } = Astro.props;
 ---
 
 <aside class="shops" aria-label="Onde comprar">
@@ -51,7 +53,7 @@ const { title, intro, shops } = Astro.props;
           rel="sponsored noopener"
           target="_blank"
         >
-          Ver alianças
+          {action}
           <span class="sr-only"> na {shop.name}</span>
           <Icon name="lucide:external-link" class="size-4" aria-hidden="true" />
         </a>

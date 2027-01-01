@@ -2,8 +2,10 @@
 import BraceletCalculator from '../components/BraceletCalculator.astro';
 import DocLayout from '../layouts/DocLayout.astro';
 import FaqList from '../components/FaqList.astro';
+import PartnerShops from '../components/PartnerShops.astro';
 import ToolCta from '../components/ToolCta.astro';
 import { braceletCm, PANDORA_RIGID } from '../lib/bracelet';
+import { awinLink, PARTNERS } from '../lib/partners';
 import { absolute, faqPage, webApplication, type Faq } from '../lib/seo';
 
 const title = 'Tamanho de pulseira: como medir o pulso e tabela em cm';
@@ -30,6 +32,24 @@ const faqs: Faq[] = [
     a: 'Escolha o maior. Uma pulseira um pouco solta ainda serve, e a apertada marca a pele. Com berloques, a folga precisa ser maior, porque eles ocupam espaço por dentro.',
   },
 ];
+
+// What each shop shows and promises on its own pages; the dates are in src/lib/partners.ts.
+const shops = [
+  {
+    name: PARTNERS.monteCarlo.name,
+    href: awinLink(PARTNERS.monteCarlo, PARTNERS.monteCarlo.pages.pulseiras, 'pulseira-page'),
+    size: 'Traz o comprimento em cm no nome de muitas pulseiras.',
+    terms:
+      'Dá para trocar em até 30 dias depois de receber, com a peça sem uso, na embalagem original e com a nota fiscal.',
+  },
+  {
+    name: PARTNERS.ivanJoias.name,
+    href: awinLink(PARTNERS.ivanJoias, PARTNERS.ivanJoias.pages.pulseiras, 'pulseira-page'),
+    size: 'Tem o filtro “Comprimento da pulseira”, de 13 a 25 cm. Marque o seu tamanho e veja só o que serve.',
+    terms:
+      'Na compra pela internet, dá para devolver em até 7 dias depois de receber, com o frete por conta da loja.',
+  },
+];
 ---
 
 <DocLayout
@@ -46,7 +66,15 @@ const faqs: Faq[] = [
     faqPage(absolute('/tamanho-de-pulseira'), faqs),
   ]}
 >
-  <BraceletCalculator slot="tool" />
+  <div slot="tool">
+    <BraceletCalculator />
+    <PartnerShops
+      title="Lojas que mostram o comprimento"
+      intro="Nestas duas você encontra a pulseira pelo tamanho em cm, o mesmo número da calculadora."
+      shops={shops}
+      action="Ver pulseiras"
+    />
+  </div>
 
   <h2>Como medir o pulso</h2>
   <ol>

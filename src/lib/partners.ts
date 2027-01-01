@@ -10,8 +10,8 @@ export interface Partner {
   name: string;
   /** The advertiser's Awin ID (awinmid). */
   awinMerchantId: number;
-  /** Where links land: rings in general, when the shop has such a page, and alianças. */
-  pages: { aneis?: string; aliancas: string };
+  /** Where links land: rings in general and bracelets, when the shop has such pages, and alianças. */
+  pages: { aneis?: string; aliancas: string; pulseiras?: string };
 }
 
 export const PARTNERS = {
@@ -28,6 +28,7 @@ export const PARTNERS = {
   /**
    * Checked 12 Dec 2026: scale A (5,60 cm = aro 16). Exchange within 30 days of delivery, first
    * one without postage, not for engraved pieces. Paid search on the brand is not allowed.
+   * Checked 1 Jan 2027: 353 bracelets, the length in cm in many product names, exchange in 30 days.
    */
   monteCarlo: {
     name: 'Monte Carlo',
@@ -35,11 +36,13 @@ export const PARTNERS = {
     pages: {
       aneis: 'https://www.montecarlo.com.br/joias/aneis',
       aliancas: 'https://www.montecarlo.com.br/aliancas',
+      pulseiras: 'https://www.montecarlo.com.br/joias/pulseiras',
     },
   },
   /**
    * Checked 12 Dec 2026: diameter table (aro 16 = 1,69 cm across). Gold alianças without engraving
    * are resized free by up to two sizes for a year, when the piece allows it.
+   * Checked 1 Jan 2027: 148 bracelets, with a filter for the length from 13 to 25 cm.
    */
   ivanJoias: {
     name: 'Ivan Joias',
@@ -47,6 +50,7 @@ export const PARTNERS = {
     pages: {
       aneis: 'https://www.ivanjoias.com.br/joias/categorias/aneis',
       aliancas: 'https://www.ivanjoias.com.br/casamento/aliancas',
+      pulseiras: 'https://www.ivanjoias.com.br/joias/categorias/pulseiras',
     },
   },
 } as const satisfies Record<string, Partner>;
