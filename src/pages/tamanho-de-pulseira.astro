@@ -1,0 +1,143 @@
+---
+import BraceletCalculator from '../components/BraceletCalculator.astro';
+import DocLayout from '../layouts/DocLayout.astro';
+import FaqList from '../components/FaqList.astro';
+import ToolCta from '../components/ToolCta.astro';
+import { braceletCm, PANDORA_RIGID } from '../lib/bracelet';
+import { absolute, faqPage, webApplication, type Faq } from '../lib/seo';
+
+const title = 'Tamanho de pulseira: como medir o pulso e tabela em cm';
+const description =
+  'Digite a volta do pulso e veja o tamanho de pulseira em cm, justa, confortável ou solta. Com tabela, Pandora e o cálculo do bracelete rígido sem fecho.';
+
+const wrists = [13, 14, 15, 16, 17, 18, 19, 20, 21];
+
+const faqs: Faq[] = [
+  {
+    q: 'Qual é o tamanho de pulseira feminina mais comum?',
+    a: 'Cerca de 18 cm, que fica confortável em um pulso de 16 cm. Nas masculinas, o mais comum é algo entre 20 e 21 cm. Na dúvida, prefira um modelo com argolas de regulagem.',
+  },
+  {
+    q: 'Como medir o pulso sem fita métrica?',
+    a: 'Use uma tira de papel ou um barbante que não estica. Dê a volta no pulso, marque onde as pontas se encontram e meça o trecho com uma régua.',
+  },
+  {
+    q: 'A medida da pulseira inclui o fecho?',
+    a: 'Em geral, sim. O tamanho que a loja anuncia costuma ser o comprimento total, de ponta a ponta, com o fecho. Na dúvida, confira a descrição do produto.',
+  },
+  {
+    q: 'E se o meu pulso ficar entre dois tamanhos?',
+    a: 'Escolha o maior. Uma pulseira um pouco solta ainda serve, e a apertada marca a pele. Com berloques, a folga precisa ser maior, porque eles ocupam espaço por dentro.',
+  },
+];
+---
+
+<DocLayout
+  title={title}
+  heading="Tamanho de pulseira"
+  description={description}
+  crumb="Tamanho de pulseira"
+  schema={[
+    webApplication({
+      url: absolute('/tamanho-de-pulseira'),
+      name: 'Calculadora de tamanho de pulseira',
+      description,
+    }),
+    faqPage(absolute('/tamanho-de-pulseira'), faqs),
+  ]}
+>
+  <BraceletCalculator slot="tool" />
+
+  <h2>Como medir o pulso</h2>
+  <ol>
+    <li>
+      Passe uma fita métrica em volta do pulso, logo acima do ossinho, no braço em que vai usar.
+    </li>
+    <li>Encoste a fita na pele sem apertar e leia o número onde o zero encontra a escala.</li>
+    <li>Digite a medida na calculadora. Ela soma a folga para você.</li>
+  </ol>
+  <p>
+    Não tem fita métrica? Imprima a <a href="/fita-metrica-para-imprimir">fita métrica em PDF</a>.
+    Só a tira 1 já mede até 25 cm e dá a volta em qualquer pulso.
+  </p>
+
+  <h2>Tabela de tamanho de pulseira em cm</h2>
+  <div class="cmp-wrap">
+    <table class="cmp">
+      <thead>
+        <tr>
+          <th scope="col">Pulso</th>
+          <th scope="col">Justa (+1)</th>
+          <th scope="col">Confortável (+2)</th>
+          <th scope="col">Solta (+3)</th>
+        </tr>
+      </thead>
+      <tbody>
+        {wrists.map((cm) => (
+          <tr>
+            <th scope="row" class="num">
+              {cm} cm
+            </th>
+            <td class="num">{braceletCm(cm, 'snug')} cm</td>
+            <td class="num">{braceletCm(cm, 'comfortable')} cm</td>
+            <td class="num">{braceletCm(cm, 'loose')} cm</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  <p>
+    Corrente fina pode ser usada justa. Para berloques, couro ou elos largos, use a coluna
+    confortável ou a solta, porque uma peça grossa ocupa espaço por dentro.
+  </p>
+
+  <h2>Tamanho de pulseira Pandora</h2>
+  <p>
+    No bracelete rígido Pandora Moments, o guia da marca usa esta tabela. Entre duas linhas, ele
+    manda escolher o tamanho maior. Com mais de 5 charms, também.
+  </p>
+  <div class="cmp-wrap">
+    <table class="cmp">
+      <thead>
+        <tr>
+          <th scope="col">Pulso</th>
+          <th scope="col">Tamanho Pandora</th>
+        </tr>
+      </thead>
+      <tbody>
+        {PANDORA_RIGID.map(({ from, to, size }) => (
+          <tr>
+            <th scope="row" class="num">
+              {from} a {to} cm
+            </th>
+            <td class="num">{size}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  <p>
+    As pulseiras de couro e as de outras linhas da marca têm tabelas próprias. Confira a do modelo
+    antes de comprar.
+  </p>
+
+  <h2>Bracelete rígido sem fecho</h2>
+  <p>
+    Aqui quem manda é a mão, porque a peça precisa passar por ela. Encoste o polegar no dedo mínimo,
+    meça a volta na parte mais larga, nos nós dos dedos, e divida por 3,14. O resultado é o menor
+    diâmetro interno que passa. Uma mão de 19 cm pede pelo menos 6,1 cm.
+  </p>
+
+  <h2>Para dar de presente</h2>
+  <p>
+    Pegue uma pulseira que a pessoa já usa, estique sobre a mesa e meça de ponta a ponta, com o
+    fecho. Se ela tiver argolas de regulagem, meça só até a argola que a pessoa usa. Esse número já
+    é o tamanho. Não some folga. Se o presente for um anel, veja como{' '}
+    <a href="/como-descobrir-tamanho-de-anel-em-segredo">descobrir o tamanho em segredo</a>.
+  </p>
+
+  <ToolCta title="Vai comprar um anel também?" />
+
+  <h2>Perguntas frequentes</h2>
+  <FaqList faqs={faqs} />
+</DocLayout>

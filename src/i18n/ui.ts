@@ -84,6 +84,7 @@ export const UI: Record<Lang, Ui> = {
     ],
     guideNav: [
       { href: '/medidor-de-dedo-online', label: 'Medidor de dedo' },
+      { href: '/tamanho-de-pulseira', label: 'Tamanho de pulseira' },
       { href: '/fita-metrica-para-imprimir', label: 'Fita métrica para imprimir' },
       { href: '/converter-tamanho-de-anel', label: 'Converter tamanho' },
       {
@@ -139,6 +140,7 @@ export const UI: Record<Lang, Ui> = {
     ],
     guideNav: [
       { href: '/es/medidor-de-unas-para-imprimir', label: 'Medidor de uñas para imprimir' },
+      { href: '/es/medidor-de-muneca-para-pulseras', label: 'Medidor de muñeca para pulseras' },
       { href: '/es/cinta-metrica-para-imprimir', label: 'Cinta métrica para imprimir' },
     ],
     aboutNav: [

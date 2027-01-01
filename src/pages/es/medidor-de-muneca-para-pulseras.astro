@@ -1,0 +1,146 @@
+---
+import BraceletCalculator from '../../components/BraceletCalculator.astro';
+import DocLayout from '../../layouts/DocLayout.astro';
+import FaqList from '../../components/FaqList.astro';
+import ToolCta from '../../components/ToolCta.astro';
+import { braceletCm, PANDORA_RIGID } from '../../lib/bracelet';
+import { absolute, faqPage, webApplication, type Faq } from '../../lib/seo';
+
+const title = 'Medidor de muñeca para pulseras: tu talla en cm';
+const description =
+  'Escribe el contorno de tu muñeca y mira tu talla de pulsera en cm, ajustada, cómoda o suelta. Con tabla, Pandora y el cálculo del brazalete rígido.';
+
+const wrists = [13, 14, 15, 16, 17, 18, 19, 20, 21];
+
+const faqs: Faq[] = [
+  {
+    q: '¿Cuál es la talla de pulsera de mujer más común?',
+    a: 'Alrededor de 18 cm, que queda cómoda en una muñeca de 16 cm. En las de hombre, lo más común es entre 20 y 21 cm. Si tienes dudas, elige un modelo con cadena ajustable.',
+  },
+  {
+    q: '¿Cómo medir la muñeca sin cinta métrica?',
+    a: 'Usa una tira de papel o un hilo que no se estire. Rodea la muñeca, marca donde se juntan las puntas y mide ese tramo con una regla.',
+  },
+  {
+    q: '¿La medida de la pulsera incluye el broche?',
+    a: 'Por lo general, sí. La talla que anuncia la tienda suele ser el largo total, de punta a punta, con el broche. Si tienes dudas, revisa la descripción del producto.',
+  },
+  {
+    q: '¿Y si mi muñeca queda entre dos tallas?',
+    a: 'Elige la más grande. Una pulsera un poco suelta todavía sirve, y la apretada marca la piel. Con dijes o charms necesitas más holgura, porque ocupan espacio por dentro.',
+  },
+];
+---
+
+<DocLayout
+  title={title}
+  heading="Medidor de muñeca para pulseras"
+  description={description}
+  crumb="Medidor de muñeca"
+  schema={[
+    webApplication({
+      url: absolute('/es/medidor-de-muneca-para-pulseras'),
+      name: 'Medidor de muñeca para pulseras',
+      description,
+    }),
+    faqPage(absolute('/es/medidor-de-muneca-para-pulseras'), faqs),
+  ]}
+>
+  <BraceletCalculator slot="tool" />
+
+  <h2>Cómo medir la muñeca</h2>
+  <ol>
+    <li>
+      Rodea la muñeca con una cinta métrica, justo arriba del huesito, en el brazo donde la usarás.
+    </li>
+    <li>
+      Apoya la cinta en la piel sin apretar y lee el número donde el cero se junta con la escala.
+    </li>
+    <li>Escribe la medida en la calculadora, que suma la holgura por ti.</li>
+  </ol>
+  <p>
+    ¿No tienes cinta métrica? Imprime la{' '}
+    <a href="/es/cinta-metrica-para-imprimir">cinta métrica en PDF</a>. Con la tira 1 basta: mide
+    hasta 25 cm y le da la vuelta a cualquier muñeca.
+  </p>
+
+  <h2>Tabla de tallas de pulseras en cm</h2>
+  <div class="cmp-wrap">
+    <table class="cmp">
+      <thead>
+        <tr>
+          <th scope="col">Muñeca</th>
+          <th scope="col">Ajustada (+1)</th>
+          <th scope="col">Cómoda (+2)</th>
+          <th scope="col">Suelta (+3)</th>
+        </tr>
+      </thead>
+      <tbody>
+        {wrists.map((cm) => (
+          <tr>
+            <th scope="row" class="num">
+              {cm} cm
+            </th>
+            <td class="num">{braceletCm(cm, 'snug')} cm</td>
+            <td class="num">{braceletCm(cm, 'comfortable')} cm</td>
+            <td class="num">{braceletCm(cm, 'loose')} cm</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  <p>
+    Una cadena delgada puede ir ajustada. Para dijes, cuero o eslabones anchos usa la columna cómoda
+    o la suelta, porque una pieza gruesa ocupa espacio por dentro.
+  </p>
+
+  <h2>Talla de pulsera Pandora</h2>
+  <p>
+    Para el brazalete rígido Pandora Moments, la guía de la marca usa esta tabla. Entre dos filas
+    recomienda elegir la talla mayor. Con más de 5 charms, también.
+  </p>
+  <div class="cmp-wrap">
+    <table class="cmp">
+      <thead>
+        <tr>
+          <th scope="col">Muñeca</th>
+          <th scope="col">Talla Pandora</th>
+        </tr>
+      </thead>
+      <tbody>
+        {PANDORA_RIGID.map(({ from, to, size }) => (
+          <tr>
+            <th scope="row" class="num">
+              {from} a {to} cm
+            </th>
+            <td class="num">{size}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  <p>
+    Las pulseras de cuero y las de otras líneas de la marca tienen su propia tabla. Revisa la del
+    modelo antes de comprar.
+  </p>
+
+  <h2>Brazalete rígido sin broche</h2>
+  <p>
+    Aquí manda la mano, porque la pieza tiene que pasar por ella. Junta el pulgar con el meñique,
+    mide el contorno en la parte más ancha, en los nudillos, y divide entre 3.14. El resultado es el
+    menor diámetro interior que pasa. Una mano de 19 cm pide por lo menos 6.1 cm.
+  </p>
+
+  <h2>Para regalar</h2>
+  <p>
+    Toma una pulsera que la persona ya usa, extiéndela sobre la mesa y mide de punta a punta, con el
+    broche. Si tiene cadena ajustable, mide solo hasta el eslabón que usa la persona. Ese número ya
+    es la talla. No sumes holgura. Si el regalo es un anillo, mira{' '}
+    <a href="/es/como-saber-mi-talla-de-anillo">cómo saber la talla de anillo</a>.
+  </p>
+
+  <ToolCta title="¿También vas a comprar un anillo?" />
+
+  <h2>Preguntas frecuentes</h2>
+  <FaqList faqs={faqs} />
+</DocLayout>

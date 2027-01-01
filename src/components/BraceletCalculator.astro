@@ -1,0 +1,180 @@
+---
+/** Wrist or hand in, bracelet size out. Portuguese and Spanish. */
+import { langOf, type Lang } from '../i18n/lang';
+
+const WORDS = {
+  pt: {
+    kind: 'Tipo de pulseira',
+    clasp: 'Com fecho (corrente, couro, berloques)',
+    bangle: 'Bracelete rígido, sem fecho',
+    wrist: 'Volta do pulso em cm',
+    hand: 'Volta da mão em cm',
+    yours: 'Seu tamanho',
+    snug: 'Justa',
+    comfortable: 'Confortável',
+    loose: 'Solta',
+    pandora: 'Pandora rígida',
+  },
+  es: {
+    kind: 'Tipo de pulsera',
+    clasp: 'Con broche (cadena, cuero, dijes)',
+    bangle: 'Brazalete rígido, sin broche',
+    wrist: 'Contorno de la muñeca en cm',
+    hand: 'Contorno de la mano en cm',
+    yours: 'Tu talla',
+    snug: 'Ajustada',
+    comfortable: 'Cómoda',
+    loose: 'Suelta',
+    pandora: 'Pandora rígida',
+  },
+} satisfies Partial<Record<Lang, Record<string, string>>>;
+
+const lang = langOf(Astro.url.pathname) === 'es' ? 'es' : 'pt';
+const t = WORDS[lang];
+---
+
+<div class="conv" data-bracelet={lang}>
+  <div class="grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,13rem)] sm:items-end">
+    <label class="block min-w-0">
+      <span class="mb-1.5 block text-sm font-semibold text-ink-2">{t.kind}</span>
+      <select class="field" autocomplete="off" data-kind>
+        <option value="wrist">{t.clasp}</option>
+        <option value="hand">{t.bangle}</option>
+      </select>
+    </label>
+    <label class="block min-w-0">
+      <span
+        class="mb-1.5 block text-sm font-semibold text-ink-2"
+        data-label
+        data-wrist={t.wrist}
+        data-hand={t.hand}
+      >
+        {t.wrist}
+      </span>
+      <input
+        type="text"
+        inputmode="decimal"
+        autocomplete="off"
+        class="field"
+        placeholder="16"
+        data-measure
+      />
+    </label>
+  </div>
+  <p class="conv-msg" data-msg aria-live="polite"></p>
+  <p class="sr-only" role="status" data-status></p>
+  <div class="conv-out" data-out hidden>
+    <p class="eyebrow">{t.yours}</p>
+    <p class="conv-aro">
+      <span class="num" data-size></span>
+      <span class="text-2xl text-ink-2">cm</span>
+    </p>
+    <p class="text-sm text-ink-2" data-note></p>
+    <dl class="conv-grid" data-fits>
+      <div>
+        <dt>{t.snug}</dt>
+        <dd class="num" data-snug></dd>
+      </div>
+      <div>
+        <dt>{t.comfortable}</dt>
+        <dd class="num" data-comfortable></dd>
+      </div>
+      <div>
+        <dt>{t.loose}</dt>
+        <dd class="num" data-loose></dd>
+      </div>
+      <div>
+        <dt>{t.pandora}</dt>
+        <dd class="num" data-pandora></dd>
+      </div>
+    </dl>
+  </div>
+</div>
+
+<script>
+  import {
+    bangleDiameterMm,
+    braceletCm,
+    pandoraRigid,
+    readMeasure,
+    type Measured,
+  } from '../lib/bracelet';
+  import { formatter } from '../lib/format';
+
+  const SAY = {
+    pt: {
+      bad: {
+        wrist: 'Digite a volta do pulso em centímetros, por exemplo 16,5.',
+        hand: 'Digite a volta da mão em centímetros, por exemplo 19.',
+      },
+      comfortable: 'É o pulso mais 2 cm de folga, uma regra comum nas lojas.',
+      whole: (cm: number) => ` Se a loja só tiver números inteiros, escolha ${cm} cm.`,
+      bangle:
+        'É o menor diâmetro interno que passa pela sua mão, medida com o polegar encostado no dedo mínimo. Se a loja não tiver esse, escolha o próximo acima.',
+    },
+    es: {
+      bad: {
+        wrist: 'Escribe el contorno de la muñeca en centímetros, por ejemplo 16.5.',
+        hand: 'Escribe el contorno de la mano en centímetros, por ejemplo 19.',
+      },
+      comfortable: 'Es la muñeca más 2 cm de holgura, una regla común en las tiendas.',
+      whole: (cm: number) => ` Si la tienda solo tiene números enteros, elige ${cm} cm.`,
+      bangle:
+        'Es el menor diámetro interior por el que pasa tu mano, medida con el pulgar junto al meñique. Si la tienda no lo tiene, elige el siguiente más grande.',
+    },
+  };
+
+  const box = document.querySelector<HTMLElement>('[data-bracelet]');
+  if (box) {
+    const one = <T extends HTMLElement>(selector: string): T => box.querySelector<T>(selector)!;
+    const say = SAY[box.dataset.bracelet === 'es' ? 'es' : 'pt'];
+    const format = formatter(box.dataset.bracelet === 'es' ? '.' : ',');
+    /** "18" or "18,5": a bracelet sold as 18 cm is not called 18,0. */
+    const short = (cm: number): string => format(cm).replace(/[.,]0$/, '');
+    const kind = one<HTMLSelectElement>('[data-kind]');
+    const input = one<HTMLInputElement>('[data-measure]');
+    const label = one('[data-label]');
+
+    const update = (): void => {
+      const what = kind.value as Measured;
+      const wrong = (text: string): void => {
+        one('[data-msg]').textContent = text;
+      };
+      one('[data-out]').hidden = true;
+      one('[data-status]').textContent = '';
+      wrong('');
+      // One digit is the start of a number, not a mistake yet.
+      if (input.value.trim().length < 2) return;
+      const cm = readMeasure(what, input.value);
+      if (Number.isNaN(cm)) {
+        wrong(say.bad[what]);
+        return;
+      }
+      const wrist = what === 'wrist';
+      const best = braceletCm(cm, 'comfortable');
+      const size = wrist ? short(best) : format(Math.ceil(bangleDiameterMm(cm)) / 10);
+      const note = wrist
+        ? say.comfortable + (Number.isInteger(best) ? '' : say.whole(Math.ceil(best)))
+        : say.bangle;
+      one('[data-size]').textContent = size;
+      one('[data-note]').textContent = note;
+      one('[data-fits]').hidden = !wrist;
+      one('[data-snug]').textContent = `${short(braceletCm(cm, 'snug'))} cm`;
+      one('[data-comfortable]').textContent = `${short(best)} cm`;
+      one('[data-loose]').textContent = `${short(braceletCm(cm, 'loose'))} cm`;
+      one('[data-pandora]').textContent = String(pandoraRigid(cm) ?? '—');
+      one('[data-out]').hidden = false;
+      // Read out on its own: the results block appears and disappears, which live regions miss.
+      one('[data-status]').textContent = `${size} cm. ${note}`;
+    };
+
+    kind.addEventListener('change', () => {
+      const wrist = kind.value === 'wrist';
+      label.textContent = (wrist ? label.dataset.wrist : label.dataset.hand) ?? '';
+      input.placeholder = wrist ? '16' : '19';
+      input.value = '';
+      update();
+    });
+    input.addEventListener('input', update);
+  }
+</script>
